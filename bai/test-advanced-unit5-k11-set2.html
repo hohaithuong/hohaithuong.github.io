@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TEST - ADVANCED UNIT 5 (SET 2)</title>
+<style>
+:root{ --fs:17px; --brown:#8a5a12; --green:#1e8e4f; --red:#d33; --orange:#e07b00; --line:#d8d8d8; --blue:#3b6fd4; }
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,"Times New Roman",sans-serif;background:#f4f4f6;color:#1c1c1e;font-size:var(--fs)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+header h1{font-size:1.15em;margin:0;font-family:"Times New Roman",serif;letter-spacing:.5px}
+header .sub{color:#666;font-size:.82em;width:100%;line-height:1.5}
+.chip{background:#eef1f6;border:1px solid #c3cede;color:#243b6b;border-radius:999px;padding:4px 12px;font-weight:700;font-size:.9em}
+button.tool{background:#fff;border:1px solid #bbb;border-radius:8px;padding:5px 10px;cursor:pointer;font-size:.9em}
+.bar{background:#fff;border-bottom:1px solid var(--line);padding:8px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select#picker{font-size:.95em;padding:6px;border-radius:8px;border:1px solid #bbb;max-width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.schip{border:1px solid #bbb;background:#fff;border-radius:6px;padding:2px 7px;font-size:.78em;cursor:pointer}
+.schip.full{background:#e8eefc;border-color:var(--blue);color:#1e3a8a;font-weight:700}
+.schip.cur{outline:2px solid #333}
+main{max-width:980px;margin:0 auto;padding:14px}
+.topic{font-family:"Times New Roman",serif;font-weight:700;text-align:center;font-size:1.12em;margin:2px 0 10px}
+.instr{font-style:italic;color:#444;margin:0 0 10px}
+.passage{font-family:"Times New Roman",serif;font-size:1.06em;line-height:2.05;text-align:justify;background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.passage p{margin:0 0 10px}
+.blankin{width:7.5em;padding:2px 6px;border:1px solid #b9a888;border-radius:6px;font:inherit;background:#fffdf5}
+.blankin.good{border-color:var(--green);background:#e6f4ea;font-weight:700}
+.blankin.bad{border-color:var(--red);background:#fdecec}
+.czans{color:var(--green);font-weight:700;font-size:.92em}
+.vbox{border:1px solid #ddd3c0;border-radius:10px;padding:10px 14px;margin-top:14px;background:#fff}
+.vbox-t{font-weight:700;margin-bottom:6px}
+.vrow{margin:3px 0;line-height:1.45}
+.wvipa{font-size:.88em;color:#9a8a70}
+.wv{color:var(--brown);cursor:pointer;border-bottom:1px dotted var(--brown)}
+.wv .wvipa{font-size:.78em;font-weight:400;color:#9a8a70}
+.czExpl{margin-top:14px}
+.czline{margin:6px 0;line-height:1.55;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:.95em}
+.qcard{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:12px}
+.qcard .qhead{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin-bottom:8px}
+.qcard .st{font-size:.85em}
+.qtext{margin-bottom:8px;line-height:1.5}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+@media (max-width:480px){ .opts{grid-template-columns:1fr} }
+.opt{border:1px solid #bbb;background:#fff;border-radius:8px;padding:8px 10px;text-align:left;cursor:pointer;font-size:.95em}
+.opt:hover{border-color:#666}
+.opt.sel{background:#e8eefc;border-color:var(--blue);font-weight:700}
+.opt.right{background:#e6f4ea;border-color:var(--green);font-weight:700}
+.opt.wrongpick{background:#fdecec;border-color:var(--red);color:#a00}
+.opt:disabled{cursor:default;opacity:.92}
+.expl{display:none;background:#f7f9f7;border-left:3px solid var(--green);padding:8px 10px;margin-top:8px;font-size:.92em;line-height:1.55}
+.expl.show{display:block}
+.expl .ans{font-weight:700;margin-bottom:4px}
+.submitbar{background:#fff;border-top:1px solid var(--line);padding:14px;display:flex;flex-direction:column;align-items:center;gap:10px}
+#submitBtn{background:var(--green);color:#fff;border:none;border-radius:10px;padding:12px 44px;font-size:1.05em;font-weight:700;cursor:pointer}
+#submitBtn:hover{background:#17703d}
+#result{display:none;background:#e6f4ea;border:1px solid var(--green);color:#14532d;border-radius:10px;padding:10px 18px;font-weight:700;font-size:1.05em;text-align:center}
+#modal,#cmodal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:18px}
+#modal.open,#cmodal.open{display:flex}
+.mbox{background:#fff;border-radius:14px;max-width:430px;width:100%;padding:22px 22px 18px;box-shadow:0 12px 40px rgba(0,0,0,.3);position:relative;text-align:center}
+.mbox .term{font-size:1.5em;font-weight:800;color:var(--brown)}
+.mbox .ipa{font-size:1.15em;color:#444;margin:6px 0}
+.mbox .en{font-size:1.02em;line-height:1.5;color:#333}
+.mbox .vn{font-size:1.12em;line-height:1.5;margin-top:4px}
+.mbox .x{position:absolute;top:6px;right:12px;background:none;border:none;font-size:1.5em;cursor:pointer;color:#888}
+.cbtns{margin-top:16px;display:flex;gap:8px;justify-content:center}
+#cYes{background:var(--green);color:#fff;border-color:var(--green);font-weight:700;padding:8px 18px}
+#cNo{padding:8px 18px}
+</style>
+</head>
+<body>
+<header>
+  <h1>TEST - ADVANCED UNIT 5: GLOBAL WARMING (SET 2)</h1>
+  <span class="chip" id="score">Đã làm: 0/60</span>
+  <button class="tool" id="zoomOut">A-</button>
+  <button class="tool" id="zoomIn">A+</button>
+  <div class="sub">Grade 11 · 60 câu: Part A + B - Open Cloze (20) · Part C - MCQ Grammar &amp; Vocabulary (40). Điền từ vào ô trống trong bài đọc, chọn đáp án cho các câu còn lại, làm xong bấm <b>Nộp bài</b> để xem điểm và đáp án. Bài làm được lưu riêng theo mã của từng học sinh. Chạm vào <b style="color:#8a5a12">từ màu nâu</b> để xem phiên âm và nghĩa.</div>
+</header>
+<div class="bar">
+  <button class="tool" id="prevBtn">‹ Trước</button>
+  <select id="picker"></select>
+  <button class="tool" id="nextBtn">Sau ›</button>
+  <div class="chips" id="chips"></div>
+</div>
+<main id="content"></main>
+<div class="submitbar">
+  <button id="submitBtn">Nộp bài</button>
+  <div id="result"></div>
+</div>
+<div id="modal"><div class="mbox">
+  <button class="x" id="modalX">×</button>
+  <div class="term" id="mTerm"></div>
+  <div class="ipa" id="mIpa"></div>
+  <div class="en" id="mEn"></div>
+  <div class="vn" id="mVn"></div>
+</div></div>
+<div id="cmodal"><div class="mbox">
+  <div class="term" style="color:var(--green);font-size:1.25em">Nộp bài?</div>
+  <div class="vn" id="cText" style="font-size:1em;margin-top:8px"></div>
+  <div class="cbtns">
+    <button class="tool" id="cYes">Nộp bài ngay</button>
+    <button class="tool" id="cNo">Làm tiếp</button>
+  </div>
+</div></div>
+<script>
+const DATA = [{"id": "oc1", "key": "oc1", "title": "Part A · Open Cloze - Text 1", "ptitle": "Text 1. The Great Ocean Conveyor Is Slowing Down", "instr": "Read the text and think of the word which best fits each gap. Use only ONE word in each gap.", "passage": "<p>Stretching from the tropics to the North Atlantic runs a vast system of currents that acts (1) <input class=\"blankin\" data-id=\"oc1-1\" autocomplete=\"off\" spellcheck=\"false\"> the planet's central heating. Warm surface water flows northwards, releases its heat to the air, grows colder and denser, and sinks, (2) <input class=\"blankin\" data-id=\"oc1-2\" autocomplete=\"off\" spellcheck=\"false\"> becoming the deep water that creeps slowly back south along the ocean floor. This circulation, (3) <input class=\"blankin\" data-id=\"oc1-3\" autocomplete=\"off\" spellcheck=\"false\"> as the AMOC, has kept north-western Europe far milder than other places at the same <span class=\"wv\" data-w=\"latitude\">latitude <span class=\"wvipa\">/ˈlætɪtjuːd/</span></span> for thousands of years. (4) <input class=\"blankin\" data-id=\"oc1-4\" autocomplete=\"off\" spellcheck=\"false\">, evidence is now mounting that it is weakening.</p><p>The cause is not hard to find. As Greenland's ice sheet melts, huge volumes of fresh water pour into the North Atlantic. Fresh water is lighter than salt water, (5) <input class=\"blankin\" data-id=\"oc1-5\" autocomplete=\"off\" spellcheck=\"false\"> means it floats on the surface (6) <input class=\"blankin\" data-id=\"oc1-6\" autocomplete=\"off\" spellcheck=\"false\"> of sinking - and it is precisely this sinking, (7) <input class=\"blankin\" data-id=\"oc1-7\" autocomplete=\"off\" spellcheck=\"false\"> which the whole system depends. Measurements suggest that the circulation is now weaker than at (8) <input class=\"blankin\" data-id=\"oc1-8\" autocomplete=\"off\" spellcheck=\"false\"> point in the last thousand years.</p><p>A complete shutdown this century remains unlikely, but even a substantial weakening would bring serious consequences. Western Europe could face colder winters (9) <input class=\"blankin\" data-id=\"oc1-9\" autocomplete=\"off\" spellcheck=\"false\"> much of the rest of the world grows warmer, while tropical rain belts would shift southwards, disrupting farming for millions of people. It is the coastal cities of North America's eastern <span class=\"wv\" data-w=\"seaboard\">seaboard <span class=\"wvipa\">/ˈsiːbɔːd/</span></span> that scientists worry about most, for there a weaker current would push sea levels (10) <input class=\"blankin\" data-id=\"oc1-10\" autocomplete=\"off\" spellcheck=\"false\"> faster than almost anywhere else on Earth.</p><div class=\"vbox\"><div class=\"vbox-t\">Vocabulary</div><div class=\"vrow\"><b>current</b> <span class=\"wvipa\">/ˈkʌrənt/</span> - a large flow of water in the sea</div><div class=\"vrow\"><b>circulate</b> <span class=\"wvipa\">/ˈsɜːkjəleɪt/</span> - to move around in a continuous flow</div><div class=\"vrow\"><b>dense</b> <span class=\"wvipa\">/dens/</span> - heavy and closely packed together</div><div class=\"vrow\"><b>mounting</b> <span class=\"wvipa\">/ˈmaʊntɪŋ/</span> - gradually increasing or becoming more serious</div><div class=\"vrow\"><b>substantial</b> <span class=\"wvipa\">/səbˈstænʃl/</span> - large in amount or importance</div><div class=\"vrow\"><b>disrupt</b> <span class=\"wvipa\">/dɪsˈrʌpt/</span> - to interrupt or upset a process</div><div class=\"vrow\"><b>seaboard</b> <span class=\"wvipa\">/ˈsiːbɔːd/</span> - the part of a country that is along the coast</div></div>", "items": [{"id": "oc1-1", "n": 1, "type": "open", "accept": ["as"], "model": "as", "expl": "act as = đóng vai trò như, hoạt động như (một hệ thống sưởi trung tâm)."}, {"id": "oc1-2", "n": 2, "type": "open", "accept": ["thereby"], "model": "thereby", "expl": "thereby + V-ing = bằng cách đó mà, qua đó mà (trang trọng, văn khoa học): nước chìm xuống, QUA ĐÓ trở thành dòng nước sâu."}, {"id": "oc1-3", "n": 3, "type": "open", "accept": ["known"], "model": "known", "expl": "Mệnh đề quan hệ rút gọn bị động: (which is) known as = được biết đến với tên gọi."}, {"id": "oc1-4", "n": 4, "type": "open", "accept": ["Yet", "However"], "model": "Yet", "expl": "Yet đứng đầu câu = tuy nhiên, thế nhưng - chuyển ý ngược với câu trước (ổn định hàng nghìn năm NHƯNG nay đang yếu đi). However cũng đúng."}, {"id": "oc1-5", "n": 5, "type": "open", "accept": ["which"], "model": "which", "expl": "'which' thay cho CẢ MỆNH ĐỀ phía trước (việc nước ngọt nhẹ hơn), không thay cho một danh từ đơn lẻ."}, {"id": "oc1-6", "n": 6, "type": "open", "accept": ["instead"], "model": "instead", "expl": "Cụm cố định: instead of + V-ing = thay vì làm gì."}, {"id": "oc1-7", "n": 7, "type": "open", "accept": ["on"], "model": "on", "expl": "Phải đọc tới cuối câu: 'depends' đi với giới từ ON (depend on) -> giới từ 'on' đứng trước 'which': the sinking, on which the whole system depends."}, {"id": "oc1-8", "n": 8, "type": "open", "accept": ["any"], "model": "any", "expl": "at any point = tại bất kỳ thời điểm nào: yếu hơn bất kỳ lúc nào trong nghìn năm qua."}, {"id": "oc1-9", "n": 9, "type": "open", "accept": ["while", "whilst"], "model": "while", "expl": "while = trong khi (tương phản hai xu hướng cùng lúc): châu Âu lạnh hơn TRONG KHI phần còn lại ấm lên."}, {"id": "oc1-10", "n": 10, "type": "open", "accept": ["up"], "model": "up", "expl": "Cụm động từ: push up = đẩy lên cao - push sea levels up = đẩy mực nước biển dâng lên."}]}, {"id": "oc2", "key": "oc2", "title": "Part B · Open Cloze - Text 2", "ptitle": "Text 2. The City That Is Sinking Faster Than the Sea Is Rising", "instr": "Read the text and think of the word which best fits each gap. Use only ONE word in each gap.", "passage": "<p>Jakarta is sinking. In the northern districts of Indonesia's capital, the ground is dropping (11) <input class=\"blankin\" data-id=\"oc2-1\" autocomplete=\"off\" spellcheck=\"false\"> as much as 25 centimetres a year - far faster than the sea itself is (12) <input class=\"blankin\" data-id=\"oc2-2\" autocomplete=\"off\" spellcheck=\"false\">. As a result, neighbourhoods that were dry a generation ago now flood every time the tide comes in, and some have been abandoned altogether.</p><p>The strange truth is that the sea is only partly (13) <input class=\"blankin\" data-id=\"oc2-3\" autocomplete=\"off\" spellcheck=\"false\"> blame. Most of the sinking is caused by the city (14) <input class=\"blankin\" data-id=\"oc2-4\" autocomplete=\"off\" spellcheck=\"false\">: millions of residents and thousands of factories pump water (15) <input class=\"blankin\" data-id=\"oc2-5\" autocomplete=\"off\" spellcheck=\"false\"> of the ground because the piped supply is (16) <input class=\"blankin\" data-id=\"oc2-6\" autocomplete=\"off\" spellcheck=\"false\"> unreliable that they cannot depend on it. As the underground <span class=\"wv\" data-w=\"reservoirs\">reservoirs <span class=\"wvipa\">/ˈrezəvwɑːz/</span></span> empty, the layers of clay above them compress and the surface drops - a process which scientists call <span class=\"wv\" data-w=\"subsidence\">subsidence <span class=\"wvipa\">/səbˈsaɪdəns/</span></span>. To make matters (17) <input class=\"blankin\" data-id=\"oc2-7\" autocomplete=\"off\" spellcheck=\"false\">, the city's rivers, choked with rubbish, can no (18) <input class=\"blankin\" data-id=\"oc2-8\" autocomplete=\"off\" spellcheck=\"false\"> carry floodwater safely out to sea.</p><p>The government has responded with an enormous plan: a giant sea wall shaped (19) <input class=\"blankin\" data-id=\"oc2-9\" autocomplete=\"off\" spellcheck=\"false\"> a mythical bird and, most dramatically of all, an entirely new capital city, Nusantara, being built on the island of Borneo, more than a thousand kilometres away. Critics argue that moving the government will do nothing for the ten million people who remain behind, whose neighbourhoods will keep sinking (20) <input class=\"blankin\" data-id=\"oc2-10\" autocomplete=\"off\" spellcheck=\"false\"> the capital moves or not.</p><div class=\"vbox\"><div class=\"vbox-t\">Vocabulary</div><div class=\"vrow\"><b>district</b> <span class=\"wvipa\">/ˈdɪstrɪkt/</span> - an area of a town or city</div><div class=\"vrow\"><b>tide</b> <span class=\"wvipa\">/taɪd/</span> - the regular rise and fall of the level of the sea</div><div class=\"vrow\"><b>abandon</b> <span class=\"wvipa\">/əˈbændən/</span> - to leave a place, making it empty</div><div class=\"vrow\"><b>compress</b> <span class=\"wvipa\">/kəmˈpres/</span> - to press something so that it becomes smaller</div><div class=\"vrow\"><b>reservoir</b> <span class=\"wvipa\">/ˈrezəvwɑː/</span> - a large lake where water is stored for people to use</div><div class=\"vrow\"><b>subsidence</b> <span class=\"wvipa\">/səbˈsaɪdəns/</span> - the process of land slowly sinking to a lower level</div><div class=\"vrow\"><b>mythical</b> <span class=\"wvipa\">/ˈmɪθɪkl/</span> - existing only in ancient stories; imaginary</div></div>", "items": [{"id": "oc2-1", "n": 11, "type": "open", "accept": ["by"], "model": "by", "expl": "'by' chỉ mức độ thay đổi: drop by as much as 25 centimetres = sụt tới 25 cm mỗi năm. Mẫu 'by as much as' là cách nói cố định cho con số tăng/giảm."}, {"id": "oc2-2", "n": 12, "type": "open", "accept": ["rising"], "model": "rising", "expl": "Song song với 'is sinking / is dropping' ở các câu trước: hiện tại tiếp diễn - the sea is rising (mực biển đang dâng)."}, {"id": "oc2-3", "n": 13, "type": "open", "accept": ["to"], "model": "to", "expl": "Cụm cố định: be to blame (for something) = là phía có lỗi, phải chịu trách nhiệm."}, {"id": "oc2-4", "n": 14, "type": "open", "accept": ["itself"], "model": "itself", "expl": "Đại từ phản thân nhấn mạnh: CHÍNH thành phố tự gây ra. Không dùng 'alone' được vì câu trước nói biển 'only partly to blame' - biển vẫn chịu một phần, nên không thể là 'chỉ một mình thành phố'."}, {"id": "oc2-5", "n": 15, "type": "open", "accept": ["out"], "model": "out", "expl": "Cụm động từ: pump water out of = bơm nước ra khỏi (lòng đất); 'out of' đi thành cặp."}, {"id": "oc2-6", "n": 16, "type": "open", "accept": ["so"], "model": "so", "expl": "Cấu trúc so... that... = quá... đến nỗi: nước máy quá chập chờn đến nỗi không trông cậy được."}, {"id": "oc2-7", "n": 17, "type": "open", "accept": ["worse"], "model": "worse", "expl": "Cụm cố định: to make matters worse = tệ hơn nữa là, làm tình hình càng xấu thêm là."}, {"id": "oc2-8", "n": 18, "type": "open", "accept": ["longer"], "model": "longer", "expl": "Cụm cố định: no longer = không còn... nữa."}, {"id": "oc2-9", "n": 19, "type": "open", "accept": ["like"], "model": "like", "expl": "shaped like = có hình dạng giống như."}, {"id": "oc2-10", "n": 20, "type": "open", "accept": ["whether"], "model": "whether", "expl": "whether... or not = dù... hay không. 'if' không đi trực tiếp với 'or not' trong văn trang trọng, nên chỗ này chỉ dùng được 'whether'."}]}, {"id": "mcq", "key": "mcq", "title": "Part C · MCQ - Grammar + Vocabulary (40 câu)", "html": "<h3>PART C. MULTIPLE CHOICE - GRAMMAR AND VOCABULARY</h3><p>Choose the best answer (A, B, C or D) to complete each sentence.</p>", "items": [{"id": "mc-1", "n": 21, "type": "mcq", "stem": "By the time the rescue teams arrived, the flood waters ______ most of the village.", "options": ["destroy", "had destroyed", "are destroying", "destroys"], "key": 1, "expl": "Cụm 'By the time + quá khứ đơn (arrived)' báo hiệu hành động phá hủy đã hoàn thành TRƯỚC: quá khứ hoàn thành - had destroyed."}, {"id": "mc-2", "n": 22, "type": "mcq", "stem": "Rising temperatures are likely to ______ the water shortages already affecting the region.", "options": ["illuminate", "evaporate", "exacerbate", "exaggerate"], "key": 2, "expl": "<span class=\"wv\" data-w=\"exacerbate\">exacerbate <span class=\"wvipa\">/ɪɡˈzæsəbeɪt/</span></span> = làm cho vấn đề trầm trọng hơn. Sai: exaggerate = phóng đại, nói quá sự thật; illuminate = chiếu sáng, làm sáng tỏ; evaporate = bốc hơi, tan biến."}, {"id": "mc-3", "n": 23, "type": "mcq", "stem": "The long heatwave took a heavy ______ on elderly people living alone.", "options": ["tax", "toll", "cost", "charge"], "key": 1, "expl": "Cụm cố định: take a (heavy) <span class=\"wv\" data-w=\"toll\">toll <span class=\"wvipa\">/təʊl/</span></span> on = gây thiệt hại nặng nề cho. Sai: tax = thuế; cost = chi phí; charge = khoản phí - cả ba đều không lọt vào cụm 'take a ... on'."}, {"id": "mc-4", "n": 24, "type": "mcq", "stem": "Scientists ______ samples from the glacier since 2010, and the work continues today.", "options": ["were collecting", "have been collecting", "collect regularly", "will be collecting"], "key": 1, "expl": "'Since 2010' + 'continues today': hành động bắt đầu trong quá khứ và vẫn đang tiếp diễn - hiện tại hoàn thành tiếp diễn."}, {"id": "mc-5", "n": 25, "type": "mcq", "stem": "Even a small rise in sea level can have far-______ consequences for island nations.", "options": ["going", "ranging", "reaching", "spreading"], "key": 2, "expl": "<span class=\"wv\" data-w=\"far-reaching\">far-reaching <span class=\"wvipa\">/ˌfɑː ˈriːtʃɪŋ/</span></span> consequences = hậu quả sâu rộng, ảnh hưởng lâu dài (tính từ ghép cố định). Sai: far-going, far-spreading, far-ranging đều không phải tính từ ghép có thật."}, {"id": "mc-6", "n": 26, "type": "mcq", "stem": "Methane is a highly ______ greenhouse gas, around eighty times stronger than carbon dioxide over a twenty-year period.", "options": ["possible", "potent", "potential", "patient"], "key": 1, "expl": "<span class=\"wv\" data-w=\"potent\">potent <span class=\"wvipa\">/ˈpəʊtənt/</span></span> = có tác dụng rất mạnh (a potent greenhouse gas). Sai: potential = tiềm năng, chưa xảy ra; possible = có thể; patient = kiên nhẫn / bệnh nhân."}, {"id": "mc-7", "n": 27, "type": "mcq", "stem": "Warmer, wetter conditions are ______ to the spread of tropical diseases.", "options": ["conductive", "productive", "inductive", "conducive"], "key": 3, "expl": "<span class=\"wv\" data-w=\"conducive\">conducive <span class=\"wvipa\">/kənˈdjuːsɪv/</span></span> to = tạo điều kiện thuận lợi cho. Sai: conductive = có tính dẫn điện/dẫn nhiệt; productive = có năng suất cao; inductive = quy nạp (suy luận)."}, {"id": "mc-8", "n": 28, "type": "mcq", "stem": "The minister said that the new carbon tax ______ the following year.", "options": ["will come into effect", "comes into effect", "come into effect", "would come into effect"], "key": 3, "expl": "Câu tường thuật: 'said that...' lùi thì will -> would; 'the following year' là dấu hiệu của lời nói gián tiếp."}, {"id": "mc-9", "n": 29, "type": "mcq", "stem": "The region's water supply is becoming increasingly ______ as rainfall continues to decline.", "options": ["scarce", "sparse", "scared", "scant"], "key": 0, "expl": "<span class=\"wv\" data-w=\"scarce\">scarce <span class=\"wvipa\">/skeəs/</span></span> = khan hiếm (nước, tài nguyên). Sai: scared = sợ hãi; sparse = thưa thớt về phân bố, mật độ; scant = quá ít, thường đi với attention/evidence chứ không đi với supply."}, {"id": "mc-10", "n": 30, "type": "mcq", "stem": "Years of illegal logging have ______ the forest's ability to absorb carbon.", "options": ["underwent", "undermined", "undertook", "underlined"], "key": 1, "expl": "<span class=\"wv\" data-w=\"undermine\">undermine <span class=\"wvipa\">/ˌʌndəˈmaɪn/</span></span> = làm suy yếu dần dần. Sai: underlined = gạch dưới, nhấn mạnh; undertook = đảm nhận (undertake); underwent = trải qua (undergo) - cùng họ under- nhưng khác nghĩa hẳn."}, {"id": "mc-11", "n": 31, "type": "mcq", "stem": "The streets are completely dry this morning, so it ______ during the night.", "options": ["would rain", "should have rained", "must have rained", "can't have rained"], "key": 3, "expl": "Suy luận phủ định về quá khứ: đường khô ráo nên CHẮC CHẮN không mưa - can't have + V3. 'must have rained' ngược logic."}, {"id": "mc-12", "n": 32, "type": "mcq", "stem": "Scientists ______ the recent surge in emissions directly to the burning of coal.", "options": ["tribute", "contribute", "distribute", "attribute"], "key": 3, "expl": "Cấu trúc <span class=\"wv\" data-w=\"attribute\">attribute <span class=\"wvipa\">/əˈtrɪbjuːt/</span></span> A to B = quy A cho B, cho rằng A do B gây ra. Sai: contribute = đóng góp (contribute to, thiếu tân ngữ A); distribute = phân phối, phân phát; tribute = vật cống nạp / lời ca ngợi (danh từ)."}, {"id": "mc-13", "n": 33, "type": "mcq", "stem": "The tiny island nation is on the ______ of disappearing beneath the waves.", "options": ["face", "back", "verge", "side"], "key": 2, "expl": "Cụm cố định: on the <span class=\"wv\" data-w=\"verge\">verge <span class=\"wvipa\">/vɜːdʒ/</span></span> of = ở bên bờ của, sắp sửa xảy ra. Sai: side = phía bên; face = mặt; back = lưng - không từ nào tạo cụm với 'on the ... of'."}, {"id": "mc-14", "n": 34, "type": "mcq", "stem": "The minister's speech was full of promises but ______ of any real detail about how emissions would be cut.", "options": ["deprived", "departed", "devoid", "denied"], "key": 2, "expl": "<span class=\"wv\" data-w=\"devoid\">devoid <span class=\"wvipa\">/dɪˈvɔɪd/</span></span> of = hoàn toàn thiếu, trống rỗng. Sai: deprived of = bị tước đi thứ từng có (quyền lợi, giấc ngủ); denied = bị từ chối (deny sb sth); departed = đã rời đi, quá cố."}, {"id": "mc-15", "n": 35, "type": "mcq", "stem": "You ______ the windows open during the storm; rain got in everywhere.", "options": ["won't leave", "shouldn't have left", "don't have to leave", "mustn't leave"], "key": 1, "expl": "shouldn't have + V3 = đáng lẽ không nên làm (nhưng đã làm) - khớp với hậu quả 'rain got in everywhere'."}, {"id": "mc-16", "n": 36, "type": "mcq", "stem": "Drought-stressed forests are more ______ to disease and insect attacks.", "options": ["sensible", "susceptible", "subjective", "sensitive"], "key": 1, "expl": "<span class=\"wv\" data-w=\"susceptible\">susceptible <span class=\"wvipa\">/səˈseptəbl/</span></span> to = dễ bị tổn thương bởi bệnh tật/tác nhân xấu. Sai: sensitive to = nhạy cảm với (cảm xúc, ánh sáng, nhiệt độ); sensible = biết điều, hợp lý; subjective = chủ quan."}, {"id": "mc-17", "n": 37, "type": "mcq", "stem": "The evidence for human-caused warming is now ______.", "options": ["overwhelming", "overbearing", "overflowing", "overpowering"], "key": 0, "expl": "<span class=\"wv\" data-w=\"overwhelming\">overwhelming <span class=\"wvipa\">/ˌəʊvəˈwelmɪŋ/</span></span> evidence = bằng chứng áp đảo, không thể chối cãi. Sai: overpowering = mạnh đến lấn át (mùi, cảm giác); overflowing = tràn ra ngoài; overbearing = hống hách, áp đặt (tính cách)."}, {"id": "mc-18", "n": 38, "type": "mcq", "stem": "The committee stopped ______ about targets and started taking real action.", "options": ["talks", "to talk", "talking", "talk"], "key": 2, "expl": "stop + V-ing = ngừng việc đang làm (ngừng bàn về mục tiêu). stop to talk = dừng lại để nói - ngược với ý 'started taking action'."}, {"id": "mc-19", "n": 39, "type": "mcq", "stem": "Governments must act immediately to ______ off the worst effects of climate change.", "options": ["store", "shave", "stave", "starve"], "key": 2, "expl": "Cụm động từ <span class=\"wv\" data-w=\"stave off\">stave off <span class=\"wvipa\">/steɪv ɒf/</span></span> = ngăn chặn, đẩy lùi điều xấu đang đến gần. Sai: starve = chết đói, bỏ đói; shave = cạo (râu); store = lưu trữ - ba từ chỉ giống mặt chữ với stave."}, {"id": "mc-20", "n": 40, "type": "mcq", "stem": "Households can ______ on energy use by insulating their homes and turning off unused devices.", "options": ["cut down", "cut in", "cut up", "cut off"], "key": 0, "expl": "Cụm động từ <span class=\"wv\" data-w=\"cut down\">cut down <span class=\"wvipa\">/kʌt daʊn/</span></span> on = cắt giảm lượng tiêu thụ. Sai: <span class=\"wv\" data-w=\"cut off\">cut off <span class=\"wvipa\">/kʌt ɒf/</span></span> = cắt đứt, ngắt (điện, liên lạc); <span class=\"wv\" data-w=\"cut up\">cut up <span class=\"wvipa\">/kʌt ʌp/</span></span> = cắt nhỏ, thái ra; <span class=\"wv\" data-w=\"cut in\">cut in <span class=\"wvipa\">/kʌt ɪn/</span></span> = chen ngang, ngắt lời."}, {"id": "mc-21", "n": 41, "type": "mcq", "stem": "Without urgent protection, many coral species could ______ and disappear forever.", "options": ["dry out", "pass out", "die out", "wear out"], "key": 2, "expl": "Cụm động từ <span class=\"wv\" data-w=\"die out\">die out <span class=\"wvipa\">/daɪ aʊt/</span></span> = tuyệt chủng, biến mất hoàn toàn. Sai: <span class=\"wv\" data-w=\"pass out\">pass out <span class=\"wvipa\">/pɑːs aʊt/</span></span> = ngất xỉu; <span class=\"wv\" data-w=\"dry out\">dry out <span class=\"wvipa\">/draɪ aʊt/</span></span> = khô kiệt (đất, da) - bẫy theo chủ đề hạn hán; <span class=\"wv\" data-w=\"wear out\">wear out <span class=\"wvipa\">/weə aʊt/</span></span> = mòn, hỏng vì dùng lâu."}, {"id": "mc-22", "n": 42, "type": "mcq", "stem": "If coastal cities ______ in better defences now, they would suffer less damage in future storms.", "options": ["invested", "would invest", "will invest", "invest"], "key": 0, "expl": "Mệnh đề chính 'would suffer' cho thấy đây là điều kiện loại 2 (trái hiện tại): If + quá khứ đơn - invested."}, {"id": "mc-23", "n": 43, "type": "mcq", "stem": "A single heatwave can ______ an entire season's crops in a matter of days.", "options": ["wash out", "wipe off", "wear out", "wipe out"], "key": 3, "expl": "Cụm động từ <span class=\"wv\" data-w=\"wipe out\">wipe out <span class=\"wvipa\">/waɪp aʊt/</span></span> = xóa sổ, phá hủy hoàn toàn. Sai: <span class=\"wv\" data-w=\"wipe off\">wipe off <span class=\"wvipa\">/waɪp ɒf/</span></span> = lau sạch khỏi bề mặt; <span class=\"wv\" data-w=\"wash out\">wash out <span class=\"wvipa\">/wɒʃ aʊt/</span></span> = bị mưa lũ cuốn trôi, phải hủy vì mưa - gắn với lũ, không hợp với heatwave; <span class=\"wv\" data-w=\"wear out\">wear out <span class=\"wvipa\">/weə aʊt/</span></span> = làm mòn, dùng đến hỏng."}, {"id": "mc-24", "n": 44, "type": "mcq", "stem": "During the long drought, wells and small rivers began to ______ one after another.", "options": ["dry out", "dry up", "dry in", "dry off"], "key": 1, "expl": "Cụm động từ <span class=\"wv\" data-w=\"dry up\">dry up <span class=\"wvipa\">/draɪ ʌp/</span></span> = cạn kiệt (giếng, sông, nguồn nước). Sai: <span class=\"wv\" data-w=\"dry off\">dry off <span class=\"wvipa\">/draɪ ɒf/</span></span> = hong khô, làm khô bề mặt; <span class=\"wv\" data-w=\"dry out\">dry out <span class=\"wvipa\">/draɪ aʊt/</span></span> = khô đi (vật đang ướt như đất, quần áo); 'dry in' không phải cụm có thật."}, {"id": "mc-25", "n": 45, "type": "mcq", "stem": "The scientist ______ team discovered the ancient microbe won an international prize.", "options": ["which", "who", "whom", "whose"], "key": 3, "expl": "Cần đại từ quan hệ chỉ sở hữu: the scientist WHOSE team = nhà khoa học mà đội của bà..."}, {"id": "mc-26", "n": 46, "type": "mcq", "stem": "Burning fossil fuels ______ large amounts of carbon dioxide into the atmosphere.", "options": ["gives off", "gives in", "gives up", "gives back"], "key": 0, "expl": "Cụm động từ <span class=\"wv\" data-w=\"give off\">give off <span class=\"wvipa\">/ɡɪv ɒf/</span></span> = thải ra, tỏa ra (khí, nhiệt, mùi). Sai: <span class=\"wv\" data-w=\"give up\">give up <span class=\"wvipa\">/ɡɪv ʌp/</span></span> = từ bỏ; <span class=\"wv\" data-w=\"give in\">give in <span class=\"wvipa\">/ɡɪv ɪn/</span></span> = nhượng bộ, đầu hàng; <span class=\"wv\" data-w=\"give back\">give back <span class=\"wvipa\">/ɡɪv bæk/</span></span> = trả lại cho chủ."}, {"id": "mc-27", "n": 47, "type": "mcq", "stem": "The new policies have ______ real change in how the city produces and uses energy.", "options": ["brought up", "brought on", "brought about", "brought in"], "key": 2, "expl": "Cụm động từ <span class=\"wv\" data-w=\"bring about\">bring about <span class=\"wvipa\">/brɪŋ əˈbaʊt/</span></span> = mang lại, gây ra sự thay đổi. Sai: <span class=\"wv\" data-w=\"bring up\">bring up <span class=\"wvipa\">/brɪŋ ʌp/</span></span> = nêu ra (vấn đề), nuôi nấng; <span class=\"wv\" data-w=\"bring in\">bring in <span class=\"wvipa\">/brɪŋ ɪn/</span></span> = ban hành (luật mới); <span class=\"wv\" data-w=\"bring on\">bring on <span class=\"wvipa\">/brɪŋ ɒn/</span></span> = gây ra (bệnh, cơn đau) - thường là điều xấu về sức khỏe."}, {"id": "mc-28", "n": 48, "type": "mcq", "stem": "The government plans to ______ coal power completely by 2040 and replace it with renewables.", "options": ["phase in", "phase over", "phase out", "phase off"], "key": 2, "expl": "Cụm động từ <span class=\"wv\" data-w=\"phase out\">phase out <span class=\"wvipa\">/feɪz aʊt/</span></span> = loại bỏ dần dần cho đến hết. Sai: <span class=\"wv\" data-w=\"phase in\">phase in <span class=\"wvipa\">/feɪz ɪn/</span></span> = đưa vào áp dụng dần dần (nghĩa ngược lại); 'phase over' và 'phase off' không phải cụm có thật."}, {"id": "mc-29", "n": 49, "type": "mcq", "stem": "There is very ______ time left to prevent the worst effects of warming.", "options": ["many", "few", "a few", "little"], "key": 3, "expl": "'time' là danh từ không đếm được và ý câu là 'còn rất ít': very little time. few/a few chỉ dùng cho danh từ đếm được."}, {"id": "mc-30", "n": 50, "type": "mcq", "stem": "The drought has had a devastating ______ on crops across the region.", "options": ["impact", "loss", "damage", "harm"], "key": 0, "expl": "<span class=\"wv\" data-w=\"impact\">impact <span class=\"wvipa\">/ˈɪmpækt/</span></span> on = tác động, ảnh hưởng lên. Sai: damage = thiệt hại (đi với 'to': damage to crops); harm = tổn hại (harm to); loss = sự mất mát - không từ nào lọt vào cấu trúc 'have a devastating ... on'."}, {"id": "mc-31", "n": 51, "type": "mcq", "stem": "The report warns that sea-level rise could ______ several coastal cities by the end of the century.", "options": ["subside", "submerge", "subtract", "submit"], "key": 1, "expl": "<span class=\"wv\" data-w=\"submerge\">submerge <span class=\"wvipa\">/səbˈmɜːdʒ/</span></span> = nhấn chìm xuống nước. Sai: submit = nộp (bài, đơn); subside = lún xuống (nói về mặt đất, không mang tân ngữ như vậy); subtract = trừ (trong số học)."}, {"id": "mc-32", "n": 52, "type": "mcq", "stem": "______ the factory installed modern filters, the river downstream is still polluted.", "options": ["Despite", "So", "Because", "Although"], "key": 3, "expl": "Sau chỗ trống là một mệnh đề đầy đủ và hai vế trái ngược nhau (lắp lọc rồi nhưng sông vẫn bẩn): Although. Despite phải đi với cụm danh từ/V-ing."}, {"id": "mc-33", "n": 53, "type": "mcq", "stem": "Farmers are struggling to cope with ______ rainfall patterns: long droughts followed by sudden floods.", "options": ["erratic", "aquatic", "automatic", "dramatic"], "key": 0, "expl": "<span class=\"wv\" data-w=\"erratic\">erratic <span class=\"wvipa\">/ɪˈrætɪk/</span></span> = thất thường, không theo quy luật nào - khớp với mô tả 'hạn dài rồi lũ đột ngột' phía sau dấu hai chấm. Sai: dramatic = kịch tính, ngoạn mục; automatic = tự động; aquatic = sống ở dưới nước."}, {"id": "mc-34", "n": 54, "type": "mcq", "stem": "The government has introduced a new ______ on carbon emissions for large factories.", "options": ["level", "legend", "levy", "lever"], "key": 2, "expl": "a <span class=\"wv\" data-w=\"levy\">levy <span class=\"wvipa\">/ˈlevi/</span></span> on something = một khoản thuế/phí đánh vào cái gì (thường gặp: a levy on carbon emissions). Sai: level = mức độ; lever = đòn bẩy; legend = huyền thoại."}, {"id": "mc-35", "n": 55, "type": "mcq", "stem": "Trees absorb carbon dioxide from the air and ______ oxygen back into it.", "options": ["relax", "relieve", "realise", "release"], "key": 3, "expl": "<span class=\"wv\" data-w=\"release\">release <span class=\"wvipa\">/rɪˈliːs/</span></span> = thải ra, thoát ra (khí). Sai: relieve = làm dịu đi (đau, căng thẳng); realise = nhận ra; relax = thư giãn, thả lỏng."}, {"id": "mc-36", "n": 56, "type": "mcq", "stem": "Farmers in the delta are used to ______ with floods every year.", "options": ["dealing", "deals", "dealt", "deal"], "key": 0, "expl": "be used to + V-ing = đã quen với việc gì: are used to dealing with floods."}, {"id": "mc-37", "n": 57, "type": "mcq", "stem": "The heatwave was so ______ that hospitals filled with patients suffering from heatstroke.", "options": ["intense", "intimate", "intent", "internal"], "key": 0, "expl": "<span class=\"wv\" data-w=\"intense\">intense <span class=\"wvipa\">/ɪnˈtens/</span></span> = dữ dội, cực độ - intense heat là kết hợp từ chuẩn cho nắng nóng gay gắt. Sai: intent = có ý định, chăm chú; internal = nội bộ, ở bên trong; intimate = thân mật."}, {"id": "mc-38", "n": 58, "type": "mcq", "stem": "If the whole ice sheet collapsed, the consequences for coastal regions would be ______.", "options": ["cautious", "contagious", "chronic", "catastrophic"], "key": 3, "expl": "<span class=\"wv\" data-w=\"catastrophic\">catastrophic <span class=\"wvipa\">/ˌkætəˈstrɒfɪk/</span></span> = thảm khốc, gây hậu quả khủng khiếp. Sai: chronic = mãn tính, kéo dài dai dẳng (bệnh, vấn đề); cautious = thận trọng; contagious = lây nhiễm (bệnh truyền nhiễm)."}, {"id": "mc-39", "n": 59, "type": "mcq", "stem": "Sea levels ______ by about twenty centimetres since 1900.", "options": ["have risen", "rise each year", "rose sharply", "are rising"], "key": 0, "expl": "Mốc 'since 1900' kéo dài tới hiện tại: hiện tại hoàn thành - have risen. 'rose' không đi với since trong cách dùng này."}, {"id": "mc-40", "n": 60, "type": "mcq", "stem": "Planting mangroves creates a natural ______ against storm surges along the coast.", "options": ["barricade", "barrier", "blockage", "boundary"], "key": 1, "expl": "a <span class=\"wv\" data-w=\"barrier\">barrier <span class=\"wvipa\">/ˈbæriə/</span></span> against = hàng rào chắn bảo vệ khỏi. Sai: barricade = chướng ngại vật dựng tạm để chắn đường; boundary = đường ranh giới; blockage = chỗ tắc nghẽn (trong ống, đường)."}]}];
+const VOCAB = {"exacerbate": ["/ɪɡˈzæsəbeɪt/", "to make a bad situation or problem worse", "làm trầm trọng hơn"], "toll": ["/təʊl/", "damage or suffering caused by something (take a toll on)", "thiệt hại, tổn thất"], "far-reaching": ["/ˌfɑː ˈriːtʃɪŋ/", "having a great influence over a wide area or a long time", "sâu rộng, lâu dài"], "consistent": ["/kənˈsɪstənt/", "always behaving in the same way; matching something else", "nhất quán, phù hợp"], "potent": ["/ˈpəʊtənt/", "very powerful and effective", "rất mạnh, có tác dụng mạnh"], "conducive": ["/kənˈdjuːsɪv/", "providing the right conditions for something to happen", "tạo điều kiện thuận lợi"], "scarce": ["/skeəs/", "not easy to find; not available in large amounts", "khan hiếm"], "stave off": ["/steɪv ɒf/", "to stop something bad from happening for a time", "ngăn chặn, đẩy lùi"], "undermine": ["/ˌʌndəˈmaɪn/", "to make something weaker gradually", "làm suy yếu dần"], "attribute": ["/əˈtrɪbjuːt/", "to say that something is caused by something else", "quy cho, cho là do"], "verge": ["/vɜːdʒ/", "the edge of something (on the verge of = almost doing/experiencing)", "bờ, mép (sắp sửa)"], "devoid": ["/dɪˈvɔɪd/", "completely without something (devoid of)", "hoàn toàn thiếu"], "susceptible": ["/səˈseptəbl/", "easily harmed or affected by something", "dễ bị tổn thương, dễ bị ảnh hưởng"], "revolutionise": ["/ˌrevəˈluːʃənaɪz/", "to change something completely and in a new way", "cách mạng hóa"], "wake": ["/weɪk/", "the track left behind (in the wake of = after and because of)", "vệt phía sau (sau khi việc gì xảy ra)"], "retreat": ["/rɪˈtriːt/", "to move back or become smaller (glaciers retreat)", "rút lui, thu hẹp lại"], "trigger": ["/ˈtrɪɡə/", "to cause something to happen suddenly", "gây ra, kích hoạt"], "scathing": ["/ˈskeɪðɪŋ/", "very critical and harsh (scathing criticism)", "gay gắt, dữ dội"], "curb": ["/kɜːb/", "to control or limit something", "kiềm chế, hạn chế"], "overwhelming": ["/ˌəʊvəˈwelmɪŋ/", "very great; much larger than anything else", "áp đảo"], "emissions": ["/ɪˈmɪʃənz/", "gases and other substances sent out into the air", "khí thải"], "floodplains": ["/ˈflʌdpleɪnz/", "flat areas next to a river that flood when the river rises", "vùng đồng bằng ngập lũ ven sông"], "impact": ["/ˈɪmpækt/", "an effect or influence (have an impact on)", "tác động, ảnh hưởng"], "submerge": ["/səbˈmɜːdʒ/", "to go under water; to cover something with water", "nhấn chìm, ngập xuống nước"], "erratic": ["/ɪˈrætɪk/", "changing without any regular pattern; not predictable", "thất thường"], "levy": ["/ˈlevi/", "a tax or charge (a levy on something)", "khoản thuế, phí đánh vào"], "release": ["/rɪˈliːs/", "to let a substance flow out into the air or water", "thải ra, thoát ra"], "intense": ["/ɪnˈtens/", "very strong or extreme (intense heat)", "dữ dội, cực độ"], "catastrophic": ["/ˌkætəˈstrɒfɪk/", "causing sudden and very great damage", "thảm khốc"], "barrier": ["/ˈbæriə/", "something that blocks or protects against something", "hàng rào chắn, vật cản bảo vệ"], "cut off": ["/kʌt ɒf/", "to stop a supply; to interrupt", "cắt đứt, ngắt (điện, liên lạc)"], "cut up": ["/kʌt ʌp/", "to cut something into small pieces", "cắt nhỏ, thái ra"], "cut in": ["/kʌt ɪn/", "to interrupt someone who is speaking", "chen ngang, ngắt lời"], "pass out": ["/pɑːs aʊt/", "to faint; to lose consciousness", "ngất xỉu"], "dry out": ["/draɪ aʊt/", "to become completely dry", "khô kiệt, khô đi"], "wear out": ["/weə aʊt/", "to become too old or damaged to use", "mòn, hỏng vì dùng lâu"], "wipe off": ["/waɪp ɒf/", "to remove something from a surface by wiping", "lau sạch khỏi bề mặt"], "wash out": ["/wɒʃ aʊt/", "to be destroyed or cancelled by rain or floods", "bị cuốn trôi, hủy vì mưa lũ"], "dry off": ["/draɪ ɒf/", "to dry something on the surface", "hong khô, làm khô bề mặt"], "give up": ["/ɡɪv ʌp/", "to stop trying; to quit", "từ bỏ"], "give in": ["/ɡɪv ɪn/", "to finally agree after resisting", "nhượng bộ, đầu hàng"], "give back": ["/ɡɪv bæk/", "to return something to its owner", "trả lại"], "bring up": ["/brɪŋ ʌp/", "to mention a topic; to raise a child", "nêu ra; nuôi nấng"], "bring in": ["/brɪŋ ɪn/", "to introduce a new law or system", "ban hành, đưa vào áp dụng"], "bring on": ["/brɪŋ ɒn/", "to cause an illness or a bad feeling", "gây ra (bệnh, cơn đau)"], "phase in": ["/feɪz ɪn/", "to introduce something gradually", "đưa vào áp dụng dần"], "latitude": ["/ˈlætɪtjuːd/", "the distance north or south of the equator", "vĩ độ"], "seaboard": ["/ˈsiːbɔːd/", "the part of a country along the coast", "vùng duyên hải"], "subsidence": ["/səbˈsaɪdəns/", "the process of land sinking to a lower level", "sự sụt lún mặt đất"], "reservoirs": ["/ˈrezəvwɑːz/", "large lakes where water is stored", "hồ chứa nước"], "displaced": ["/dɪsˈpleɪst/", "forced to leave your home (displaced people)", "bị buộc phải rời bỏ nhà cửa"], "cut down": ["/kʌt daʊn/", "to reduce the amount of something you use (cut down on)", "cắt giảm"], "die out": ["/daɪ aʊt/", "to disappear completely; to become extinct", "tuyệt chủng, biến mất"], "wipe out": ["/waɪp aʊt/", "to destroy something completely", "xóa sổ, phá hủy hoàn toàn"], "dry up": ["/draɪ ʌp/", "to run out of water; to disappear (wells, rivers)", "cạn kiệt (nước)"], "give off": ["/ɡɪv ɒf/", "to produce a gas, heat, light or a smell", "thải ra, tỏa ra"], "bring about": ["/brɪŋ əˈbaʊt/", "to cause something to happen", "mang lại, gây ra"], "phase out": ["/feɪz aʊt/", "to stop using something gradually over a period of time", "loại bỏ dần"], "permafrost": ["/ˈpɜːməfrɒst/", "a layer of ground that stays frozen all year", "tầng đất đóng băng vĩnh cửu"], "thaw": ["/θɔː/", "to melt after being frozen", "tan băng, rã đông"], "seabed": ["/ˈsiːbed/", "the floor of the sea or ocean", "đáy biển"], "inland": ["/ˈɪnlænd/", "in or towards the middle of a country, away from the coast", "sâu vào đất liền"]};
+const LS = 'adv_u5k11_set2_exam_v1';
+const TOTAL = 60;
+let activeLS = LS;
+function defState(){ return { cur: DATA[0].id, ans: {}, fs: 100, submitted: false, correct: null }; }
+function loadFrom(key){
+  const st = defState();
+  try { const s = JSON.parse(localStorage.getItem(key)); if (s) Object.assign(st, s); } catch(e) {}
+  if (!st.ans) st.ans = {};
+  if (!DATA.some(function(x){ return x.id === st.cur; })) st.cur = DATA[0].id;
+  return st;
+}
+let S = loadFrom(LS);
+function save(){ try { localStorage.setItem(activeLS, JSON.stringify(S)); } catch(e) {} }
+const $ = function(id){ return document.getElementById(id); };
+const picker = $('picker');
+DATA.forEach(function(s){ const o = document.createElement('option'); o.value = s.id; o.textContent = s.title; picker.appendChild(o); });
+function curSec(){ return DATA.find(function(x){ return x.id === S.cur; }) || DATA[0]; }
+function curIdx(){ return DATA.findIndex(function(x){ return x.id === S.cur; }); }
+function norm(t){ return (t || '').toLowerCase().replace(/[‘’]/g, "'").replace(/[-.,;:!?"]/g, ' ').replace(/\s+/g, ' ').trim(); }
+function itemDone(it){
+  const v = S.ans[it.id];
+  if (it.type === 'open') return (v || '').trim() !== '';
+  return v != null;
+}
+function answeredIn(sec){ let c = 0; sec.items.forEach(function(it){ if (itemDone(it)) c++; }); return c; }
+function answeredTotal(){ return DATA.reduce(function(t, s){ return t + answeredIn(s); }, 0); }
+function isRight(it){
+  const v = S.ans[it.id];
+  if (it.type === 'open') return v != null && it.accept.some(function(a){ return norm(a) === norm(v); });
+  return v === it.key;
+}
+function grade(){
+  let correct = 0; const detail = [];
+  DATA.forEach(function(s){ s.items.forEach(function(it){
+    const v = S.ans[it.id];
+    detail.push(v == null ? -1 : v);
+    if (isRight(it)) correct++;
+  }); });
+  return { correct: correct, detail: detail };
+}
+function render(){
+  const s = curSec();
+  picker.value = S.cur;
+  const c = $('content'); c.innerHTML = '';
+  if (s.passage){
+    const h = document.createElement('div'); h.className = 'topic'; h.textContent = s.ptitle; c.appendChild(h);
+    if (s.instr){ const p = document.createElement('p'); p.className = 'instr'; p.textContent = s.instr; c.appendChild(p); }
+    const pg = document.createElement('div'); pg.className = 'passage'; pg.innerHTML = s.passage; c.appendChild(pg);
+    pg.querySelectorAll('input.blankin').forEach(function(inp){
+      const it = s.items.find(function(x){ return x.id === inp.dataset.id; });
+      if (!it) return;
+      const v = S.ans[it.id];
+      if (v != null) inp.value = v;
+      if (!S.submitted){
+        inp.addEventListener('input', function(){ S.ans[it.id] = inp.value; save(); $('score').textContent = 'Đã làm: ' + answeredTotal() + '/' + TOTAL; renderChips(); });
+      } else {
+        inp.disabled = true;
+        if (isRight(it)) inp.classList.add('good');
+        else {
+          inp.classList.add('bad');
+          const hint = document.createElement('span'); hint.className = 'czans'; hint.textContent = ' → ' + it.model;
+          inp.after(hint);
+        }
+      }
+    });
+    if (S.submitted){
+      const box = document.createElement('div'); box.className = 'czExpl';
+      box.innerHTML = s.items.map(function(it){
+        return '<div class="czline"><b>' + it.n + '. ' + it.model + '</b>' + (isRight(it) ? ' <span style="color:var(--green)">✔</span>' : ' <span style="color:var(--red)">✘</span>') + ' - ' + it.expl + '</div>';
+      }).join('');
+      c.appendChild(box);
+    }
+  } else {
+    if (s.html){ const t = document.createElement('div'); t.innerHTML = s.html; c.appendChild(t); }
+    s.items.forEach(function(it){
+      const v = S.ans[it.id];
+      const card = document.createElement('div'); card.className = 'qcard'; card.id = 'card-' + it.id;
+      let st = '';
+      if (S.submitted){
+        if (v === it.key) st = '<span style="color:var(--green)">✔ Đúng</span>';
+        else if (v == null) st = '<span style="color:var(--orange)">Chưa làm</span>';
+        else st = '<span style="color:var(--red)">✘ Sai</span>';
+      }
+      let hh = '<div class="qhead"><span>' + it.n + '.</span><span class="st">' + st + '</span></div>';
+      if (it.stem) hh += '<div class="qtext">' + it.stem + '</div>';
+      hh += '<div class="opts">' + it.options.map(function(op, oi){ return '<button class="opt" data-i="' + oi + '">' + 'ABCD'[oi] + '. ' + op + '</button>'; }).join('') + '</div>';
+      hh += '<div class="expl' + (S.submitted ? ' show' : '') + '">';
+      if (S.submitted) hh += '<div class="ans">Answer: ' + 'ABCD'[it.key] + '. ' + it.options[it.key] + '</div><div>' + it.expl + '</div>';
+      hh += '</div>';
+      card.innerHTML = hh;
+      card.querySelectorAll('.opt').forEach(function(btn, oi){
+        if (!S.submitted){
+          if (v === oi) btn.classList.add('sel');
+          btn.onclick = function(){
+            S.ans[it.id] = oi; save();
+            card.querySelectorAll('.opt').forEach(function(b, bi){ b.classList.toggle('sel', bi === oi); });
+            $('score').textContent = 'Đã làm: ' + answeredTotal() + '/' + TOTAL; renderChips();
+          };
+        } else {
+          btn.disabled = true;
+          if (oi === it.key) btn.classList.add('right');
+          if (v === oi && v !== it.key) btn.classList.add('wrongpick');
+        }
+      });
+      c.appendChild(card);
+    });
+  }
+  $('score').textContent = 'Đã làm: ' + answeredTotal() + '/' + TOTAL;
+  const rb = $('result');
+  if (S.submitted){
+    const y = Math.round(S.correct / TOTAL * 100) / 10;
+    rb.style.display = 'block';
+    rb.textContent = 'Kết quả: ' + S.correct + '/' + TOTAL + ' đúng - điểm ' + y + '/10';
+    $('submitBtn').style.display = 'none';
+  } else {
+    rb.style.display = 'none'; rb.textContent = '';
+    $('submitBtn').style.display = '';
+  }
+  renderChips();
+}
+function renderChips(){
+  const c = $('chips'); c.innerHTML = '';
+  DATA.forEach(function(s, si){
+    const a = answeredIn(s);
+    const el = document.createElement('button');
+    el.className = 'schip' + (a === s.items.length ? ' full' : '') + (s.id === S.cur ? ' cur' : '');
+    el.textContent = 'Phần ' + (si + 1) + ': ' + a + '/' + s.items.length;
+    el.onclick = function(){ S.cur = s.id; save(); render(); };
+    c.appendChild(el);
+  });
+}
+function doSubmit(){
+  if (S.submitted) return;
+  const r = grade();
+  S.submitted = true; S.correct = r.correct; save();
+  if (typeof window.hwSendResult === 'function'){ try { window.hwSendResult(r.correct, TOTAL, r.detail); } catch(e) {} }
+  $('cmodal').classList.remove('open');
+  render();
+}
+$('submitBtn').onclick = function(){
+  if (S.submitted) return;
+  const missing = TOTAL - answeredTotal();
+  $('cText').textContent = 'Sau khi nộp bài, đáp án sẽ bị khóa và không sửa lại được.' + (missing > 0
+    ? ' Bạn còn ' + missing + ' câu chưa làm - câu chưa làm sẽ tính là sai.'
+    : ' Bạn đã làm đủ ' + TOTAL + ' câu.');
+  $('cmodal').classList.add('open');
+};
+$('cYes').onclick = function(){ doSubmit(); };
+$('cNo').onclick = function(){ $('cmodal').classList.remove('open'); };
+$('cmodal').addEventListener('click', function(e){ if (e.target === $('cmodal')) $('cmodal').classList.remove('open'); });
+window.hwOnTimeUp = function(){ if (!S.submitted) doSubmit(); };
+// Per-identity state buckets (hw-hello): GV mot o rieng, moi HS mot o theo ma,
+// mo link truc tiep dung o goc. GV va HS khong bao gio chung trang thai.
+function resendResult(){
+  if (!S.submitted || S.correct == null) return;
+  const r = grade();
+  if (typeof window.hwSendResult === 'function'){ try { window.hwSendResult(S.correct, TOTAL, r.detail); } catch(e) {} }
+}
+window.addEventListener('message', function(e){
+  const d = e && e.data;
+  if (!d || d.v !== 1 || d.type !== 'hw-hello' || !d.code) return;
+  const key = LS + '@' + d.code;
+  if (key === activeLS){ if (S.submitted) resendResult(); return; }
+  const prev = S;
+  const fromBase = (activeLS === LS);
+  activeLS = key;
+  if (localStorage.getItem(key)){ S = loadFrom(key); }
+  else if (fromBase){ S = prev; save(); }
+  else { S = defState(); S.fs = prev.fs; save(); }
+  applyFs();
+  render();
+  if (S.submitted) resendResult();
+});
+// vocab pop-up (center)
+document.addEventListener('click', function(e){
+  const wd = e.target.closest('.wv');
+  if (wd){
+    const v = VOCAB[wd.dataset.w];
+    if (v){
+      $('mTerm').textContent = wd.dataset.w;
+      $('mIpa').textContent = v[0];
+      $('mEn').textContent = v[1];
+      $('mVn').textContent = v[2];
+      $('modal').classList.add('open');
+    }
+  }
+});
+$('modalX').onclick = function(){ $('modal').classList.remove('open'); };
+$('modal').addEventListener('click', function(e){ if (e.target === $('modal')) $('modal').classList.remove('open'); });
+// zoom
+function applyFs(){ document.documentElement.style.setProperty('--fs', (17 * S.fs / 100) + 'px'); }
+$('zoomIn').onclick = function(){ S.fs = Math.min(140, S.fs + 10); save(); applyFs(); };
+$('zoomOut').onclick = function(){ S.fs = Math.max(80, S.fs - 10); save(); applyFs(); };
+picker.onchange = function(){ S.cur = picker.value; save(); render(); window.scrollTo(0, 0); };
+$('prevBtn').onclick = function(){ const i = curIdx(); if (i > 0){ S.cur = DATA[i - 1].id; save(); render(); window.scrollTo(0, 0); } };
+$('nextBtn').onclick = function(){ const i = curIdx(); if (i < DATA.length - 1){ S.cur = DATA[i + 1].id; save(); render(); window.scrollTo(0, 0); } };
+applyFs();
+render();
+</script>
+<script>
+/* HW Bridge v1 - gui ket qua ve Homework Space khi bai duoc nhung trong app.
+   Goi: hwSendResult(correct, total, answers) sau khi HS nop bai trong file. */
+window.hwSendResult = function (correct, total, answers) {
+  try {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage(
+        { type: 'hw-result', v: 1, correct: correct, total: total, answers: answers || [] },
+        '*'
+      );
+    }
+  } catch (e) { /* mo file doc lap: bo qua */ }
+};
+/* Nhan dien app: khi duoc nhung, app gui {type:'hw-hello', v:1, code, assignmentId} luc tai xong.
+   Nhan hw-timeup nghia la da het gio - file nen tu khoa bai / tu nop giup HS. */
+window.addEventListener('message', function (e) {
+  var d = e && e.data;
+  if (!d || d.v !== 1) return;
+  if (d.type === 'hw-hello') { window.hwStudentCode = d.code; window.hwAssignmentId = d.assignmentId; }
+  if (d.type === 'hw-timeup' && typeof window.hwOnTimeUp === 'function') { window.hwOnTimeUp(); }
+});
+</script>
+</body>
+</html>
