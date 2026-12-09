@@ -1,0 +1,3812 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<script src="../gate.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trộn đề thi trắc nghiệm — chạy offline</title>
+<style>
+  :root{
+    --bg:#0f1117; --panel:#171a23; --panel2:#1e222d; --line:#2a2f3d;
+    --fg:#e8eaf0; --muted:#98a0b3; --accent:#4f8cff; --accent2:#2f6be0;
+    --ok:#3ecf8e; --warn:#ffb545; --err:#ff6b6b; --radius:10px;
+
+    /* màu dùng chung cho cả hai giao diện */
+    --head1:#1a1f2b; --head2:#12151d;
+    --badge-bg:#233047; --badge-fg:#9dc0ff; --badge-bd:#2f4468;
+    --okb-bg:#15352a; --okb-fg:#7ee2b8; --okb-bd:#255c47;
+    --grpbg:#12151d; --panel-hover:#252a37;
+    --m-err-bg:#331b1b; --m-err-bd:#6b2f2f; --m-err-fg:#ffb2b2;
+    --m-warn-bg:#33290f; --m-warn-bd:#6b5423; --m-warn-fg:#ffd79a;
+    --m-ok-bg:#12301f; --m-ok-bd:#245c3c; --m-ok-fg:#9fe8c2;
+    --m-info-bg:#16202f; --m-info-bd:#2b3d56; --m-info-fg:#a9c7f0;
+  }
+
+  /* ---------- Giao diện SÁNG ---------- */
+  :root[data-theme="light"]{
+    --bg:#eef1f7; --panel:#ffffff; --panel2:#f4f6fb; --line:#d3d9e6;
+    --fg:#1a1f2b; --muted:#5d677d; --accent:#2f6be0; --accent2:#1f54c0;
+    --ok:#1a8f5f; --warn:#a86a00; --err:#c0392b;
+
+    --head1:#ffffff; --head2:#eef1f7;
+    --badge-bg:#dfe8fb; --badge-fg:#2a4d8f; --badge-bd:#b9cdf2;
+    --okb-bg:#dcf3e8; --okb-fg:#1a6b4a; --okb-bd:#a5d9c2;
+    --grpbg:#f7f9fd; --panel-hover:#e9edf6;
+    --m-err-bg:#fdeceb; --m-err-bd:#f0b7b1; --m-err-fg:#8f2b20;
+    --m-warn-bg:#fdf4e0; --m-warn-bd:#eddcae; --m-warn-fg:#7a5400;
+    --m-ok-bg:#e6f7ee; --m-ok-bd:#a9ddc3; --m-ok-fg:#14603f;
+    --m-info-bg:#e8f0fd; --m-info-bd:#bcd2f2; --m-info-fg:#28457e;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--fg);
+    font:14px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  }
+  header.top{
+    padding:16px 22px; border-bottom:1px solid var(--line);
+    display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:linear-gradient(180deg,var(--head1),var(--head2));
+  }
+  header.top h1{font-size:17px; margin:0; font-weight:650}
+  .badge{font-size:11px; padding:3px 9px; border-radius:20px; background:var(--badge-bg); color:var(--badge-fg); border:1px solid var(--badge-bd)}
+  .badge.ok{background:var(--okb-bg); color:var(--okb-fg); border-color:var(--okb-bd)}
+
+  .wrap{display:grid; grid-template-columns:1fr 1fr; gap:16px; padding:16px 22px 60px; max-width:1500px; margin:0 auto}
+  @media(max-width:1050px){ .wrap{grid-template-columns:1fr} }
+
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:14px 16px; margin-bottom:16px}
+  .card h2{font-size:17px; margin:0 0 12px; color:var(--fg); font-weight:700;
+    padding-bottom:8px; border-bottom:2px solid var(--accent); line-height:1.3}
+
+  textarea{
+    width:100%; background:var(--panel2); color:var(--fg); border:1px solid var(--line);
+    border-radius:8px; padding:10px 12px; font:13px/1.6 Consolas,"Cascadia Mono",monospace;
+    resize:vertical; outline:none;
+  }
+  textarea:focus{border-color:var(--accent)}
+  #rawInput{height:210px}
+  #canonInput{height:300px}
+
+  button{
+    background:var(--panel2); color:var(--fg); border:1px solid var(--line);
+    padding:9px 16px; border-radius:8px; cursor:pointer; font-size:14.5px; font-weight:500;
+    transition:.12s; margin:0 6px 6px 0;
+  }
+  button:hover{border-color:var(--line); background:var(--panel-hover)}
+  button.primary{background:var(--accent); border-color:var(--accent); color:#fff}
+  button.primary:hover{background:var(--accent2)}
+  button:disabled{opacity:.45; cursor:not-allowed}
+
+  .drop{
+    border:2px dashed var(--accent); border-radius:11px; padding:26px 18px;
+    text-align:center; color:var(--fg); cursor:pointer; transition:.15s; margin-bottom:8px;
+    background:var(--panel2); font-size:18px; font-weight:650; line-height:1.4;
+  }
+  .drop:hover,.drop.over{
+    border-color:var(--accent2); color:#fff; background:var(--accent);
+    box-shadow:0 6px 20px rgba(79,140,255,.35);
+  }
+
+  .row{display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end}
+  .field{display:flex; flex-direction:column; gap:4px}
+  .field label{font-size:12.5px; color:var(--muted); font-weight:500}
+  input[type=number],input[type=text],select{
+    background:var(--panel2); color:var(--fg); border:1px solid var(--line);
+    border-radius:7px; padding:8px 10px; font-size:14.5px; outline:none; width:100%;
+  }
+  input:focus,select:focus{border-color:var(--accent)}
+  .w80{width:80px} .w110{width:110px} .w150{width:150px} .w170{width:170px}
+  .check{display:flex; align-items:center; gap:9px; font-size:14.5px; cursor:pointer; padding:7px 0}
+  .check input{accent-color:var(--accent); width:15px; height:15px}
+
+  .stats{display:flex; gap:8px; flex-wrap:wrap; margin:10px 0}
+  .stat{background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:7px 12px; font-size:13px}
+  .opt .oseg{display:inline-block; margin-right:1.9em; vertical-align:top}
+  /* Dấu ? kèm pop-up giải thích khi rê chuột */
+  .tip{display:inline-flex; align-items:center; justify-content:center;
+    width:16px; height:16px; border-radius:50%; font-size:10.5px; font-weight:700;
+    background:var(--line); color:var(--fg); cursor:help; position:relative;
+    margin-left:4px; vertical-align:middle; user-select:none}
+  .tip:hover{background:var(--accent); color:#fff}
+  .tip:hover::after{
+    content:attr(data-tip); position:absolute; left:-6px; top:22px; z-index:80;
+    width:270px; background:var(--panel); color:var(--fg);
+    border:1px solid var(--accent); border-radius:9px; padding:9px 11px;
+    font-size:12.5px; font-weight:400; line-height:1.55; text-align:left;
+    box-shadow:0 8px 26px rgba(0,0,0,.45); white-space:normal}
+  /* Nút chính, to hơn hẳn để dễ bấm */
+  .btn-big{font-size:17px !important; padding:14px 26px !important; font-weight:700 !important}
+  /* Ô gạt Xáo / Giữ nguyên ở Bước 1 */
+  .switchrow{display:flex; align-items:flex-start; gap:13px; margin:14px 0 4px;
+    padding:12px 14px; border-radius:11px; border:1px solid var(--line);
+    background:var(--panel2); transition:border-color .15s, background .15s}
+  .switchrow.off{border-color:var(--line); background:var(--panel2)}
+  .switchrow.on{border-color:#2e7d5b; background:var(--m-ok-bg)}
+  .switch{position:relative; display:inline-block; flex:0 0 auto; cursor:pointer; margin-top:2px}
+  .switch input{position:absolute; opacity:0; width:0; height:0}
+  .switch .track{display:block; width:58px; height:30px; border-radius:20px;
+    background:#6b7280; transition:background .16s; position:relative}
+  .switch .knob{position:absolute; top:4px; left:4px; width:22px; height:22px;
+    border-radius:50%; background:#fff; transition:left .16s;
+    box-shadow:0 1px 3px rgba(0,0,0,.4)}
+  .switch input:checked + .track{background:#27ae60}
+  .switch input:checked + .track .knob{left:32px}
+  .switch input:focus-visible + .track{outline:2px solid var(--accent); outline-offset:2px}
+  .switchlabel{font-size:15.5px; font-weight:650; line-height:1.35}
+  .switchrow.off .switchlabel{color:var(--muted)}
+  .switchrow.on .switchlabel{color:var(--m-ok-fg)}
+  .switchhint{font-size:13px; line-height:1.55; color:var(--fg); opacity:.82; margin-top:3px}
+  /* Ô tích bị khoá vì không còn tác dụng */
+  .check-dead{opacity:.4; cursor:not-allowed}
+  .check-dead input{cursor:not-allowed}
+  /* Cảnh báo quên chia phần (Bước 1) */
+  .pastewarn{margin-top:11px; padding:13px 15px; border-radius:10px;
+    background:var(--m-warn-bg); border:1px solid var(--m-warn-bd); color:var(--m-warn-fg);
+    font-size:13.5px; line-height:1.7}
+  .pastewarn .pw-h{font-size:15px; font-weight:700; margin-bottom:6px}
+  .pastewarn.pw-done{background:var(--m-ok-bg); border-color:var(--m-ok-bd); color:var(--m-ok-fg)}
+  .pw-ok{display:flex; align-items:flex-start; gap:9px; margin-top:11px;
+    padding-top:9px; border-top:1px solid currentColor; cursor:pointer;
+    font-size:13.5px; line-height:1.55}
+  .pw-ok input{margin-top:3px; flex:0 0 auto; width:17px; height:17px; cursor:pointer}
+  .pastefix{margin-top:9px; padding-top:9px; border-top:1px solid var(--m-warn-bd);
+    font-size:13px; line-height:1.7}
+  .pastewarn code{background:rgba(0,0,0,.2); padding:2px 7px; border-radius:5px;
+    display:inline-block; margin:3px 0; font-size:12.5px}
+  /* Bảng hướng dẫn */
+  #helpOverlay{position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:200;
+    display:flex; align-items:flex-start; justify-content:center;
+    padding:28px 16px; overflow:auto}
+  #helpOverlay[hidden]{display:none}
+  .help-box{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    max-width:740px; width:100%; box-shadow:0 22px 64px rgba(0,0,0,.55)}
+  .help-head{display:flex; align-items:center; justify-content:space-between;
+    padding:15px 20px; border-bottom:1px solid var(--line); font-size:17px}
+  .help-body{padding:18px 20px 22px; font-size:14px; line-height:1.7}
+  .help-body h3{font-size:14.5px; margin:20px 0 7px; color:var(--accent);
+    text-transform:uppercase; letter-spacing:.04em}
+  .help-body h3:first-child{margin-top:0}
+  .help-body ul{margin:6px 0 0; padding-left:22px}
+  .help-body li{margin:5px 0}
+  .help-body code{background:var(--panel2); padding:1px 6px; border-radius:4px; font-size:13px}
+  .help-warn{background:var(--m-warn-bg); border:1px solid var(--m-warn-bd);
+    color:var(--m-warn-fg); border-radius:9px; padding:12px 14px; font-size:14px; line-height:1.65}
+  /* Bảng kiểm tra cách trộn từng phần (Bước 3) */
+  .partrep{border:1px solid var(--line); border-radius:9px; padding:9px 11px;
+    margin:2px 0 10px; background:var(--panel2)}
+  .partrep-h{font-size:14.5px; font-weight:600; margin-bottom:7px}
+  .partrep table{width:100%; border-collapse:collapse; font-size:13.5px}
+  .partrep th{text-align:left; color:var(--muted); font-weight:600;
+    padding:2px 6px; border-bottom:1px solid var(--line); line-height:1.25}
+  .partrep td{padding:3px 6px; border-bottom:1px solid var(--line); vertical-align:top}
+  .partrep tr:last-child td{border-bottom:none}
+  .partrep td:nth-child(1),.partrep td:nth-child(4),.partrep td:nth-child(5),
+  .partrep td:nth-child(6),.partrep td:nth-child(7),
+  .partrep th:nth-child(1),.partrep th:nth-child(4),.partrep th:nth-child(5),
+  .partrep th:nth-child(6),.partrep th:nth-child(7){text-align:center; white-space:nowrap}
+  .partrep .pry{color:var(--m-ok-fg); font-weight:700}
+  .partrep .prn{color:var(--muted)}
+  .partrep-w{margin-top:8px; font-size:13.5px; line-height:1.5; color:var(--m-warn-fg);
+    background:var(--m-warn-bg); border:1px solid var(--m-warn-bd);
+    border-radius:7px; padding:6px 9px}
+  .partrep-ok{margin-top:8px; font-size:13.5px; color:var(--m-ok-fg);
+    background:var(--m-ok-bg); border:1px solid var(--m-ok-bd);
+    border-radius:7px; padding:6px 9px}
+  .stat b{color:var(--fg); font-size:15px}
+  .stat.stat-big{font-size:14.5px; background:var(--m-ok-bg); border-color:var(--m-ok-bd); color:var(--m-ok-fg)}
+  .stat.stat-big b{color:inherit; font-size:19px}
+  .stat.stat-warn{background:var(--m-warn-bg); border-color:var(--m-warn-bd); color:var(--m-warn-fg)}
+  .stat.stat-warn b{color:inherit}
+  .stat.stat-err{background:var(--m-err-bg); border-color:var(--m-err-bd); color:var(--m-err-fg)}
+  .stat.stat-err b{color:inherit}
+
+  .msg{border-radius:8px; padding:10px 13px; font-size:13.5px; margin:8px 0; white-space:pre-wrap}
+  .msg.err{background:var(--m-err-bg); border:1px solid var(--m-err-bd); color:var(--m-err-fg)}
+  .msg.warn{background:var(--m-warn-bg); border:1px solid var(--m-warn-bd); color:var(--m-warn-fg)}
+  .msg.ok{background:var(--m-ok-bg); border:1px solid var(--m-ok-bd); color:var(--m-ok-fg)}
+  .msg.info{background:var(--m-info-bg); border:1px solid var(--m-info-bd); color:var(--m-info-fg)}
+
+  .tabs{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px}
+  .tabs button{padding:7px 14px; font-size:13.5px}
+  .tabs button.active{background:var(--accent); border-color:var(--accent); color:#fff}
+
+  #preview{
+    background:#fff; color:#111; border-radius:9px; padding:26px 30px;
+    font:14px/1.6 "Times New Roman",Times,serif; max-height:640px; overflow:auto;
+  }
+  #preview .code-title{text-align:center; font-weight:bold; font-size:16px; margin:0 0 6px}
+  #preview .hdr{text-align:center; margin:0}
+  #preview .grp-title-preview{font-weight:bold; margin:16px 0 6px}
+  #preview .q{margin:14px 0 0}
+  #preview .q .stem{font-weight:600}
+  #preview .opt{margin-left:16px}
+  #preview .pagebreak{page-break-after:always; border-top:1px dashed #bbb; margin:34px 0}
+  #preview .code-block + .code-block{margin-top:26px; padding-top:20px; border-top:2px dashed #ccc}
+
+  .hint{font-size:13px; color:var(--muted); margin:6px 0 0}
+  code.k{background:var(--panel2); padding:1px 5px; border-radius:4px; color:var(--badge-fg); font-size:12.5px}
+
+  /* ---------- Thẻ xác nhận câu hỏi (Bước 2) ---------- */
+  .grp{border:1px solid var(--line); border-radius:10px; padding:11px 13px; margin-bottom:14px; background:var(--grpbg)}
+  .grp-head{display:flex; align-items:center; gap:9px; flex-wrap:wrap; margin-bottom:8px}
+  .grp-idx{font-size:11.5px; font-weight:700; color:var(--badge-fg); background:var(--badge-bg); border:1px solid var(--badge-bd); padding:2px 9px; border-radius:20px; white-space:nowrap}
+  .grp-head .check{padding:0}
+  .grp-title{width:100%; min-height:46px; height:auto; margin-bottom:10px; font-size:15px; font-family:inherit}
+  .qcard{background:var(--panel2); border:1px solid var(--line); border-radius:9px; padding:10px 12px; margin-bottom:9px}
+  .qhead{display:flex; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap}
+  .qnum{font-size:13.5px; font-weight:700; color:var(--fg)}
+  .check-lock.on{color:#b8860b; font-weight:700}
+  [data-theme="dark"] .check-lock.on{color:#e8c15a}
+  .check-lock.on input{accent-color:#b8860b}
+  .prk{color:#b8860b; font-weight:600; font-size:12.5px}
+  [data-theme="dark"] .prk{color:#e8c15a}
+  .hint-tip{margin-top:6px; padding:8px 11px; border-radius:8px; line-height:1.6;
+    background:var(--m-warn-bg); border:1px solid var(--m-warn-bd); color:var(--m-warn-fg)}
+  .mathph{background:var(--panel2); border:1px dashed var(--line); border-radius:4px;
+    padding:0 5px; font-size:11.5px; color:var(--muted)}
+  .qhint{font-size:12.5px; line-height:1.55; color:var(--muted);
+    background:var(--panel2); border-left:3px solid var(--accent);
+    border-radius:0 6px 6px 0; padding:7px 10px; margin:0 0 6px}
+  .qtype{font-size:11.5px; color:var(--muted); border:1px solid var(--line); border-radius:20px; padding:1px 8px}
+  .qtype.tf{color:var(--warn); border-color:var(--m-warn-bd)}
+  .qstem{width:100%; height:auto; min-height:46px; font-size:15px; font-family:inherit}
+  .opts{display:grid; grid-template-columns:1fr; gap:5px; margin-top:8px}
+  .opt{display:flex; gap:7px; align-items:center}
+  .omark{width:34px; min-width:34px; height:30px; padding:0; font-weight:700; font-size:13.5px; border-radius:6px}
+  .opt.correct .omark{background:#1d7a4f; border-color:#2fa06a; color:#fff}
+  .opt.correct .otext{border-color:#2fa06a}
+  .otext{flex:1; min-width:0; font-size:15px}
+  .dsbtn{width:32px; min-width:32px; height:30px; padding:0; font-size:12.5px; font-weight:700; border-radius:6px}
+  .dsbtn.on-d{background:#1d7a4f; border-color:#2fa06a; color:#fff}
+  .dsbtn.on-s{background:#7a3d1d; border-color:#a05f2f; color:#fff}
+  .scorein{width:56px; min-width:56px; font-size:12.5px; text-align:center}
+  .grp-none{color:var(--muted); font-size:14px}
+
+  /* Dòng ghi công ở cuối trang */
+  .credit{
+    text-align:center; font-size:11.5px; color:var(--muted);
+    padding:4px 22px 28px; opacity:.8;
+  }
+
+  @media print{
+    body{background:#fff; color:#000}
+    /* KHÔNG được ẩn .side / .card ở đây: #preview nằm BÊN TRONG chúng.
+       Chỉ ẩn các thành phần giao diện, giữ lại đúng nội dung đề. */
+    header.top,
+    .credit,
+    .card > h2,
+    .tabs,
+    .hint,
+    .msg,
+    .drop,
+    .stats,
+    .field,
+    .check,
+    textarea,
+    button,
+    input,
+    select{display:none !important}
+
+    .wrap{display:block; padding:0; max-width:none}
+    .side{display:block}
+    .card{background:none; border:none; border-radius:0; padding:0; margin:0}
+
+    #preview{
+      max-height:none; overflow:visible; padding:0; border-radius:0;
+      font:12.5pt/1.5 "Times New Roman",Times,serif;
+    }
+    #preview .code-block + .code-block{
+      border-top:none; padding-top:0; margin-top:0; page-break-before:always;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>🔀 Trộn đề thi trắc nghiệm</h1>
+  <span class="badge ok">Chạy offline 100% — không gửi dữ liệu đi đâu</span>
+  <span class="badge">Nhận .docx / .txt / dán trực tiếp</span>
+  <span class="badge" id="verBadge">v3.5</span>
+  <button id="btnHelp" title="Xem hướng dẫn nhanh">❓ Hướng dẫn</button>
+  <button id="btnTheme" style="margin-left:auto" title="Đổi giao diện Sáng / Tối">☀️ Chế độ sáng</button>
+</header>
+
+
+<div class="wrap">
+
+  <!-- ============ CỘT TRÁI ============ -->
+  <div class="side">
+
+    <div class="card">
+      <h2>Bước 1 — Nhập đề gốc</h2>
+
+      <div class="drop" id="drop">
+        📄 Click để nhập đề
+        <input type="file" id="fileInput" accept=".docx,.txt,.md,.html,.htm" hidden>
+      </div>
+      <div class="hint">Chỉ hỗ trợ <code class="k">.docx</code> / <code class="k">.txt</code></div>
+      <div class="hint hint-tip">💡 <b>Nên lược bớt mục không liên quan trước khi trộn.</b>
+        Chỉ giữ phần thi chính (câu hỏi · phương án · đáp án). Nên xoá:
+        <i>audio script</i>, <i>ma trận đề</i>, <i>bảng đặc tả</i>, <i>hướng dẫn chấm</i>,
+        <i>thông tin giáo viên / phần ký duyệt</i>. Tool sẽ cố bóc mọi thứ thành câu hỏi,
+        nên các mục đó dễ lọt vào đề và làm rối bản trộn.</div>
+
+      <div style="margin:10px 0 6px"><label style="font-size:12.5px;color:var(--muted)">Hoặc dán nội dung đề vào đây:</label></div>
+      <div class="hint" style="margin:-2px 0 6px">Nhớ ghi dòng <b>tiêu đề phần</b> trước mỗi phần —
+        tool nhận dạng <code class="k">Part I. …</code>, <code class="k">Phần II. …</code>,
+        hoặc chỉ số la mã <code class="k">I. …</code> / <code class="k">II. …</code>.
+        Thiếu dòng này, ngữ liệu đọc hiểu sẽ bị dán vào câu hỏi.</div>
+      <textarea id="rawInput" placeholder="Part I. Mark the letter A, B, C or D...
+Câu 1. Nội dung câu hỏi...
+A. Đáp án A
+B. Đáp án B
+C. Đáp án C
+D. Đáp án D
+Đáp án: B
+
+Part II. Read the following passage...
+Câu 2. ..."></textarea>
+
+      <div style="margin-top:10px">
+        <button class="primary" id="btnParse">Phân tích đề</button>
+        <button id="btnSample">Nạp đề mẫu</button>
+        <button id="btnClear">Xoá hết</button>
+      </div>
+
+      <!-- Ô gạt: giữ nguyên thứ tự các phần, hay xáo -->
+      <div class="switchrow off" id="shuffleGroupsRow">
+        <label class="switch" title="Bật/tắt xáo thứ tự các phần">
+          <input type="checkbox" id="optShuffleGroups">
+          <span class="track"><span class="knob"></span></span>
+        </label>
+        <div style="min-width:0">
+          <div class="switchlabel" id="shuffleGroupsLabel">Giữ nguyên thứ tự các phần</div>
+          <div class="switchhint" id="shuffleGroupsHint">Các phần giữ đúng vị trí như đề gốc.
+            Ô <b>“Cho di chuyển”</b> ở Bước 2 bị khoá vì không còn tác dụng.</div>
+        </div>
+      </div>
+
+      <div id="pasteWarn"></div>
+      <div id="inputMsg"></div>
+    </div>
+
+    <div class="card">
+      <h2>Bước 2 — Xác nhận &amp; sửa</h2>
+      <div class="tabs" id="viewTabs">
+        <button data-v="cards" class="active">Dạng thẻ</button>
+        <button data-v="text">Dạng văn bản</button>
+      </div>
+      <p class="hint" style="margin-top:0">Bấm vào <b>chữ cái</b> để chọn đáp án đúng (bấm lại để bỏ).
+        Câu đúng–sai thì bấm <b>Đ</b>/<b>S</b>. Cách trộn đặt riêng cho <b>từng phần</b>.</p>
+      <div id="cardsView"><p class="hint">Chưa có dữ liệu. Hãy nhập đề ở Bước 1.</p></div>
+      <div id="textView" style="display:none">
+        <p class="hint">Định dạng: <code class="k">Câu N. nội dung</code>, <code class="k">A.</code> … <code class="k">D.</code>, <code class="k">Đáp án: X</code>, nhóm bằng <code class="k">[li::$tiêu đề$]</code>.</p>
+        <textarea id="canonInput" placeholder="(bấm Phân tích đề trước)"></textarea>
+        <button id="btnApplyCanon">Áp dụng chỉnh sửa</button>
+      </div>
+      <div class="stats" id="stats"></div>
+      <div id="canonMsg"></div>
+    </div>
+
+  </div>
+
+  <!-- ============ CỘT PHẢI ============ -->
+  <div class="side" id="controls">
+
+    <div class="card">
+      <h2>Bước 3 — Tuỳ chọn trộn</h2>
+
+      <div class="row" style="margin-bottom:10px">
+        <div class="field"><label>Số mã đề</label><input type="number" id="optCount" value="4" min="1" max="200" class="w80"></div>
+        <div class="field"><label>Kiểu mã đề</label>
+          <select id="optCodeMode" class="w170">
+            <option value="auto">Tự động tăng dần</option>
+            <option value="random">Tự động ngẫu nhiên</option>
+            <option value="custom">Tự nhập danh sách</option>
+          </select>
+        </div>
+        <div class="field"><label>Tiền tố mã</label><input type="text" id="optPrefix" value="" placeholder="VD: HK1-" class="w110"></div>
+        <div class="field" id="wrapStart"><label>Bắt đầu từ</label><input type="number" id="optStart" value="101" min="0" class="w110"></div>
+        <div class="field" id="wrapDigits" style="display:none"><label>Số chữ số</label><input type="number" id="optRandomDigits" value="3" min="1" max="6" class="w80"></div>
+        <div class="field"><label>Seed trộn đề
+          <span class="tip" data-tip="TỰ ĐỔI mỗi lần bấm Trộn — nên lần 2, lần 3 luôn ra bộ đề khác. Muốn in lại ĐÚNG bộ đã phát: chép dòng &quot;Seed trộn đề&quot; trong THONG-TIN.txt dán vào ô này rồi trộn lại. Bấm 🎲 để đổi ngay.">?</span>
+        </label><span style="display:inline-flex;gap:4px;align-items:center">
+          <input type="text" id="optSeed" value="" placeholder="tự đổi mỗi lần" class="w150">
+          <button type="button" id="btnNewSeed" title="Đổi seed ngẫu nhiên ngay" style="cursor:pointer;padding:2px 7px;line-height:1.2">🎲</button>
+        </span></div>
+      </div>
+      <div class="field" id="wrapCustom" style="display:none; margin-bottom:8px">
+        <label>Danh sách mã đề — cách nhau bởi dấu phẩy, khoảng trắng hoặc xuống dòng</label>
+        <textarea id="optCustomCodes" style="height:58px" placeholder="101, 102, 103, 104"></textarea>
+      </div>
+      <div class="row" style="margin-bottom:8px">
+        <div class="field"><label>Kiểu đánh số CÂU HỎI</label>
+          <select id="optLabelStyle" class="w170">
+            <option value="cau">Câu 1. nội dung</option>
+            <option value="cau-colon">Câu 1: nội dung</option>
+            <option value="question">Question 1. nội dung</option>
+            <option value="number">1. nội dung</option>
+          </select>
+        </div>
+        <div class="hint" style="margin:0; align-self:center">Chỉ áp cho câu hỏi —
+          tiêu đề <b>Phần / Part</b> giữ nguyên như trong đề.</div>
+      </div>
+      <div class="row" style="margin-bottom:8px">
+        <div class="field"><label>Bố cục phương án</label>
+          <select id="optOptionLayout" class="w170">
+            <option value="source">Theo đề gốc</option>
+            <option value="auto">Tối ưu (vừa khít)</option>
+            <option value="single">Mỗi ý một dòng</option>
+          </select>
+        </div>
+        <div class="field"><label>Khổ giấy &amp; lề</label>
+          <select id="optMarginMode" class="w170">
+            <option value="source">Theo đề gốc</option>
+            <option value="default">Mặc định (gáy 3 cm)</option>
+          </select>
+        </div>
+        <div class="hint" style="margin:0; align-self:center">Đọc từ file đề lúc nạp,
+          rồi xuất ra <b>y như vậy</b> — không phải chỉnh tay.</div>
+      </div>
+      <div class="hint" id="codePreview" style="margin:0 0 8px"></div>
+
+      <div id="partReport"></div>
+
+      <div style="margin-top:12px">
+        <button class="primary" id="btnShuffle">🔀 Trộn đề</button>
+      </div>
+      <div id="shuffleMsg"></div>
+    </div>
+
+    <div class="card">
+      <h2>Bước 4 — Kết quả &amp; xuất file</h2>
+      <div class="tabs" id="codeTabs"></div>
+      <div style="margin-bottom:10px">
+        <button class="primary btn-big" id="btnZip">📦 Tải TẤT CẢ (.zip)</button>
+        <button id="btnPrint">🖨 In / Lưu PDF</button>
+        <button id="btnPickDir">📁 Chọn thư mục lưu…</button>
+        <button id="btnSaveFolder" disabled>💾 Lưu tất cả vào thư mục</button>
+      </div>
+      <div class="hint" style="margin-top:4px">Gói .zip gồm đề gộp, từng đề riêng,
+        2 bảng đáp án và file báo cáo</div>
+      <div class="hint" id="dirInfo">📁 Chưa chọn thư mục — file sẽ vào thư mục tải xuống mặc định.</div>
+      <div id="preview"><span style="color:#888">Chưa có dữ liệu. Hãy làm bước 1 → 3.</span></div>
+    </div>
+
+  </div>
+</div>
+
+
+<div id="helpOverlay" hidden>
+  <div class="help-box">
+    <div class="help-head">
+      <b>❓ Hướng dẫn nhanh</b>
+      <button id="btnHelpClose">✕ Đóng</button>
+    </div>
+    <div class="help-body">
+
+      <div class="help-warn">
+        ⚠ <b>ĐỌC TRƯỚC — QUAN TRỌNG NHẤT:</b> tool <b>KHÔNG tự lưu</b>.
+        Refresh, đóng tab hoặc tắt trình duyệt là <b>MẤT HẾT</b>, phải làm lại từ đầu.
+        Hãy làm liền mạch: nạp đề → kiểm tra → trộn → <b>tải .zip về ngay</b>.
+      </div>
+
+      <h3>Bốn bước</h3>
+      <ul>
+        <li><b>1. Nhập đề gốc</b> — kéo file <code>.docx</code> vào, hoặc dán văn bản,
+          rồi chọn <b>giữ nguyên</b> hay <b>xáo thứ tự các phần</b> ở ô gạt cuối Bước 1.</li>
+        <li><b>2. Xác nhận &amp; sửa</b> — bấm vào chữ cái để chọn đáp án đúng;
+          tích <i>Đảo câu</i>, <i>Đảo đáp án</i>, <i>Cho di chuyển</i> cho <b>từng phần</b>.</li>
+        <li><b>3. Tuỳ chọn trộn</b> — số mã đề, kiểu đánh số câu, bố cục phương án,
+          rồi bấm <b>“Trộn đề”</b>. Bảng ngay trên nút đó liệt kê lại cách trộn từng phần.</li>
+        <li><b>4. Kết quả &amp; xuất</b> — <b>Tải TẤT CẢ (.zip)</b> là đủ mọi thứ,
+          hoặc <b>In / Lưu PDF</b> để in trực tiếp.</li>
+      </ul>
+
+      <h3>Nên dùng đề nào để trộn?</h3>
+      <div class="help-warn" style="background:var(--m-warn-bg);border-color:var(--m-warn-bd);color:var(--m-warn-fg)">
+        💡 <b>Nên lược bớt mục không liên quan trước khi trộn.</b>
+        Chỉ giữ <b>phần thi chính</b>: câu hỏi, phương án, đáp án.
+        Nên xoá trước khi trộn:
+        <ul style="margin:6px 0 0 18px">
+          <li><i>audio script</i> / lời băng nghe</li>
+          <li><i>ma trận đề</i>, <i>bảng đặc tả</i>, <i>bảng đánh giá</i></li>
+          <li><i>hướng dẫn chấm</i>, <i>thang điểm chi tiết</i></li>
+          <li><i>thông tin giáo viên ra đề / phản biện, phần ký duyệt</i></li>
+        </ul>
+        <div style="margin-top:6px">Vì sao? Tool <b>bóc mọi thứ trông giống câu hỏi</b>
+        thành câu hỏi. Các mục trên không phải phần thi, nhưng dễ bị nhận nhầm và
+        lọt vào bản trộn.</div>
+      </div>
+
+      <h3>Bốn chỗ dễ nhầm</h3>
+      <ul>
+        <li><b>Seed trộn đề</b> — một chuỗi bất kỳ, <b>không phải số hiệu mã đề</b>,
+          cũng <b>không phải bản lưu đề</b>: nó là <b>công thức trộn</b>.
+          <b>Mặc định tool tự đổi seed ở mỗi lần bấm Trộn</b>, nên lần 2, lần 3
+          luôn ra bộ khác — dạy 2 ca, 2 lớp sẽ không trùng đề.
+          Cùng seed + <b>cùng đề</b> ⇒ ra <b>đúng bộ cũ</b>: muốn in lại bộ đã phát
+          thì chép dòng <i>Seed trộn đề</i> trong <code>THONG-TIN.txt</code> dán vào ô này.
+          Đổi sang đề khác mà giữ seed cũ thì <b>không</b> mang đề cũ trở lại —
+          nội dung đề cũng được tính vào seed nên mỗi đề xáo một kiểu riêng.</li>
+        <li><b>Bố cục phương án “Theo đề gốc”</b> — đáp án ngắn nằm chung một dòng
+          y như đề gốc, không phải chỉnh tay. Chọn “Tối ưu” nếu muốn gọn hơn nữa.</li>
+        <li><b>Ô gạt ở Bước 1</b> quyết định <b>giữ nguyên</b> hay <b>xáo thứ tự các phần</b>.
+          Gạt sang <i>Giữ nguyên</i> thì các ô <i>Cho di chuyển</i> ở Bước 2
+          <b>bị khoá</b> — vì chúng không còn tác dụng.</li>
+        <li><b>Hình ảnh trong đề gốc sẽ mất</b> khi xuất — tool chỉ đọc được chữ.
+          Tool đếm và cảnh báo nếu phát hiện ảnh.</li>
+      </ul>
+
+      <h3>Trong file .zip có gì</h3>
+      <ul>
+        <li><code>1-de-thi-tat-ca-ma.docx</code> — tất cả mã đề trong một file</li>
+        <li><code>2-de-thi-ma-XXX.docx</code> — từng mã riêng, in phát cho từng phòng</li>
+        <li><code>3-dap-an.docx</code> — bảng đáp án để in</li>
+        <li><code>4-dap-an.xlsx</code> — bảng đáp án cho Excel</li>
+        <li><code>THONG-TIN.txt</code> — cấu hình đã dùng, để tái tạo bộ đề sau này</li>
+      </ul>
+
+      <h3>Khổ giấy, lề và định dạng</h3>
+      <p style="margin:6px 0 0">Tool đọc <b>khổ giấy, 4 lề, cỡ chữ</b> và <b>cách gộp phương án</b>
+      từ chính file đề, rồi xuất ra y như vậy. Chữ <b>đậm / nghiêng / gạch chân</b> trong đề gốc
+      cũng được giữ nguyên, kể cả các chỗ trống như <code>(11)</code> trong bài đọc hiểu.</p>
+
+    </div>
+  </div>
+</div>
+
+<footer class="credit">Created by Hồ Hải Thượng - Hope you love it</footer>
+
+<script>
+"use strict";
+/* =====================================================================
+   TIỆN ÍCH CHUNG
+   ===================================================================== */
+const enc = new TextEncoder();
+const $ = s => document.querySelector(s);
+const LETTERS = "ABCDEFGHIJ".split("");   // hỗ trợ tối đa 10 phương án A–J
+
+/* ---------- CRC32 (cho ghi file ZIP = docx/xlsx) ---------- */
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+function crc32(u8) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < u8.length; i++) c = CRC_TABLE[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+
+/* ---------- Ghi ZIP ----------
+   zipAssemble là phần lõi. zipStore ghi KHÔNG nén (dùng cho .docx / .xlsx,
+   Word và Excel đọc bình thường). zipDeflate nén bằng CompressionStream,
+   dùng cho gói .zip tải về — quan trọng vì .docx ở đây chứa XML chưa nén. */
+function zipAssemble(entries) {
+  const parts = [], central = [];
+  let offset = 0;
+  const now = new Date();
+  const dosTime = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)) & 0xFFFF;
+  const dosDate = (((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xFFFF;
+
+  for (const e of entries) {
+    const nameBytes = enc.encode(e.name);
+    const data = e.data;
+    const usize = (e.usize != null) ? e.usize : data.length;
+
+    const lh = new Uint8Array(30 + nameBytes.length);
+    const lv = new DataView(lh.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(6, 0x0800, true);   // UTF-8
+    lv.setUint16(8, e.method, true);
+    lv.setUint16(10, dosTime, true);
+    lv.setUint16(12, dosDate, true);
+    lv.setUint32(14, e.crc, true);
+    lv.setUint32(18, data.length, true);
+    lv.setUint32(22, usize, true);
+    lv.setUint16(26, nameBytes.length, true);
+    lv.setUint16(28, 0, true);
+    lh.set(nameBytes, 30);
+    parts.push(lh, data);
+
+    const ch = new Uint8Array(46 + nameBytes.length);
+    const cv = new DataView(ch.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true);
+    cv.setUint16(10, e.method, true);
+    cv.setUint16(12, dosTime, true);
+    cv.setUint16(14, dosDate, true);
+    cv.setUint32(16, e.crc, true);
+    cv.setUint32(20, data.length, true);
+    cv.setUint32(24, usize, true);
+    cv.setUint16(28, nameBytes.length, true);
+    cv.setUint32(42, offset, true);
+    ch.set(nameBytes, 46);
+    central.push(ch);
+
+    offset += lh.length + data.length;
+  }
+
+  let cdSize = 0;
+  for (const c of central) cdSize += c.length;
+
+  const eocd = new Uint8Array(22);
+  const ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(8, central.length, true);
+  ev.setUint16(10, central.length, true);
+  ev.setUint32(12, cdSize, true);
+  ev.setUint32(16, offset, true);
+
+  const all = parts.concat(central, [eocd]);
+  let total = 0;
+  for (const p of all) total += p.length;
+  const out = new Uint8Array(total);
+  let pos = 0;
+  for (const p of all) { out.set(p, pos); pos += p.length; }
+  return out;
+}
+
+function zipStore(files) {
+  return zipAssemble(files.map(f => ({
+    name: f.name, data: f.data, method: 0, crc: crc32(f.data)
+  })));
+}
+
+async function deflateRawBytes(bytes) {
+  if (typeof CompressionStream === "undefined") return null;
+  try {
+    const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  } catch (e) { return null; }
+}
+
+/* ZIP có nén. File nào nén không lợi thì giữ nguyên dạng stored. */
+async function zipDeflate(files) {
+  const entries = [];
+  for (const f of files) {
+    const comp = await deflateRawBytes(f.data);
+    const crc = crc32(f.data);
+    if (comp && comp.length < f.data.length - 32) {
+      entries.push({ name: f.name, data: comp, method: 8, crc: crc, usize: f.data.length });
+    } else {
+      entries.push({ name: f.name, data: f.data, method: 0, crc: crc });
+    }
+  }
+  return zipAssemble(entries);
+}
+
+async function inflateRaw(bytes) {
+  if (typeof DecompressionStream === "undefined")
+    throw new Error("Trình duyệt không hỗ trợ DecompressionStream. Hãy dùng Chrome / Edge / Cốc Cốc phiên bản mới.");
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
+async function unzipWanted(buf, wanted) {
+  const u8 = new Uint8Array(buf);
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+
+  let eocd = -1;
+  const floor = Math.max(0, u8.length - 22 - 65535);
+  for (let i = u8.length - 22; i >= floor; i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error("Không nhận ra file ZIP/DOCX. File có thể bị hỏng.");
+
+  const count = dv.getUint16(eocd + 10, true);
+  let p = dv.getUint32(eocd + 16, true);
+  const out = {};
+
+  for (let i = 0; i < count; i++) {
+    const method = dv.getUint16(p + 10, true);
+    const csize  = dv.getUint32(p + 20, true);
+    const nlen   = dv.getUint16(p + 28, true);
+    const elen   = dv.getUint16(p + 30, true);
+    const clen   = dv.getUint16(p + 32, true);
+    const lho    = dv.getUint32(p + 42, true);
+    const name   = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nlen));
+
+    if (wanted.includes(name)) {
+      const lnlen = dv.getUint16(lho + 26, true);
+      const lelen = dv.getUint16(lho + 28, true);
+      const start = lho + 30 + lnlen + lelen;
+      const raw   = u8.subarray(start, start + csize);
+      out[name] = (method === 0) ? raw : await inflateRaw(raw);
+    }
+    p += 46 + nlen + elen + clen;
+  }
+  return out;
+}
+
+/* ---------- .docx -> text ----------
+   Quét XML bằng bộ đọc tuần tự thuần JS (không dùng DOMParser) để:
+   - chạy được ở mọi trình duyệt cũ/mới, không phụ thuộc API DOM cho XML
+   - cùng một đoạn code chạy ở cả trình duyệt lẫn môi trường kiểm thử
+   ------------------------------------------------------------------ */
+function decodeXmlEntities(s) {
+  return s.replace(/&(lt|gt|amp|quot|apos|#\d+|#x[0-9a-fA-F]+);/g, function (m, e) {
+    if (e === "lt") return "<";
+    if (e === "gt") return ">";
+    if (e === "amp") return "&";
+    if (e === "quot") return '"';
+    if (e === "apos") return "'";
+    if (e.charAt(0) === "#") {
+      const cp = (e.charAt(1) === "x" || e.charAt(1) === "X")
+        ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+      return isFinite(cp) ? String.fromCodePoint(cp) : m;
+    }
+    return m;
+  });
+}
+
+const RE_XML_TOKEN =
+  /<(\/?)([A-Za-z_][\w.\-]*):([A-Za-z_][\w.\-]*)((?:\s+[\w.:\-]+\s*=\s*(?:"[^"]*"|'[^']*'))*)\s*(\/?)>|([^<]+)/g;
+
+/* Đọc một thuộc tính trong chuỗi thuộc tính của thẻ XML */
+function attrVal(attrs, name) {
+  if (!attrs) return null;
+  const m = attrs.match(new RegExp("\\s" + name + "\\s*=\\s*(\"[^\"]*\"|'[^']*')"));
+  return m ? m[1].slice(1, -1) : null;
+}
+
+/* Số trong thuộc tính XML */
+function numAttr(attrs, name) {
+  const v = attrVal(attrs, name);
+  if (v === null) return null;
+  const x = parseInt(v, 10);
+  return isFinite(x) ? x : null;
+}
+
+/* Thiết lập trang mặc định của tool (A4, lề 2cm, gáy 3cm, chữ 13pt) */
+const DEFAULT_LAYOUT = {
+  pageW: 11906, pageH: 16838,
+  marT: 1134, marR: 1134, marB: 1134, marL: 1701,
+  fontSize: 13
+};
+
+/* Đọc khổ giấy + 4 lề từ w:sectPr của đề gốc (đơn vị twips) */
+function parseLayout(xmlStr) {
+  const out = {};
+  const sects = String(xmlStr).match(/<w:sectPr[\s\S]*?<\/w:sectPr>|<w:sectPr[^>]*\/>/g);
+  if (!sects || !sects.length) return out;
+  const sec = sects[sects.length - 1];
+  const sz = sec.match(/<w:pgSz\b([^>]*)>/);
+  if (sz) {
+    out.pageW = numAttr(sz[1], "w:w");
+    out.pageH = numAttr(sz[1], "w:h");
+  }
+  const mg = sec.match(/<w:pgMar\b([^>]*)>/);
+  if (mg) {
+    out.marT = numAttr(mg[1], "w:top");
+    out.marR = numAttr(mg[1], "w:right");
+    out.marB = numAttr(mg[1], "w:bottom");
+    out.marL = numAttr(mg[1], "w:left");
+  }
+  return out;
+}
+
+/* Cỡ chữ mặc định của đề gốc (w:docDefaults/w:rPr/w:sz, đơn vị nửa point) */
+function parseDocFontSize(stylesXml) {
+  if (!stylesXml) return null;
+  const dd = String(stylesXml).match(/<w:docDefaults>[\s\S]*?<\/w:docDefaults>/);
+  if (!dd) return null;
+  const m = dd[0].match(/<w:sz\b([^>]*)>/);
+  if (!m) return null;
+  const v = numAttr(m[1], "w:val");
+  return v ? v / 2 : null;
+}
+
+/* Bề ngang chữ dùng được (cm) theo một thiết lập trang */
+function usableWidthCm(lay) {
+  const L = lay || DEFAULT_LAYOUT;
+  return ((L.pageW - L.marL - L.marR) / 1440) * 2.54;
+}
+
+/* Đọc .docx -> từng dòng kèm ĐỊNH DẠNG đậm/nghiêng/gạch chân.
+   Mỗi span là [vị trí bắt đầu, vị trí kết thúc, mặt nạ] với
+   mặt nạ: 1 = đậm, 2 = nghiêng, 4 = gạch chân.
+   Định dạng mức đoạn (w:pPr/w:rPr) được thừa hưởng, mức run ghi đè. */
+/* =====================================================================
+   ĐÁNH SỐ TỰ ĐỘNG CỦA WORD  (w:numPr)
+   Word có tính năng Numbering: chữ "A." "B." "1." KHÔNG nằm trong văn bản,
+   mà do Word sinh ra lúc hiển thị. Nếu chỉ đọc <w:t> thì đề sẽ mất nhãn
+   phương án — đáp án bị chìm vào nội dung câu hỏi.
+
+   Phần này đọc word/numbering.xml rồi tự sinh lại nhãn, chèn vào đầu đoạn
+   y như Word hiển thị.
+   ===================================================================== */
+function numToLetter(n, upper) {
+  let s = "";
+  while (n > 0) {
+    n--;
+    s = String.fromCharCode((upper ? 65 : 97) + (n % 26)) + s;
+    n = Math.floor(n / 26);
+  }
+  return s;
+}
+
+function numToRoman(n, upper) {
+  const T = [[1000, "M"], [900, "CM"], [500, "D"], [400, "CD"], [100, "C"],
+             [90, "XC"], [50, "L"], [40, "XL"], [10, "X"], [9, "IX"],
+             [5, "V"], [4, "IV"], [1, "I"]];
+  let s = "";
+  for (let i = 0; i < T.length; i++) {
+    while (n >= T[i][0]) { s += T[i][1]; n -= T[i][0]; }
+  }
+  return upper ? s : s.toLowerCase();
+}
+
+function formatNumLabel(fmt, n) {
+  switch (String(fmt || "").toLowerCase()) {
+    case "decimal":     return String(n);
+    case "upperletter": return numToLetter(n, true);
+    case "lowerletter": return numToLetter(n, false);
+    case "upperroman":  return numToRoman(n, true);
+    case "lowerroman":  return numToRoman(n, false);
+    default:            return "";      // bullet / none / không hỗ trợ -> không nhãn
+  }
+}
+
+/* numId -> { ilvl -> {fmt, text, start} } */
+function parseNumbering(xmlStr) {
+  const out = {};
+  if (!xmlStr) return out;
+  const n2a = {};
+  const reNum = /<w:num\s[^>]*w:numId="(\d+)"[^>]*>([\s\S]*?)<\/w:num>/g;
+  let m;
+  while ((m = reNum.exec(xmlStr)) !== null) {
+    const a = /<w:abstractNumId\s+w:val="(\d+)"/.exec(m[2]);
+    if (a) n2a[m[1]] = a[1];
+  }
+  const absMap = {};
+  const reAbs = /<w:abstractNum\s[^>]*w:abstractNumId="(\d+)"[^>]*>([\s\S]*?)<\/w:abstractNum>/g;
+  while ((m = reAbs.exec(xmlStr)) !== null) {
+    const lvls = {};
+    const reLvl = /<w:lvl\s[^>]*w:ilvl="(\d+)"[^>]*>([\s\S]*?)<\/w:lvl>/g;
+    let l;
+    while ((l = reLvl.exec(m[2])) !== null) {
+      const body = l[2];
+      const f = /<w:numFmt\s+w:val="([^"]*)"/.exec(body);
+      const t = /<w:lvlText\s+w:val="([^"]*)"/.exec(body);
+      const st = /<w:start\s+w:val="(\d+)"/.exec(body);
+      lvls[l[1]] = {
+        fmt: f ? f[1] : "decimal",
+        text: t ? t[1] : "%1.",
+        start: st ? st[1] : "1"
+      };
+    }
+    absMap[m[1]] = lvls;
+  }
+  for (const nid in n2a) out[nid] = absMap[n2a[nid]] || {};
+  return out;
+}
+
+/* Bộ sinh nhãn: mỗi numId có bộ đếm RIÊNG, đúng như Word.
+   Trả về hàm (numId, ilvl) -> "A. " / "1. " / "" (rỗng nếu là bullet). */
+function makeNumLabeler(numDefs) {
+  const counters = {};
+  return function (numId, ilvl) {
+    if (numId === null || numId === undefined || numId === "") return "";
+    const def = numDefs[String(numId)];
+    if (!def) return "";
+    const lv = def[String(ilvl)] || def["0"];
+    if (!lv) return "";
+    /* CHỈ nhận kiểu sinh ra CHỮ CÁI. Kiểu số (decimal) / la mã bị bỏ qua:
+       phần thông tin hành chính của đề cũng hay đánh số kiểu "1. 2." —
+       mở rộng nó sẽ biến các dòng đó thành câu hỏi, lọt vào đề trộn. */
+    const fmtLow = String(lv.fmt || "").toLowerCase();
+    if (fmtLow !== "upperletter" && fmtLow !== "lowerletter") return "";
+    const key = numId + "/" + ilvl;
+    if (counters[key] === undefined) counters[key] = parseInt(lv.start, 10) || 1;
+    const val = counters[key]++;
+    const txt = formatNumLabel(lv.fmt, val);
+    if (!txt) return "";
+    /* lvlText kiểu "%1." -> thay %1 bằng số vừa tính */
+    let out = "";
+    const parts = String(lv.text || "%1.").split(/(%\d+)/);
+    for (let i = 0; i < parts.length; i++) {
+      const mm = /^%(\d+)$/.exec(parts[i]);
+      if (mm) out += (parseInt(mm[1], 10) - 1 === ilvl) ? txt : "";
+      else out += parts[i];
+    }
+    out = out.trim();
+    return out ? out + " " : "";
+  };
+}
+
+/* Kho công thức đã chụp: «CTn» -> nguyên khối XML OMML */
+const MATH_STORE = {};
+let MATH_SEQ = 0;
+const MATH_TOKEN_RE = /\u00ABCT(\d+)\u00BB/g;
+
+function mathToken(id) { return "\u00ABCT" + id + "\u00BB"; }
+
+/* Tìm vị trí KẾT THÚC của khối <m:oMath…>, có đếm lồng nhau. */
+function mathBlockEnd(xml, from, tagName) {
+  const openTok = "<" + tagName;
+  const closeTok = "</" + tagName + ">";
+  let depth = 1, i = from;
+  while (i < xml.length) {
+    const nOpen = xml.indexOf(openTok, i);
+    const nClose = xml.indexOf(closeTok, i);
+    if (nClose < 0) return -1;
+    if (nOpen >= 0 && nOpen < nClose) {
+      const after = xml.charAt(nOpen + openTok.length);
+      // phải là thẻ MỞ thật, không phải tên dài hơn (oMathPara vs oMath)
+      if (after === " " || after === ">" || after === "/") depth++;
+      i = nOpen + openTok.length;
+    } else {
+      depth--;
+      i = nClose + closeTok.length;
+      if (depth === 0) return i;
+    }
+  }
+  return -1;
+}
+
+/* Tách run theo thẻ công thức: phần thẻ thành run {raw} để chèn thẳng XML */
+function splitMathRuns(runs) {
+  const out = [];
+  (runs || []).forEach(function (r) {
+    const t = String(r.t == null ? "" : r.t);
+    if (t.indexOf("\u00ABCT") < 0) { out.push(r); return; }
+    let last = 0, m;
+    MATH_TOKEN_RE.lastIndex = 0;
+    while ((m = MATH_TOKEN_RE.exec(t)) !== null) {
+      if (m.index > last) out.push({ t: t.slice(last, m.index), mask: r.mask });
+      const xml = MATH_STORE[m[1]];
+      if (xml) out.push({ raw: xml });
+      else out.push({ t: m[0], mask: r.mask });
+      last = m.index + m[0].length;
+    }
+    if (last < t.length) out.push({ t: t.slice(last), mask: r.mask });
+  });
+  return out;
+}
+
+/* Đếm số công thức trong một chuỗi (hiện gợi ý ở thẻ) */
+function countMathTokens(text) {
+  const m = String(text == null ? "" : text).match(/\u00ABCT\d+\u00BB/g);
+  return m ? m.length : 0;
+}
+
+function docxXmlToText(xmlStr, numberingXml) {
+  const lines = [];
+  let cur = "", curFmt = [], depth = 0, capturing = 0, mediaCount = 0;
+  let inPPr = 0;
+  /* Đánh số tự động của Word */
+  const numLabelFor = makeNumLabeler(parseNumbering(numberingXml));
+  let paraNumId = null, paraIlvl = 0;
+  let pendingLabel = "", firstLineOfPara = false;
+  let pB = false, pI = false, pU = false;      // mức đoạn
+  let rB = null, rI = null, rU = null;         // mức run (null = thừa hưởng)
+  let pV = 0, rV = null;                       // chỉ số trên/dưới: 0 / 8 / 16
+
+  function effMask() {
+    const b = (rB === null ? pB : rB);
+    const i = (rI === null ? pI : rI);
+    const u = (rU === null ? pU : rU);
+    const v = (rV === null ? pV : rV);
+    return (b ? F_BOLD : 0) | (i ? F_ITAL : 0) | (u ? F_UND : 0) | v;
+  }
+
+  function pushText(t) {
+    if (!t) return;
+    const start = cur.length;
+    cur += t;
+    const mk = effMask();
+    if (!mk) return;
+    const last = curFmt[curFmt.length - 1];
+    if (last && last[1] === start && last[2] === mk) last[1] = cur.length;
+    else curFmt.push([start, cur.length, mk]);
+  }
+
+  /* Chèn nhãn tự động vào ĐẦU dòng, đồng thời dịch các mốc định dạng
+     để phần chữ giữ nguyên đậm/nghiêng/gạch chân. */
+  function prependLabel(lab) {
+    const L = lab.length;
+    for (let i = 0; i < curFmt.length; i++) {
+      curFmt[i][0] += L;
+      curFmt[i][1] += L;
+    }
+    cur = lab + cur;
+  }
+
+  function flushLine() {
+    /* Nhãn chỉ gắn vào DÒNG ĐẦU của đoạn (Word đánh số theo đoạn) */
+    if (firstLineOfPara) {
+      if (pendingLabel && cur) prependLabel(pendingLabel);
+      pendingLabel = "";
+      firstLineOfPara = false;
+    }
+    lines.push({ text: cur, fmt: curFmt });
+    cur = ""; curFmt = [];
+  }
+
+  RE_XML_TOKEN.lastIndex = 0;
+  let m;
+  while ((m = RE_XML_TOKEN.exec(xmlStr)) !== null) {
+    // 1) Văn bản nằm giữa hai thẻ
+    if (m[6] !== undefined) {
+      if (capturing > 0) pushText(decodeXmlEntities(m[6]));
+      continue;
+    }
+
+    const closing = m[1] === "/";
+    const tag = m[3];
+    const attrs = m[4];
+    const selfClose = m[5] === "/";
+
+    /* Công thức Equation Editor: CHỤP NGUYÊN KHỐI, thay bằng thẻ «CTn».
+       Nhảy thẳng qua khối để không đọc rời từng m:t bên trong. */
+    if (!closing && (tag === "oMath" || tag === "oMathPara")) {
+      const end = mathBlockEnd(xmlStr, m.index + m[0].length, "m:" + tag);
+      if (end > 0) {
+        const id = ++MATH_SEQ;
+        MATH_STORE[id] = xmlStr.slice(m.index, end);
+        pushText(mathToken(id));
+        RE_XML_TOKEN.lastIndex = end;
+        continue;
+      }
+    }
+
+    // 2) Đoạn văn <w:p>
+    if (tag === "p") {
+      if (!closing) {
+        if (!selfClose) {
+          if (depth === 0) {
+            cur = ""; curFmt = [];
+            pB = pI = pU = false; rB = rI = rU = null; pV = 0; rV = null; inPPr = 0;
+            paraNumId = null; paraIlvl = 0;
+            pendingLabel = ""; firstLineOfPara = true;
+          }
+          depth++;
+        }
+      } else {
+        depth = Math.max(0, depth - 1);
+        if (depth === 0) {
+          /* Tính nhãn ở CUỐI đoạn để chắc chắn đã đọc xong <w:pPr> */
+          if (paraNumId !== null) pendingLabel = numLabelFor(paraNumId, paraIlvl);
+          flushLine();
+        }
+      }
+      continue;
+    }
+
+    // 3) Đếm hình ảnh / đối tượng nhúng
+    if (!closing && (tag === "drawing" || tag === "pict" || tag === "object")) mediaCount++;
+
+    if (depth === 0) continue;
+
+    // 4) Định dạng
+    if (tag === "pPr") { if (!closing) inPPr++; else inPPr = Math.max(0, inPPr - 1); continue; }
+
+    /* Đánh số tự động: <w:numPr><w:ilvl w:val="0"/><w:numId w:val="9"/></w:numPr> */
+    if ((tag === "numId" || tag === "ilvl") && !closing && inPPr > 0) {
+      const v = attrVal(attrs, "w:val");
+      if (tag === "numId") paraNumId = (v === null || v === undefined) ? null : String(v);
+      else paraIlvl = parseInt(v || "0", 10) || 0;
+      continue;
+    }
+    if (tag === "r") {
+      if (!closing && !selfClose) { rB = null; rI = null; rU = null; rV = null; }
+      continue;
+    }
+    if (tag === "b" || tag === "i" || tag === "u") {
+      const v = attrVal(attrs, "w:val");
+      const on = !(v === "0" || v === "false" || v === "off" || v === "none");
+      if (inPPr > 0) {
+        if (tag === "b") pB = on; else if (tag === "i") pI = on; else pU = on;
+      } else {
+        if (tag === "b") rB = on; else if (tag === "i") rI = on; else rU = on;
+      }
+      continue;
+    }
+    /* Chỉ số trên / dưới: <w:vertAlign w:val="superscript|subscript|baseline"/> */
+    if (tag === "vertAlign" && !closing) {
+      const v = String(attrVal(attrs, "w:val") || "").toLowerCase();
+      const bit = (v === "superscript") ? F_SUP : (v === "subscript") ? F_SUB : 0;
+      if (inPPr > 0) pV = bit; else rV = bit;
+      continue;
+    }
+
+    // 5) Nội dung chữ: w:t (văn bản) và m:t (công thức toán)
+    if (tag === "t") {
+      if (!closing && !selfClose) capturing++;
+      else if (closing && capturing > 0) capturing--;
+      continue;
+    }
+    if (!closing && tag === "tab") { pushText("    "); continue; }
+    if (!closing && tag === "br") { flushLine(); continue; }   // ngắt dòng trong đoạn
+  }
+  if (depth > 0 || cur) flushLine();
+
+  return {
+    text: lines.map(l => l.text).join("\n"),
+    mediaCount: mediaCount,
+    lines: lines
+  };
+}
+
+/* Bản dự phòng bằng DOMParser (chỉ dùng khi bộ quét trên không đọc được gì) */
+function docxXmlToTextViaDom(xmlStr) {
+  const W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+  const doc = new DOMParser().parseFromString(xmlStr, "application/xml");
+  const paras = [];
+  const all = doc.getElementsByTagNameNS("*", "p");
+  for (const el of all) if (el.namespaceURI === W_NS) paras.push(el);
+
+  let mediaCount = 0;
+  const lines = [];
+  for (const para of paras) {
+    let s = "";
+    (function walk(node) {
+      for (const child of node.childNodes) {
+        if (child.nodeType !== 1) continue;
+        const tag = child.localName;
+        if (tag === "t") s += child.textContent;
+        else if (tag === "tab") s += "    ";
+        else if (tag === "br") s += "\n";
+        else if (tag === "drawing" || tag === "pict" || tag === "object") { mediaCount++; walk(child); }
+        else walk(child);
+      }
+    })(para);
+    lines.push(s);
+  }
+  return { text: lines.join("\n"), mediaCount };
+}
+
+/* =====================================================================
+   BÓC TÁCH CÂU HỎI
+   ===================================================================== */
+
+/* ---------- Giải mã HTML entity trong văn bản dán vào ----------
+   Một số hệ thống soạn đề lưu dấu nháy dưới dạng &#39; (don&#39;t). Cần giải mã trước
+   khi bóc tách, nếu không đề in ra sẽ còn nguyên "&#39;". */
+function decodeHtmlEntities(str) {
+  return String(str)
+    .replace(/&#x([0-9a-fA-F]+);/g, function (m, h) {
+      const cp = parseInt(h, 16);
+      return isFinite(cp) && cp > 0 ? String.fromCodePoint(cp) : m;
+    })
+    .replace(/&#(\d+);/g, function (m, d) {
+      const cp = parseInt(d, 10);
+      return isFinite(cp) && cp > 0 ? String.fromCodePoint(cp) : m;
+    })
+    .replace(/&nbsp;/g, " ")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&amp;/g, "&");          // &amp; phải giải mã CUỐI CÙNG
+}
+
+const RE_Q     = /^\s*(?:Câu\s*hỏi|Câu|CÂU|Cau|Bài|BÀI|Bai|Question|QUEST|Q)\s*(\d+)\s*[:.)\-–]?\s*(.*)$/i;
+const RE_QNUM  = /^\s*(\d{1,3})\s*[.)]\s+(\S.*)$/;
+const RE_OPT   = /^\s*[\(\*•\-]?\s*([A-Ja-j])\s*[.)\-:/]\s*(.*)$/;
+const RE_OPTP  = /^\s*\(\s*([A-Ja-j])\s*\)\s*(.*)$/;
+const RE_ANS   = /^\s*(?:Đáp\s*án|ĐÁP\s*ÁN|Dap\s*an|Answer|Ans|ĐA)\s*[:.)\-]?\s*(.+)$/i;
+const RE_KEYPAIR = /(\d{1,3})\s*[.):\-]?\s*([A-Ja-j])\b/g;
+
+/* Thẻ nhóm: [li::$Part I. Mark the letter...$] */
+const RE_LI    = /^\s*\[li::([\s\S]*)\]\s*$/;
+const RE_ANYTAG = /^\s*\[[A-Za-z_]+::[\s\S]*\]\s*$/;
+
+/* Tiêu đề nhóm dạng CHỮ (gặp phổ biến trong file .docx đề thi):
+   "Part I. Mark the letter...", "PHẦN II:", "Section A)" ... */
+const RE_PART = /^\s*(?:Part|PART|Phần|PHẦN|Section|SECTION)\s+([IVXLCDM]{1,6}|\d{1,2})\s*[.:)]?\s*(.*)$/;
+
+/* Tiêu đề phần CHỈ có số la mã, không có chữ "Part"/"Phần":
+     I. PHONETICS        II. Mark the letter A, B, C or D...      III.
+   CẢNH BÁO: tool cho tới 10 phương án (A–J). Số la mã một chữ cái có thể
+   TRÙNG nhãn phương án: I (thứ 9), C (thứ 3), D (thứ 4). V và X thì ngoài
+   dải A–J nên không thể nhầm. Vì vậy:
+     - la mã từ 2 chữ trở lên  -> luôn nhận (RE_OPT chỉ khớp 1 chữ cái)
+     - la mã 1 chữ V/X/L/M     -> luôn nhận (ngoài A–J)
+     - la mã 1 chữ I/C/D       -> CHỈ nhận khi phần chữ theo sau trông như
+                                  tiêu đề (viết hoa toàn bộ, hoặc mở đầu
+                                  bằng từ khoá dạng bài) */
+const RE_PART_ROMAN = /^\s*([IVXLCDMivxlcdm]{1,7})\s*[.:)]\s*(.*)$/;
+
+/* Dòng chỉ dẫn mở đầu một NGỮ LIỆU (bài đọc / bài điền khuyết).
+   Chỉ nhận dạng có "Read the…" — KHÔNG nhận "Mark the letter…" vì dòng đó
+   thường là chỉ dẫn chung của cả một phần lớn, thuộc về tiêu đề nhóm sẵn có. */
+const RE_PASSAGE_INSTR = /^\s*(?:Read\s+the\b|Read\s+this\b|The\s+following\s+(?:passage|leaflet|text|article)\b|Đọc\s+(?:đoạn|bài)\b)/i;
+
+function looksLikePartHeading(roman, rest) {
+  const r = String(roman || "").toUpperCase();
+  if (!r || "IVXLCDM".indexOf(r.charAt(0)) < 0) return false;
+  if (r.length >= 2) return true;                       // II, III, IV, VI…
+  if ("ABCDEFGHIJ".indexOf(r) < 0) return true;         // V, X, L, M — ngoài nhãn phương án
+  const t = String(rest || "").trim();
+  if (!t) return false;
+  // Phải CÓ chữ hoa VÀ KHÔNG có chữ thường -> dòng viết hoa toàn bộ.
+  // (Chỉ đòi "không có chữ thường" là sai: "(-∞; 1)" toàn số/ký hiệu cũng lọt.)
+  if (t.length >= 3 && /\p{Lu}/u.test(t) && !/\p{Ll}/u.test(t)) return true;
+  // Mở đầu bằng từ khoá dạng bài / chỉ dẫn
+  /* PHẢI có ranh giới từ: nếu không, "complete" sẽ khớp cả "completely"
+     và dòng phương án "D. completely free…" bị nhận nhầm thành tiêu đề phần. */
+  return /^(mark the letter|read the|reading|choose|choosing|select|complete|fill|phonetic|vocabulary|grammar|cloze|đọc hiểu|ngữ âm|từ vựng|ngữ pháp|chọn|điền)(\s|$)/i.test(t);
+}
+
+/* ---------- Loại bài + cấu hình trộn mặc định cho từng loại ----------
+   Yêu cầu nghiệp vụ: bài CLOZE / ĐỌC HIỂU phải giữ nguyên thứ tự câu,
+   chỉ đảo phương án -> mặc định shuffleQuestions = false. */
+const KIND_DEFAULTS = {
+  mcq:       { shuffleQuestions: true,  shuffleOptions: true  },
+  cloze:     { shuffleQuestions: false, shuffleOptions: true  },
+  reading:   { shuffleQuestions: false, shuffleOptions: true  },
+  truefalse: { shuffleQuestions: true,  shuffleOptions: false },
+  partial:   { shuffleQuestions: true,  shuffleOptions: false },
+  arrange:   { shuffleQuestions: false, shuffleOptions: true  },
+  mixed:     { shuffleQuestions: true,  shuffleOptions: true  }
+};
+const KIND_LABEL = {
+  mcq: "Trắc nghiệm", cloze: "Cloze / điền khuyết", reading: "Đọc hiểu",
+  truefalse: "Đúng–Sai", partial: "Điểm từ", arrange: "Sắp xếp đoạn văn",
+  mixed: "Tổng hợp"
+};
+
+/* Phương án có phải toàn bộ là True / False / Not Given (hoặc T / F / NG,
+   Đúng / Sai) không? Đây là BẰNG CHỨNG TRỰC TIẾP nên không phụ thuộc cách
+   viết tiêu đề: "True or False", "True, False or Not Given",
+   "T (True) or F (False)" — tất cả đều nhận ra như nhau. */
+const TF_OPTION_WORDS = {
+  "true": 1, "false": 1, "notgiven": 1, "t": 1, "f": 1, "ng": 1,
+  "đúng": 1, "sai": 1, "dung": 1, "khongduthongtin": 1
+};
+
+function looksLikeTrueFalseOptions(questions) {
+  function norm(t) {
+    return String(t || "")
+      .toLowerCase()
+      .replace(/\([^)]*\)/g, "")        // bỏ phần trong ngoặc: "True (T)" -> "true"
+      .replace(/[^a-zà-ỹ]/g, "");         // bỏ dấu chấm, khoảng trắng, số…
+  }
+  const qs = (questions || []).filter(function (q) {
+    return (q.options || []).length >= 2;
+  });
+  if (!qs.length) return false;
+  return qs.every(function (q) {
+    return q.options.every(function (o) {
+      return TF_OPTION_WORDS[norm(o.text)] === 1;
+    });
+  });
+}
+
+/* Lấy CÂU chứa chỗ trống (N) trong đoạn ngữ liệu, để hiện ở thẻ cho dễ
+   đối chiếu. Chỉ dùng cho GIAO DIỆN — không đưa vào file xuất. */
+function blankContext(passage, n) {
+  const text = String(passage || "").replace(/\s+/g, " ").trim();
+  if (!text) return "";
+  const m = new RegExp("\\(\\s*" + n + "\\s*\\)").exec(text);
+  if (!m) return "";
+  const before = text.slice(0, m.index);
+  let a = 0;
+  const cut = Math.max(before.lastIndexOf(". "), before.lastIndexOf("? "),
+                      before.lastIndexOf("! "), before.lastIndexOf(": "));
+  if (cut >= 0) a = cut + 2;
+  const after = text.slice(m.index);
+  const end = after.search(/[.!?](\s|$)/);
+  const b = end >= 0 ? m.index + end + 1 : text.length;
+  let out = text.slice(a, b).trim();
+  if (out.length > 260) out = out.slice(0, 257) + "…";
+  return out;
+}
+
+function detectGroupKind(title, questions) {
+  const t = String(title || "");
+  const low = t.toLowerCase();
+
+  // Có nhiều chỗ trống đánh số (1) (2) (3) => bài điền khuyết / cloze
+  const blanks = (t.match(/\((\d{1,3})\)/g) || []).length;
+  if (blanks >= 2) return "cloze";
+
+  // "True or False", "True/False", "Đúng hay Sai", "Đúng hoặc Sai"...
+  if (/(true\s*(?:or|and|\/|-|–|\s)?\s*false|đúng\s*(?:hay|hoặc|or|\/|-|–|\s)?\s*sai|dung\s*sai)/i.test(low)) return "truefalse";
+  // Không đoán theo tiêu đề nữa mà soi thẳng phương án — chính xác hơn hẳn
+  if (looksLikeTrueFalseOptions(questions)) return "truefalse";
+  /* Sắp xếp câu/đoạn thành lá thư hoặc đoạn văn hoàn chỉnh.
+     Thân câu dạng này RẤT DÀI (chứa cả nội dung cần sắp xếp) nên dễ bị
+     nhầm là "ngữ liệu dán lẫn vào câu hỏi" — nhận đúng loại để hết nhầm. */
+  if (/(sắp xếp|sap xep|arrange|rearrange|jumbled|correct order|in order|complete the letter|hoàn chỉnh|hoan chinh)/i.test(low)) return "arrange";
+  if (/(cloze|fill in|fill each|điền|khuyết|numbered blank|blank)/i.test(low)) return "cloze";
+  if (/(\bpassage\b|read the|reading|đoạn văn|đọc hiểu)/i.test(low)) return "reading";
+
+  /* Trước đây CHỈ soi tiêu đề. Nếu đề không có dòng tiêu đề phần thì tiêu đề
+     rỗng -> bỏ sót, cả đoạn ngữ liệu bị coi là câu hỏi trắc nghiệm.
+     Nay soi thêm THÂN CÂU: câu nào chứa từ 2 chỗ trống dạng (N) ___ trở lên
+     thì đây là bài điền khuyết / đọc hiểu. */
+  let stemBlanks = 0;
+  (questions || []).forEach(function (q) {
+    stemBlanks += (String(q.stem || "").match(/\(\d{1,3}\)\s*_{2,}/g) || []).length;
+  });
+  if (stemBlanks >= 2) return "cloze";
+
+  // Tiêu đề dài (thường là cả đoạn ngữ liệu) => coi như đọc hiểu
+  if (t.trim().length > 200) return "reading";
+
+  return "mcq";
+}
+
+/* Giá trị sau "Đáp án:" phải là một đáp án hợp lệ (A–J, Đ/S, Đúng/Sai).
+   Nếu không, dòng đó không phải dòng đáp án (ví dụ một dòng tiêu đề). */
+function looksLikeAnswer(txt) {
+  const t = String(txt).trim();
+  if (!t || t.length > 80) return false;
+  if (/^[A-Ja-j](?:\s*[,;\/\-]?\s*[A-Ja-j])*$/.test(t)) return true;
+  if (/^[ĐđSs](?:\s*[-–,\/]\s*[ĐđSs])*$/.test(t)) return true;
+  if (/đúng|sai|true|false/i.test(t)) return true;
+  return false;
+}
+
+function normalizeAnswer(txt) {
+  const t = String(txt).trim();
+  // Chỉ gồm các chữ A-J (có thể ngăn cách) => đáp án trắc nghiệm thường
+  if (/^[A-Ja-j](?:\s*[,;\/\-]?\s*[A-Ja-j])*$/.test(t)) {
+    const letters = [...new Set(t.toUpperCase().replace(/[^A-J]/g, "").split(""))];
+    return letters.sort().join("");
+  }
+  return t; // đáp án đúng/sai, tự luận, tổ hợp... giữ nguyên
+}
+
+/* ---------- Tách một dòng chứa NHIỀU phương án ----------
+   "A. had better    B. have to    C. should have    D. ought"
+   Chỉ nhận khi các chữ cái đi LIÊN TIẾP và bắt đầu đúng chữ cái đang chờ. */
+function splitInlineOptions(line, startLetter, allowPrefix) {
+  const start = LETTERS.indexOf(String(startLetter || "").toUpperCase());
+  if (start < 0) return null;
+
+  const re = /(^|\s)([A-Ja-j])\s*[.)\-:]\s+/g;
+  const marks = [];
+  let m;
+  while ((m = re.exec(line)) !== null) {
+    marks.push({
+      raw: m[2],
+      at: m.index + m[1].length,
+      textStart: m.index + m[0].length
+    });
+  }
+  if (marks.length < 2) return null;
+
+  const prefix = line.slice(0, marks[0].at);
+  if (!allowPrefix && prefix.trim() !== "") return null;
+  // Cho phép có tiền tố (thân câu + phương án cùng dòng) chỉ khi đủ 3 phương án,
+  // để tránh nhầm câu văn như "Choose A. x and B. y".
+  if (allowPrefix && prefix.trim() !== "" && marks.length < 3) return null;
+  if (start + marks.length > LETTERS.length) return null;
+
+  for (let k = 0; k < marks.length; k++) {
+    if (marks[k].raw.toUpperCase() !== LETTERS[start + k]) return null;
+  }
+
+  return {
+    prefix: prefix.trim(),
+    options: marks.map((mk, k) => ({
+      label: LETTERS[start + k],
+      lower: mk.raw === mk.raw.toLowerCase(),
+      text: line.slice(mk.textStart, k + 1 < marks.length ? marks[k + 1].at : line.length).trim()
+    }))
+  };
+}
+
+/* ---------- Bóc tách toàn bộ đề ---------- */
+/* Mặt nạ định dạng */
+const F_BOLD = 1, F_ITAL = 2, F_UND = 4;
+const F_SUP = 8, F_SUB = 16;      // chỉ số trên / dưới (Toán: x², aₙ — Hóa: H₂O)
+
+/* Kiểu nhãn câu hỏi — CHỈ áp cho câu, không đụng tới "Part / Phần" */
+const LABEL_STYLES = {
+  "cau":       function (n) { return "Câu " + n + ". "; },
+  "cau-colon": function (n) { return "Câu " + n + ": "; },
+  "question":  function (n) { return "Question " + n + ". "; },
+  "number":    function (n) { return n + ". "; }
+};
+function labelText(style, n) {
+  const f = LABEL_STYLES[style] || LABEL_STYLES.cau;
+  return f(n);
+}
+function currentLabelStyle() {
+  const el = $("#optLabelStyle");
+  return (el && el.value && LABEL_STYLES[el.value]) ? el.value : "cau";
+}
+
+/* ---------- Giữ định dạng đậm / nghiêng / gạch chân ----------
+   Mỗi trường văn bản vẫn giữ chuỗi ký tự như cũ (q.stem, o.text, g.title)
+   và có thêm một mảng span song song (q.stemFmt, o.textFmt, g.titleFmt)
+   ghi vị trí các đoạn có định dạng. Mặt nạ: 1 = đậm, 2 = nghiêng, 4 = gạch chân. */
+function fmtAppend(obj, key, text, fmt, sep) {
+  if (text === undefined || text === null || text === "") return;
+  const base = obj[key] || "";
+  const sp = (base && sep) ? sep : "";
+  const off = base.length + sp.length;
+  obj[key] = base + sp + text;
+  if (!fmt || !fmt.length) return;
+  const fk = key + "Fmt";
+  if (!obj[fk]) obj[fk] = [];
+  for (let i = 0; i < fmt.length; i++) {
+    obj[fk].push([fmt[i][0] + off, fmt[i][1] + off, fmt[i][2]]);
+  }
+}
+
+/* Cắt một đoạn định dạng con, trả toạ độ tính lại từ 0 */
+function fmtSlice(fmt, start, end) {
+  if (!fmt || !fmt.length) return null;
+  const out = [];
+  for (let i = 0; i < fmt.length; i++) {
+    const a = Math.max(fmt[i][0], start);
+    const b = Math.min(fmt[i][1], end);
+    if (b > a) out.push([a - start, b - start, fmt[i][2]]);
+  }
+  return out.length ? out : null;
+}
+
+/* Mặt nạ định dạng tại một vị trí */
+function fmtAt(fmt, pos) {
+  if (!fmt) return 0;
+  for (let i = 0; i < fmt.length; i++) {
+    if (pos >= fmt[i][0] && pos < fmt[i][1]) return fmt[i][2];
+  }
+  return 0;
+}
+
+/* Nhận vào chuỗi thuần, hoặc {lines:[{text,fmt}]} từ bộ đọc .docx */
+function parseExam(input) {
+  let srcLines;
+  if (input && typeof input === "object" && input.lines) {
+    srcLines = input.lines;
+  } else {
+    const t = decodeHtmlEntities(String(input)).replace(/\r\n?/g, "\n");
+    srcLines = t.split("\n").map(function (x) { return { text: x, fmt: [] }; });
+  }
+
+  // Đọc một dòng: bỏ khoảng trắng thừa nhưng GIỮ ĐÚNG toạ độ định dạng
+  function readLine(i) {
+    const src = srcLines[i] || { text: "", fmt: [] };
+    const norm = src.text.replace(/\u00a0/g, " ");
+    const lead = norm.length - norm.replace(/^\s+/, "").length;
+    const line = norm.trim();
+    return { line: line, fmt: fmtSlice(src.fmt, lead, lead + line.length) };
+  }
+
+  const header = [], headerFmt = [], questions = [], groups = [], pendingBlocks = [];
+  const keyMap = new Map();
+  let curGroup = null, cur = null, mode = "none", lastBlank = true, afterQ = false;
+  let groupTitleOpen = false, droppedTail = 0;
+
+  const expectedLetter = q => LETTERS[q.options.length];
+  // Nếu nguồn là văn bản dán (không có thông tin định dạng) thì giữ nhãn câu đậm
+  const richSource = !!(input && typeof input === "object" && input.lines);
+  const srcLayout = (input && typeof input === "object" && input.layout) ? input.layout : null;
+
+  function newGroup(title, openTitle, titleFmt) {
+    const g = {
+      id: "g" + groups.length,
+      title: String(title || ""),
+      kind: "mcq",
+      questions: [],
+      shuffle: null,
+      movable: true
+    };
+    if (titleFmt && titleFmt.length) g.titleFmt = titleFmt.slice();
+    groups.push(g);
+    curGroup = g;
+    cur = null; mode = "none"; afterQ = false;
+    groupTitleOpen = !!openTitle;
+    return g;
+  }
+  function ensureGroup() { return curGroup || newGroup(""); }
+
+  function startQ(num, stem, stemFmt, labelMask) {
+    const g = ensureGroup();
+    const q = {
+      num: num, stem: "", options: [], answer: null,
+      type: "mcq", groupId: g.id, labelMask: labelMask || 0
+    };
+    // Ngữ liệu đang chờ được gắn lên đầu thân câu
+    for (let k = 0; k < pendingBlocks.length; k++) {
+      fmtAppend(q, "stem", pendingBlocks[k].text, pendingBlocks[k].fmt, "\n");
+    }
+    pendingBlocks.length = 0;
+    fmtAppend(q, "stem", stem || "", stemFmt, "\n");
+    questions.push(q);
+    g.questions.push(q);
+    cur = q;
+    mode = "stem"; afterQ = false;
+    groupTitleOpen = false;
+  }
+
+  for (let li = 0; li < srcLines.length; li++) {
+    let rd = readLine(li);
+    let line = rd.line, lineFmt = rd.fmt;
+
+    /* --- Thẻ nhóm [li:: ... ] (có thể trải nhiều dòng) --- */
+    if (line.indexOf("[li::") === 0) {
+      let raw = line;
+      let rawFmt = (lineFmt || []).slice();
+      while (li + 1 < srcLines.length && !/\]\s*$/.test(raw)) {
+        li++;
+        const nx = readLine(li);
+        const off = raw.length + 1;                 // +1 cho ký tự xuống dòng
+        raw += "\n" + nx.line;
+        if (nx.fmt) nx.fmt.forEach(function (f) { rawFmt.push([f[0] + off, f[1] + off, f[2]]); });
+      }
+      let a = raw.indexOf("[li::") + 5;
+      let b = raw.length;
+      while (a < b && /\s/.test(raw.charAt(a))) a++;
+      while (b > a && /\s/.test(raw.charAt(b - 1))) b--;
+      if (raw.charAt(b - 1) === "]") b--;
+      let inner = raw.slice(a, b);
+      if (inner.length > 1 && inner.charAt(0) === "$" && inner.charAt(inner.length - 1) === "$") {
+        a++; b--; inner = raw.slice(a, b);
+      }
+      const innerFmt = fmtSlice(rawFmt, a, b);
+      if (pendingBlocks.length) {
+        const pre = { title: "", titleFmt: [] };
+        for (let k = 0; k < pendingBlocks.length; k++) {
+          fmtAppend(pre, "title", pendingBlocks[k].text, pendingBlocks[k].fmt, "\n");
+        }
+        fmtAppend(pre, "title", inner, innerFmt, "\n");
+        pendingBlocks.length = 0;
+        newGroup(pre.title, false, pre.titleFmt);
+      } else {
+        newGroup(inner, false, innerFmt);
+      }
+      continue;
+    }
+
+    if (!line) {
+      lastBlank = true; mode = "none";
+      if (cur && cur.options.length >= 2) afterQ = true;
+      continue;
+    }
+
+    const blankBefore = lastBlank;
+    lastBlank = false;
+    let m;
+
+    // Các thẻ [xx::...] khác: bỏ qua
+    if (RE_ANYTAG.test(line)) continue;
+
+    /* --- Tiêu đề nhóm dạng chữ: "Part I. ...", "PHẦN II:", "Section A." --- */
+    if ((m = line.match(RE_PART))) {
+      newGroup(line, true, lineFmt);
+      continue;
+    }
+
+    /* --- Tiêu đề nhóm CHỈ có số la mã: "I. PHONETICS", "II. Read the..." ---
+       Đặt TRƯỚC nhánh phương án, nhưng có điều kiện chặn để "D. ..." không
+       bị nhận nhầm thành tiêu đề phần. */
+    if ((m = line.match(RE_PART_ROMAN)) && looksLikePartHeading(m[1], m[2])) {
+      newGroup(line, true, lineFmt);
+      continue;
+    }
+
+    // --- Dòng bảng đáp án tổng hợp kiểu "1.A 2.B 3.C 4.D" ---
+    if (!RE_Q.test(line)) {
+      RE_KEYPAIR.lastIndex = 0;
+      const pairs = [...line.matchAll(RE_KEYPAIR)];
+      if (pairs.length >= 3 && pairs.length * 3 >= line.length * 0.6) {
+        pairs.forEach(pr => keyMap.set(parseInt(pr[1], 10), pr[2].toUpperCase()));
+        continue;
+      }
+    }
+
+    // --- Dòng đáp án "Đáp án: B" ---
+    if ((m = line.match(RE_ANS))) {
+      if (cur && looksLikeAnswer(m[1])) {
+        cur.answer = normalizeAnswer(m[1]);
+        mode = "answer";
+        if (cur.options.length >= 1) afterQ = true;
+        continue;
+      }
+    }
+
+    // --- Bắt đầu câu hỏi: "Câu 1.", "Question 1:" ... ---
+    if ((m = line.match(RE_Q))) {
+      const rest = (m[2] || "");
+      const stemStart = m.index + m[0].length - rest.length;
+      const stemFmt = fmtSlice(lineFmt, stemStart, stemStart + rest.length);
+      const mask = richSource ? fmtAt(lineFmt, m.index) : F_BOLD;
+      const inline = rest ? splitInlineOptions(rest, "A", true) : null;
+      if (inline) {
+        startQ(parseInt(m[1], 10), inline.prefix, null, mask);
+        inline.options.forEach(o => { o.lineGroup = li; cur.options.push(o); });
+        mode = "option";
+      } else {
+        startQ(parseInt(m[1], 10), rest, stemFmt, mask);
+      }
+      continue;
+    }
+
+    /* --- Dòng MỞ ĐẦU NGỮ LIỆU: mở một NHÓM MỚI ---
+       Cả dòng chỉ dẫn này lẫn đoạn ngữ liệu theo sau đều thuộc TIÊU ĐỀ NHÓM,
+       không được dán vào thân câu hỏi kế tiếp (nếu không, câu đầu tiên sẽ ôm
+       trọn cả bài đọc, còn các câu sau bị rỗng thân). */
+    if (RE_PASSAGE_INSTR.test(line)) {
+      const pre = pendingBlocks.slice();
+      pendingBlocks.length = 0;
+      newGroup(line, true, lineFmt);
+      if (pre.length && curGroup) {
+        curGroup.title = pre.map(function (b) { return b.text; }).join("\n") +
+          "\n" + String(curGroup.title || "");
+        curGroup.titleFmt = [];
+      }
+      continue;
+    }
+
+    /* --- Các dòng ngữ liệu nằm ngay sau tiêu đề nhóm ---
+       TRỪ dòng trông như câu hỏi đánh số trần ("1.", "12)", "7:"): dòng đó
+       phải đi tiếp xuống RE_QNUM để thành CÂU HỎI, không được gom vào tiêu
+       đề — nếu không, đề dùng số trần kèm tiêu đề phần sẽ ra 0 câu. */
+    if (groupTitleOpen && curGroup && !cur) {
+      const mNum = line.match(RE_QNUM);
+      const looksNumeric = !!(mNum && !/^[A-Ja-j]$/.test(String(mNum[2]).trim()));
+      if (!looksNumeric) {
+        fmtAppend(curGroup, "title", line, lineFmt, "\n");
+        continue;
+      }
+    }
+
+    // --- NHIỀU phương án trên cùng một dòng ---
+    if (cur) {
+      const exp = expectedLetter(cur);
+      let handled = false;
+      if (exp) {
+        const inline = splitInlineOptions(line, exp, false);
+        if (inline) {
+          inline.options.forEach(o => { o.lineGroup = li; cur.options.push(o); });
+          mode = "option";
+          handled = true;
+        }
+      }
+      /* DẠNG SẮP XẾP CÂU: đề gốc dùng a. b. c. cho các CÂU, A. B. C. D. cho
+         PHƯƠNG ÁN. Nếu dòng này chứa TRỌN bộ A. B. C. D. viết HOA mà các
+         "phương án" đang có đều là chữ thường thì chúng thật ra là NỘI DUNG.
+         Trả chúng về thân câu và GIỮ NGUYÊN chữ thường (a. b. c.) đúng như
+         đề gốc — nếu đổi thành A. B. C. sẽ lẫn với phương án thật. */
+      if (!handled && cur.options.length >= 2 &&
+          cur.options.every(function (o, i) { return o.lower && o.label === LETTERS[i]; })) {
+        const inlineA = splitInlineOptions(line, "A", false);
+        if (inlineA && inlineA.options.length >= 3) {
+          const back = cur.options.slice();
+          cur.options.length = 0;
+          back.forEach(function (o) {
+            fmtAppend(cur, "stem", o.label.toLowerCase() + ". ", null, "\n");
+            fmtAppend(cur, "stem", o.text, o.textFmt, "");
+          });
+          inlineA.options.forEach(o => { o.lineGroup = li; cur.options.push(o); });
+          mode = "option";
+          handled = true;
+        }
+      }
+      if (handled) continue;
+    }
+
+    // --- Phương án A/B/C/D phải xuất hiện ĐÚNG THỨ TỰ A→B→C→D ---
+    let ch = null, rest = null;
+    if ((m = line.match(RE_OPTP))) { ch = m[1]; rest = m[2]; }
+    else if ((m = line.match(RE_OPT))) { ch = m[1]; rest = m[2]; }
+    if (ch && cur) {
+      const up = ch.toUpperCase();
+      const exp = expectedLetter(cur);
+      if (exp && up === exp) {
+        const o = { label: up, lower: ch === ch.toLowerCase(), text: "", lineGroup: li };
+        const tStart = m.index + m[0].length - (rest || "").length;
+        fmtAppend(o, "text", rest || "", fmtSlice(lineFmt, tStart, tStart + (rest || "").length));
+        cur.options.push(o);
+        mode = "option";
+        continue;
+      }
+      // Gặp lại "A." khi câu mới chỉ thu được đúng một phương án A
+      // => dòng "A." trước đó thật ra thuộc THÂN câu.
+      if (up === "A" && cur.options.length === 1 && cur.options[0].label === "A") {
+        const o = cur.options[0];
+        fmtAppend(cur, "stem", (o.lower ? o.label.toLowerCase() : o.label) + ". ", null, " ");
+        fmtAppend(cur, "stem", o.text, o.textFmt, "");
+        cur.options = [];
+        const n2 = { label: "A", lower: ch === ch.toLowerCase(), text: "" };
+        const t2 = m.index + m[0].length - (rest || "").length;
+        fmtAppend(n2, "text", rest || "", fmtSlice(lineFmt, t2, t2 + (rest || "").length));
+        cur.options.push(n2);
+        mode = "option";
+        afterQ = false;
+        continue;
+      }
+    }
+
+    // --- Câu đánh số kiểu "1. nội dung" (không có chữ "Câu") ---
+    if ((m = line.match(RE_QNUM))) {
+      const txt = m[2];
+      if (!/^[A-Ja-j]$/.test(txt.trim())) {
+        const n = parseInt(m[1], 10);
+        const canStart = !cur || cur.options.length >= 2 || cur.options.length === 0;
+        const increasing = !cur || !isFinite(cur.num) || n > cur.num || n === 1;
+        if (canStart && increasing) {
+          const st = m.index + m[0].length - txt.length;
+          startQ(n, txt, fmtSlice(lineFmt, st, st + txt.length),
+                 richSource ? fmtAt(lineFmt, m.index) : F_BOLD);
+          continue;
+        }
+      }
+    }
+
+    // --- Văn bản thường ---
+    if (!cur) {
+      header.push(line);
+      headerFmt.push(lineFmt || []);
+    } else if (afterQ) {
+      pendingBlocks.push({ text: line, fmt: lineFmt });
+    } else if (blankBefore && cur.options.length >= 2) {
+      pendingBlocks.push({ text: line, fmt: lineFmt });
+    } else if (mode === "option" && cur.options.length) {
+      fmtAppend(cur.options[cur.options.length - 1], "text", line, lineFmt, " ");
+    } else {
+      fmtAppend(cur, "stem", line, lineFmt, " ");
+      mode = "stem";
+    }
+  }
+
+  /* Khối văn bản còn dư ở cuối file (thường là một dòng tiêu đề hoặc "THE END")
+     KHÔNG đưa vào sản phẩm — chỉ đếm để báo cho người dùng biết. */
+  droppedTail = pendingBlocks.length;
+
+  // Bảng đáp án tổng hợp -> gán cho câu còn thiếu
+  questions.forEach((q, i) => {
+    if (q.answer) return;
+    const n = isFinite(q.num) ? q.num : (i + 1);
+    if (keyMap.has(n)) q.answer = keyMap.get(n);
+  });
+
+  /* GỘP NHÓM RỖNG VÀO NHÓM SAU.
+     Đề hai cấp: tiêu đề mục lớn ("I. LISTENING (2.5 MS)", "II. LANGUAGE (2.5 MS)")
+     rồi mới tới tiêu đề con ("Part I. …"). Mục lớn không chứa câu nào, để riêng
+     sẽ thành một PHẦN RỖNG trong bảng trộn. Gộp tiêu đề của nó lên đầu nhóm kế
+     tiếp: giữ đủ thông tin mà không sinh phần rỗng.
+     Định dạng đậm/nghiêng của tiêu đề nhóm sau được dịch mốc cho khớp. */
+  for (let gi2 = groups.length - 1; gi2 >= 0; gi2--) {
+    if (groups[gi2].questions.length > 0) continue;
+    if (groups.length <= 1) break;                     // luôn giữ lại ít nhất 1 nhóm
+    if (gi2 === groups.length - 1) { groups.splice(gi2, 1); continue; }  // rỗng ở cuối -> bỏ
+    const tAdd = String(groups[gi2].title || "").trim();
+    if (tAdd) {
+      const addLen = tAdd.length + 1;
+      const nf = [];
+      (groups[gi2 + 1].titleFmt || []).forEach(function (sp) {
+        nf.push([sp[0] + addLen, sp[1] + addLen, sp[2]]);
+      });
+      groups[gi2 + 1].title = tAdd + "\n" + String(groups[gi2 + 1].title || "");
+      groups[gi2 + 1].titleFmt = nf;
+    }
+    groups.splice(gi2, 1);
+  }
+
+  // Loại bài của từng nhóm + cấu hình trộn mặc định
+  groups.forEach(g => {
+    g.kind = detectGroupKind(g.title, g.questions);
+    g.shuffle = Object.assign({}, KIND_DEFAULTS[g.kind]);
+  });
+
+  /* Gắn ngữ cảnh chỗ trống cho các câu ĐIỀN KHUYẾT (thân rỗng), để ở thẻ
+     giáo viên biết câu đó ứng với chỗ trống nào trong đoạn ngữ liệu. */
+  questions.forEach(function (q) {
+    if (String(q.stem || "").trim()) return;
+    const g = groups.find(function (x) { return x.id === q.groupId; });
+    if (!g) return;
+    const n = isFinite(q.num) ? q.num : 0;
+    if (!n) return;
+    const ctx = blankContext(g.title, n);
+    if (ctx) q.blankHint = ctx;
+  });
+
+  // Loại câu
+  questions.forEach(q => {
+    const g = groups.find(x => x.id === q.groupId);
+    if (g && (g.kind === "cloze" || g.kind === "reading" || g.kind === "arrange")) q.type = g.kind;
+    else if (q.options.length === 4 && q.options.every(o => o.lower)) q.type = "truefalse";
+    else if (q.answer && q.answer.length > 1 && /^[A-J]+$/.test(q.answer)) q.type = "partial";
+    else q.type = "mcq";
+  });
+
+  /* Ghi nhớ CÁCH GỘP PHƯƠNG ÁN của đề gốc: mỗi dòng có mấy phương án.
+     Ví dụ [4] = cả 4 ý một dòng, [2,2] = hai dòng mỗi dòng 2 ý,
+     [1,1,1,1] = mỗi ý một dòng. Lưu theo VỊ TRÍ để sau khi trộn vẫn đúng cột. */
+  questions.forEach(function (q) {
+    const groups = [];
+    q.options.forEach(function (o) {
+      const last = groups[groups.length - 1];
+      if (last && last.g === o.lineGroup) last.n++;
+      else groups.push({ g: o.lineGroup, n: 1 });
+    });
+    q.optGroups = groups.map(function (x) { return x.n; });
+  });
+
+  return {
+    header: header, headerFmt: headerFmt, groups: groups,
+    questions: questions, keyMap: keyMap, droppedTail: droppedTail,
+    layout: srcLayout
+  };
+}function toCanonical(parsed) {
+  const out = [];
+  parsed.header.forEach(h => out.push(h));
+  if (parsed.header.length) out.push("");
+
+  const groups = parsed.groups && parsed.groups.length
+    ? parsed.groups
+    : [{ title: "", questions: parsed.questions }];
+
+  let n = 0;
+  groups.forEach(g => {
+    if (g.title) { out.push("[li::$" + g.title + "$]"); out.push(""); }
+    (g.questions || []).forEach(q => {
+      n++;
+      out.push("Câu " + n + ". " + q.stem);
+      q.options.forEach(o => out.push((o.lower ? o.label.toLowerCase() : o.label) + ". " + o.text));
+      if (q.answer) out.push("Đáp án: " + q.answer);
+      out.push("");
+    });
+  });
+  return out.join("\n").trim();
+}
+
+/* =====================================================================
+   TRỘN ĐỀ
+   ===================================================================== */
+function mulberry32(a) {
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function hashStr(s) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function shuffledArr(arr, rnd) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/* Viết lại các tham chiếu số câu BÊN TRONG ngữ liệu của một phần, sau khi
+   phần đó bị xáo sang vị trí khác và câu được đánh số lại.
+   Chỉ đụng tới những số THỰC SỰ là số câu của chính phần này:
+     "(11)"        -> "(3)"
+     "from 11 to 18" -> "from 3 to 10"
+     "11 đến 18"     -> "3 đến 10"
+   Nhờ vậy không làm hỏng các con số khác trong bài đọc. */
+function remapGroupNumbers(text, map) {
+  if (!text || !map) return text;
+  const has = k => Object.prototype.hasOwnProperty.call(map, k);
+  let out = String(text);
+
+  out = out.replace(/\((\d{1,3})\)/g, function (m, d) {
+    const k = parseInt(d, 10);
+    return has(k) ? "(" + map[k] + ")" : m;
+  });
+
+  out = out.replace(/\b(from)\s+(\d{1,3})\s+(to)\s+(\d{1,3})\b/gi,
+    function (m, w1, a, w2, b) {
+      const ka = parseInt(a, 10), kb = parseInt(b, 10);
+      return (has(ka) && has(kb)) ? w1 + " " + map[ka] + " " + w2 + " " + map[kb] : m;
+    });
+
+  out = out.replace(/\b(\d{1,3})\s+(to|đến|den)\s+(\d{1,3})\b/gi,
+    function (m, a, w, b) {
+      const ka = parseInt(a, 10), kb = parseInt(b, 10);
+      return (has(ka) && has(kb)) ? map[ka] + " " + w + " " + map[kb] : m;
+    });
+
+  return out;
+}
+
+/* Đổi số La Mã, dùng để đánh số lại nhãn "Part II." sau khi xáo thứ tự phần. */
+const ROMAN_TABLE = [[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],[90,"XC"],
+                     [50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]];
+function toRoman(num) {
+  let out = "";
+  for (const pair of ROMAN_TABLE) {
+    while (num >= pair[0]) { out += pair[1]; num -= pair[0]; }
+  }
+  return out;
+}
+
+/* Đánh số lại NHÃN PHẦN theo vị trí mới: phần nào đứng đầu thành "Part I.",
+   giữ nguyên kiểu số của bản gốc (La Mã / Ả Rập). */
+function renumberPartLabel(title, newIndex) {
+  return String(title).replace(
+    /^(\s*)(Part|PART|Phần|PHẦN|Section|SECTION)(\s+)([IVXLCDM]{1,6}|\d{1,2})(\s*[.:)]?)/,
+    function (m, sp, word, gap, num, tail) {
+      const isRoman = /^[IVXLCDM]+$/.test(num);
+      const isDigit = /^\d+$/.test(num);
+      const label = isRoman ? toRoman(newIndex + 1) : (isDigit ? String(newIndex + 1) : num);
+      return sp + word + gap + label + tail;
+    }
+  );
+}
+
+function canShuffleOptions(q) {
+  if (q.options.length < 2 || q.options.length > LETTERS.length) return false;
+  if (!q.answer) return false;
+  if (!/^[A-J]+$/.test(q.answer)) return false;               // Đ/S, tự luận... -> không đảo
+  for (const l of q.answer) if (LETTERS.indexOf(l) >= q.options.length) return false;
+  if (q.options.some(o => !o.text.trim())) return false;
+  return true;
+}
+
+/* Sinh danh sách MÃ ĐỀ theo 3 kiểu:
+     auto   — tự động tăng dần:  tiền tố + (bắt đầu + i)
+     random — tự động ngẫu nhiên: các số có cùng số chữ số, KHÔNG trùng nhau,
+              tất định theo seed nên chạy lại cho kết quả y hệt
+     custom — người dùng tự nhập danh sách
+   Kiểu custom thiếu mã thì tự bù bằng kiểu tăng dần để không bao giờ thiếu. */
+function buildCodeNames(opt) {
+  const count = Math.max(1, opt.count | 0);
+  const prefix = opt.prefix || "";
+  const mode = opt.codeMode || "auto";
+
+  if (mode === "custom") {
+    const list = String(opt.customCodes || "").split(/[\s,;]+/).filter(Boolean);
+    const out = list.slice(0, count);
+    let k = 1;
+    while (out.length < count) out.push(prefix + (opt.start + k++));
+    return out;
+  }
+
+  if (mode === "random") {
+    const digits = Math.max(1, Math.min(6, opt.randomDigits || 3));
+    const min = Math.pow(10, digits - 1);
+    const max = Math.pow(10, digits) - 1;
+    const rnd = mulberry32((hashStr("codes:" + String(opt.seed)) ^ 0x5bf03635) >>> 0);
+    const used = new Set(), out = [];
+    let guard = 0;
+    while (out.length < count && guard++ < count * 300) {
+      const code = prefix + (min + Math.floor(rnd() * (max - min + 1)));
+      if (!used.has(code)) { used.add(code); out.push(code); }
+    }
+    let k = 1;
+    while (out.length < count) out.push(prefix + (opt.start + k++));
+    return out;
+  }
+
+  return Array.from({ length: count }, (_, i) => prefix + (opt.start + i));
+}
+
+function generateCodes(parsed, opt) {
+  const groups = (parsed.groups && parsed.groups.length)
+    ? parsed.groups
+    : [{ id: "g0", title: "", kind: "mcq", questions: parsed.questions, shuffle: null }];
+
+  /* Chữ ký NỘI DUNG đề. Trước đây seed của từng mã chỉ tính từ (seed, số thứ
+     tự mã) nên HAI ĐỀ KHÁC NHAU dùng cùng seed bị xáo theo CÙNG một kiểu —
+     nhìn ra được quy luật khi so 2 đề của 2 môn. Nay nội dung đề được trộn
+     vào seed ⇒ mỗi đề một kiểu xáo riêng, mà vẫn tái lập được với cùng đề. */
+  const examSig = hashStr(String(parsed.header || "") + "|" +
+    groups.map(g => (g.questions || []).map(q =>
+      (q.stem || "") + "~" + (q.options || []).map(o => o.text || "").join("\u00a6")
+    ).join("\u00a7")).join("\u00b6"));
+
+  // Thứ tự ưu tiên khi quyết định trộn cho một nhóm:
+  //   1. opt.groupConfig[groupId]  — người dùng chỉnh riêng cho nhóm đó trên giao diện
+  //   2. opt.shuffleQ / opt.shuffleO — tuỳ chọn chung
+  //   3. g.shuffle                  — mặc định theo LOẠI BÀI
+  //      (cloze / đọc hiểu: giữ nguyên thứ tự câu, chỉ đảo phương án)
+  function cfgOf(g) {
+    /* PHẦN BỊ KHOÁ: tự luận / trả lời ngắn — không trộn gì, không đổi chỗ.
+       Chặn ngay tại đây để khoá có hiệu lực THẬT, không chỉ là hiển thị. */
+    if (g && g.locked) {
+      return { shuffleQuestions: false, shuffleOptions: false, movable: false };
+    }
+    const per = (opt.groupConfig && opt.groupConfig[g.id]) || null;
+    const kd = g.shuffle || {};
+    function pick(key, legacy) {
+      if (per && per[key] != null) return !!per[key];
+      if (opt[legacy] != null) return !!opt[legacy];
+      if (kd[key] != null) return !!kd[key];
+      return !!opt[legacy];
+    }
+    return {
+      shuffleQuestions: pick("shuffleQuestions", "shuffleQ"),
+      shuffleOptions: pick("shuffleOptions", "shuffleO"),
+      movable: (per && per.movable != null) ? !!per.movable : (g.movable !== false)
+    };
+  }
+
+  const anyShuffleQ = groups.some(g => cfgOf(g).shuffleQuestions && g.questions.length > 1);
+  const movableCount = groups.filter(g => cfgOf(g).movable).length;
+  const anyShuffle = anyShuffleQ || (!!opt.shuffleGroups && movableCount > 1);
+  const usedOrders = new Set();
+  let duplicated = 0;
+  const codes = [];
+
+  function buildCode(rnd) {
+    const flat = [], outGroups = [], sigParts = [];
+
+    /* --- Bước 1: thứ tự các PHẦN ---
+       Chỉ xáo giữa các phần được đánh dấu "cho di chuyển"; phần bị khoá giữ
+       nguyên vị trí cũ. Ví dụ Part I bị khoá thì luôn đứng đầu. */
+    const baseIdx = groups.map((g, i) => i);
+    let partOrder = baseIdx.slice();
+    if (opt.shuffleGroups) {
+      const movable = baseIdx.filter(i => cfgOf(groups[i]).movable);
+      if (movable.length > 1) {
+        const sh = shuffledArr(movable, rnd);
+        const res = baseIdx.slice();
+        movable.forEach((slot, k) => { res[slot] = sh[k]; });
+        partOrder = res;
+      }
+    }
+    sigParts.push("P:" + partOrder.join("."));
+    const orderedGroups = partOrder.map(i => groups[i]);
+
+    /* Số câu mới được cấp ở BƯỚC 3 (bên dưới) theo ĐÚNG thứ tự đã trộn —
+       nếu cấp trước khi trộn thì chỗ trống (N) trong ngữ liệu sẽ viết lại
+       theo thứ tự cũ và lệch với câu in ra. */
+    const numMaps = [];
+    let counter = 0;
+
+    /* --- Bước 3: trộn trong từng phần + viết lại số tham chiếu --- */
+    orderedGroups.forEach((g, gi) => {
+      const cfg = cfgOf(g);
+      const idx = [...Array(g.questions.length).keys()];
+      const order = (cfg.shuffleQuestions && g.questions.length > 1) ? shuffledArr(idx, rnd) : idx;
+      sigParts.push(order.join("."));
+
+      const gq = [];
+      /* Cấp số mới theo ĐÚNG thứ tự đã trộn của phần này */
+      const numMap = {};
+      order.forEach(oi => {
+        const src = g.questions[oi];
+        counter++;
+        numMap[src.num != null ? src.num : ("i" + oi)] = counter;
+        let options = src.options.map(o => ({
+          label: o.label, lower: o.lower, text: o.text, score: o.score,
+          textFmt: o.textFmt
+        }));
+        let answer = src.answer;
+
+        if (cfg.shuffleOptions && canShuffleOptions(src)) {
+          const perm = shuffledArr([...Array(options.length).keys()], rnd);
+          const newOptions = perm.map((pi, k) => ({
+            label: LETTERS[k], lower: false, text: options[pi].text,
+            score: options[pi].score, textFmt: options[pi].textFmt
+          }));
+          const newAns = [];
+          for (const ch of answer) {
+            const oldIdx = LETTERS.indexOf(ch);
+            const newIdx = perm.indexOf(oldIdx);
+            if (newIdx >= 0) newAns.push(LETTERS[newIdx]);
+          }
+          answer = newAns.sort().join("");
+          options = newOptions;
+        }
+
+        const q = {
+          origNum: src.num != null ? src.num : oi + 1,
+          stem: src.stem,
+          stemFmt: src.stemFmt,
+          labelMask: src.labelMask,
+          optGroups: src.optGroups,
+          options: options,
+          answer: answer,
+          type: src.type,
+          groupId: g.id
+        };
+        flat.push(q);
+        gq.push(q);
+      });
+
+      numMaps.push(numMap);
+      let gTitle = remapGroupNumbers(g.title, numMap);
+      // Khi xáo thứ tự phần thì đánh số lại nhãn "Part ..." cho khớp vị trí mới,
+      // nếu không đề in ra sẽ có "Part III." đứng trước "Part I.".
+      let titleFmt = g.titleFmt;
+      if (opt.shuffleGroups) {
+        const before = gTitle;
+        gTitle = renumberPartLabel(gTitle, gi);
+        // Nhãn "Part ..." đổi độ dài -> dịch lại toạ độ định dạng cho khớp
+        const delta = gTitle.length - before.length;
+        if (delta && titleFmt) {
+          titleFmt = titleFmt.map(function (f) {
+            return [Math.max(0, f[0] + delta), f[1] + delta, f[2]];
+          });
+        }
+      }
+
+      outGroups.push({
+        id: g.id,
+        title: gTitle,
+        titleFmt: titleFmt,
+        kind: g.kind,
+        questions: gq
+      });
+    });
+
+    return { questions: flat, groups: outGroups, sig: sigParts.join("|") };
+  }
+
+  for (let c = 0; c < opt.count; c++) {
+    // Sinh mã đề; nếu trùng thứ tự câu với mã đã có thì đổi hạt giống phụ để thử lại
+    // (chỉ bất khả thi khi số mã > n! — ví dụ 3 câu mà đòi 200 mã)
+    let built, sig, tries = 0;
+    do {
+      const rnd = mulberry32((hashStr(String(opt.seed) + "|" + examSig) + c * 0x9E3779B9 + tries * 0x85EBCA6B) >>> 0);
+      built = buildCode(rnd);
+      sig = built.sig;
+      if (!anyShuffle || !usedOrders.has(sig) || tries >= 80) break;
+      tries++;
+    } while (true);
+    if (usedOrders.has(sig) && anyShuffle) duplicated++;
+    usedOrders.add(sig);
+
+    codes.push({
+      name: (opt.names && opt.names[c] != null && opt.names[c] !== "")
+        ? String(opt.names[c])
+        : ((opt.prefix || "") + (opt.start + c)),
+      questions: built.questions,
+      groups: built.groups,
+      headerLines: parsed.header.slice(),
+      headerFmt: (parsed.headerFmt || []).slice()
+    });
+  }
+
+  codes.duplicated = duplicated;
+  return codes;
+}
+
+/* =====================================================================
+   XUẤT .DOCX
+   ===================================================================== */
+function xesc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+                  .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+/* =====================================================================
+   ĐO BỀ NGANG CHỮ — để quyết định mỗi dòng in được mấy phương án.
+
+   Bảng dưới trích trực tiếp từ times.ttf thật, đơn vị 1/1000 em.
+   Tool luôn xuất font Times New Roman nên bảng này chính là số đo thật,
+   không phải ước lượng. Nhờ vậy kết quả giống nhau ở mọi máy và
+   kiểm thử được (không phụ thuộc canvas của trình duyệt).
+   ===================================================================== */
+const TNR_ASCII = [250,333,408,500,500,833,778,180,333,333,500,564,250,333,250,278,500,500,500,500,500,500,500,500,500,500,278,278,564,564,564,444,921,722,667,667,722,611,556,722,722,333,389,722,611,889,722,722,556,722,667,556,611,722,722,944,722,722,611,333,278,333,469,500,333,444,500,444,500,444,333,500,500,278,278,500,278,778,500,500,500,500,333,389,278,500,500,722,500,500,444,480,200,480,541];
+const TNR_EXTRA = {"ă":444,"â":444,"đ":500,"ê":444,"ô":500,"ơ":529,"ư":542,"Ă":722,"Â":722,"Đ":722,"Ê":611,"Ô":722,"Ơ":722,"Ư":776,"á":444,"à":444,"ả":444,"ã":444,"ạ":444,"ấ":444,"ầ":444,"ẩ":444,"ẫ":444,"ậ":444,"ắ":444,"ằ":444,"ẳ":444,"ẵ":444,"ặ":444,"é":444,"è":444,"ẻ":444,"ẽ":444,"ẹ":444,"ế":444,"ề":444,"ể":444,"ễ":444,"ệ":444,"í":278,"ì":278,"ỉ":278,"ĩ":278,"ị":278,"ó":500,"ò":500,"ỏ":500,"õ":500,"ọ":500,"ố":500,"ồ":500,"ổ":500,"ỗ":500,"ộ":500,"ớ":529,"ờ":529,"ở":529,"ỡ":529,"ợ":529,"ú":500,"ù":500,"ủ":500,"ũ":500,"ụ":500,"ứ":542,"ừ":542,"ử":542,"ữ":542,"ự":542,"ý":500,"ỳ":500,"ỷ":500,"ỹ":500,"ỵ":500,"–":500,"—":1000,"‘":333,"’":333,"“":444,"”":444,"…":1000,"→":1000,"←":1000,"↔":1000,"•":350,"°":400,"±":549,"×":564,"÷":549,"≤":549,"≥":549,"√":549};
+const TNR_W_DEFAULT = 500;          // ký tự không có trong bảng
+
+/* Bề ngang của một chuỗi, đơn vị point */
+function textWidthPt(text, sizePt) {
+  const s = String(text == null ? "" : text);
+  if (!s) return 0;
+  let u = 0;
+  for (let i = 0; i < s.length; i++) {
+    const ch = s.charAt(i);
+    const c = ch.charCodeAt(0);
+    if (c >= 32 && c < 127) u += TNR_ASCII[c - 32];
+    else if (TNR_EXTRA[ch] !== undefined) u += TNR_EXTRA[ch];
+    else u += TNR_W_DEFAULT;
+  }
+  return u / 1000 * (sizePt || 13);
+}
+
+/* Bề ngang của một chuỗi, đơn vị cm */
+function textWidthCm(text, sizePt) {
+  return textWidthPt(text, sizePt) * 2.54 / 72;
+}
+
+/* Nối nhiều đoạn chữ có định dạng thành chuỗi thuần (để đo) */
+function richPlain(text) { return String(text == null ? "" : text); }
+
+/* ---------- Thiết lập trang và cách xếp phương án khi xuất ---------- */
+function marginMode() {
+  const el = $("#optMarginMode");
+  return (el && el.value) ? el.value : "source";
+}
+function optionLayoutMode() {
+  const el = $("#optOptionLayout");
+  return (el && el.value) ? el.value : "source";
+}
+function currentLayout() {
+  const src = (S.parsed && S.parsed.layout) || null;
+  const lay = Object.assign({}, DEFAULT_LAYOUT);
+  if (marginMode() === "source" && src) {
+    ["pageW", "pageH", "marT", "marR", "marB", "marL"].forEach(function (k) {
+      if (src[k]) lay[k] = src[k];
+    });
+    if (src.fontSize) lay.fontSize = src.fontSize;
+  }
+  if (!lay.fontSize) lay.fontSize = DEFAULT_LAYOUT.fontSize;
+  return lay;
+}
+
+const OPT_GUTTER_CM = 0.5;      // khe hở giữa hai phương án trên cùng dòng
+const OPT_SAFETY = 0.95;        // biên an toàn: chỉ lấp đầy 95% bề ngang
+
+/* Chia phương án của MỘT câu thành các dòng in.
+   mode = "source": theo cách gộp của đề gốc (groups), rồi bẻ nhỏ nếu không vừa.
+   mode = "auto"  : gộp tối đa theo bề ngang đo được.
+   mode = "single": mỗi phương án một dòng. */
+function optionRows(opts, availCm, sizePt, mode, groups) {
+  if (!opts || !opts.length) return [];
+  if (mode === "single") return opts.map(function (o) { return [o]; });
+
+  const chunks = [];
+  if (mode === "source" && groups && groups.length) {
+    let i = 0;
+    groups.forEach(function (cnt) {
+      const c = opts.slice(i, i + cnt);
+      if (c.length) chunks.push(c);
+      i += cnt;
+    });
+    if (i < opts.length) chunks.push(opts.slice(i));
+  } else {
+    chunks.push(opts.slice());
+  }
+
+  const budget = availCm * OPT_SAFETY;
+  const out = [];
+  chunks.forEach(function (row) {
+    let cur = [], w = 0;
+    row.forEach(function (o) {
+      const ow = textWidthCm(o.label + ". " + o.text, sizePt);
+      const add = cur.length ? (OPT_GUTTER_CM + ow) : ow;
+      if (cur.length && w + add > budget) { out.push(cur); cur = [o]; w = ow; }
+      else { cur.push(o); w += add; }
+    });
+    if (cur.length) out.push(cur);
+  });
+  return out;
+}
+
+/* Vị trí các tab stop (twips) để các phương án thẳng cột với nhau */
+function optionTabStops(row, sizePt) {
+  const stops = [];
+  let x = 0;
+  for (let i = 0; i < row.length - 1; i++) {
+    x += textWidthCm(row[i].label + ". " + row[i].text, sizePt) + OPT_GUTTER_CM;
+    stops.push(Math.round(x / 2.54 * 1440));
+  }
+  return stops;
+}
+
+/* Cắt văn bản thành các run theo mặt nạ định dạng */
+function runsFromFmt(text, fmt) {
+  const t = String(text == null ? "" : text);
+  if (!t) return [];
+  if (!fmt || !fmt.length) return [{ t: t, mask: 0 }];
+  const mask = new Array(t.length);
+  for (let i = 0; i < t.length; i++) mask[i] = 0;
+  for (let i = 0; i < fmt.length; i++) {
+    const a = Math.max(0, fmt[i][0]);
+    const b = Math.min(t.length, fmt[i][1]);
+    for (let k = a; k < b; k++) mask[k] |= fmt[i][2];
+  }
+  const out = [];
+  let start = 0;
+  for (let i = 1; i <= t.length; i++) {
+    if (i === t.length || mask[i] !== mask[start]) {
+      out.push({ t: t.slice(start, i), mask: mask[start] });
+      start = i;
+    }
+  }
+  return out;
+}
+
+/* run {t,mask} -> tham số cho pRuns */
+function toPRuns(runs) {
+  return splitMathRuns(runs).map(function (r) {
+    if (r.raw) return { raw: r.raw };
+    return {
+      t: r.t,
+      bold: !!(r.mask & F_BOLD),
+      italic: !!(r.mask & F_ITAL),
+      underline: !!(r.mask & F_UND),
+      sup: !!(r.mask & F_SUP),
+      sub: !!(r.mask & F_SUB)
+    };
+  });
+}
+
+/* Tách văn bản nhiều dòng, giữ định dạng của từng dòng */
+function splitRich(text, fmt) {
+  const parts = [];
+  let off = 0;
+  String(text == null ? "" : text).split("\n").forEach(function (ln) {
+    parts.push({ text: ln, fmt: fmtSlice(fmt, off, off + ln.length) });
+    off += ln.length + 1;
+  });
+  return parts;
+}
+
+/* HTML có định dạng, dùng cho bản xem trước */
+function richHtml(text, fmt) {
+  return splitMathRuns(runsFromFmt(text, fmt)).map(function (r) {
+    if (r.raw) return '<span class="mathph">[công thức]</span>';
+    let h = xesc(r.t);
+    if (r.mask & F_UND) h = "<u>" + h + "</u>";
+    if (r.mask & F_ITAL) h = "<i>" + h + "</i>";
+    if (r.mask & F_BOLD) h = "<b>" + h + "</b>";
+    if (r.mask & F_SUP) h = "<sup>" + h + "</sup>";
+    if (r.mask & F_SUB) h = "<sub>" + h + "</sub>";
+    return h;
+  }).join("");
+}
+
+function pRuns(runs, o) {
+  o = o || {};
+  const pPr =
+    "<w:pPr>" +
+      (o.tabs && o.tabs.length
+        ? "<w:tabs>" + o.tabs.map(function (t) {
+            return '<w:tab w:val="left" w:pos="' + t + '"/>';
+          }).join("") + "</w:tabs>"
+        : "") +
+      (o.keepNext ? "<w:keepNext/>" : "") +
+      (o.align ? '<w:jc w:val="' + o.align + '"/>' : "") +
+      '<w:spacing w:before="' + (o.before || 0) + '" w:after="' + (o.after != null ? o.after : 60) +
+      '" w:line="276" w:lineRule="auto"/>' +
+      (o.indent ? '<w:ind w:left="' + o.indent + '"/>' : "") +
+    "</w:pPr>";
+  const rs = runs.map(r => {
+    if (r.raw) return r.raw;              // công thức: chèn nguyên khối OMML
+    const rsz = r.size || o.size || 26;
+    const rPr = "<w:rPr><w:rFonts w:ascii=\"Times New Roman\" w:hAnsi=\"Times New Roman\" w:cs=\"Times New Roman\"/>" +
+      (r.bold ? "<w:b/>" : "") + (r.italic ? "<w:i/>" : "") +
+      (r.underline ? '<w:u w:val="single"/>' : "") +
+      (r.sup ? '<w:vertAlign w:val="superscript"/>' : "") +
+      (r.sub ? '<w:vertAlign w:val="subscript"/>' : "") +
+      '<w:sz w:val="' + rsz + '"/><w:szCs w:val="' + rsz + '"/></w:rPr>';
+    const t = (r.t === "\t") ? "<w:tab/>" :
+      ((r.t === undefined || r.t === null || r.t === "") ? "" :
+      '<w:t xml:space="preserve">' + xesc(r.t) + "</w:t>");
+    return "<w:r>" + rPr + t + "</w:r>";
+  }).join("");
+  return "<w:p>" + pPr + rs + "</w:p>";
+}
+const pageBreak = () => '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+
+function wrapDocx(bodyXml, lay) {
+  const L = lay || DEFAULT_LAYOUT;
+  const v = function (x, d) { return (x === null || x === undefined) ? d : x; };
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"' +
+    ' xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math">' +
+    "<w:body>" + bodyXml +
+    '<w:sectPr><w:pgSz w:w="' + v(L.pageW, 11906) + '" w:h="' + v(L.pageH, 16838) + '"/>' +
+    '<w:pgMar w:top="' + v(L.marT, 1134) + '" w:right="' + v(L.marR, 1134) +
+    '" w:bottom="' + v(L.marB, 1134) + '" w:left="' + v(L.marL, 1701) +
+    '" w:header="708" w:footer="708" w:gutter="0"/>' +
+    "</w:sectPr></w:body></w:document>";
+}
+
+const DOCX_CT =
+  '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+  '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+  '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+  '<Default Extension="xml" ContentType="application/xml"/>' +
+  '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
+  '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>' +
+  "</Types>";
+
+const ROOT_RELS =
+  '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+  '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+  '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>' +
+  "</Relationships>";
+
+/* QUAN TRỌNG: rels gốc của gói .xlsx phải trỏ tới xl/workbook.xml.
+   Trước đây dùng nhầm ROOT_RELS (trỏ word/document.xml) nên Excel báo
+   "file corrupt" — openpyxl thì bỏ qua vì nó đoán theo quy ước. */
+const XL_ROOT_RELS =
+  '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+  '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+  '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+  "</Relationships>";
+
+const XL_STYLES =
+  '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+  '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+  '<fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts>' +
+  '<fills count="2"><fill><patternFill patternType="none"/></fill>' +
+  '<fill><patternFill patternType="gray125"/></fill></fills>' +
+  '<borders count="1"><border/></borders>' +
+  '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+  '<cellXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/></cellXfs>' +
+  '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>' +
+  "</styleSheet>";
+
+const DOC_RELS =
+  '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+  '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+  '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+  "</Relationships>";
+
+const STYLES_XML =
+  '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+  '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+  "<w:docDefaults><w:rPrDefault><w:rPr>" +
+  '<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/>' +
+  '<w:sz w:val="26"/><w:szCs w:val="26"/>' +
+  "</w:rPr></w:rPrDefault><w:pPrDefault><w:pPr>" +
+  '<w:spacing w:after="60" w:line="276" w:lineRule="auto"/>' +
+  "</w:pPr></w:pPrDefault></w:docDefaults>" +
+  '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>' +
+  "</w:styles>";
+
+function buildDocxBytes(bodyXml, lay) {
+  const docXml = wrapDocx(bodyXml, lay || currentLayout());
+  return zipStore([
+    { name: "[Content_Types].xml",           data: enc.encode(DOCX_CT) },
+    { name: "_rels/.rels",                   data: enc.encode(ROOT_RELS) },
+    { name: "word/document.xml",             data: enc.encode(docXml) },
+    { name: "word/_rels/document.xml.rels",  data: enc.encode(DOC_RELS) },
+    { name: "word/styles.xml",               data: enc.encode(STYLES_XML) }
+  ]);
+}
+
+function examBodyXml(codes) {
+  const body = [];
+  const style = currentLabelStyle();
+  const lay = currentLayout();
+  const sizePt = lay.fontSize || 13;
+  const sz = Math.round(sizePt * 2);          // w:sz tính bằng nửa point
+  const availCm = usableWidthCm(lay);
+  let mode = optionLayoutMode();
+  // Không có thông tin bố cục (văn bản dán, .txt) thì "theo đề gốc" vô nghĩa
+  // -> tự chuyển sang xếp tối ưu cho đỡ tốn giấy.
+  if (mode === "source" && !(S.parsed && S.parsed.layout)) mode = "auto";
+
+  // Mọi đoạn trong đề dùng chung cỡ chữ của đề gốc
+  const P = function (runs, o) { return pRuns(runs, Object.assign({ size: sz }, o || {})); };
+
+  codes.forEach(function (code, ci) {
+    if (ci > 0) body.push(pageBreak());
+    body.push(pRuns([{ t: "MÃ ĐỀ: " + code.name, bold: true, size: 30 }],
+      { align: "center", after: 120 }));
+
+    const hd = code.headerLines || [];
+    const hf = code.headerFmt || [];
+    hd.forEach(function (h, i) {
+      body.push(P(toPRuns(runsFromFmt(h, hf[i])), { align: "center", after: 20 }));
+    });
+    body.push(P([{ t: "" }], { after: 0 }));
+
+    const groups = (code.groups && code.groups.length)
+      ? code.groups
+      : [{ title: "", questions: code.questions }];
+
+    let n = 0;
+    groups.forEach(function (g) {
+      /* Tiêu đề nhóm / ngữ liệu: giữ ĐÚNG định dạng của đề gốc */
+      if (g.title) {
+        splitRich(g.title, g.titleFmt).forEach(function (part, k) {
+          body.push(P(toPRuns(runsFromFmt(part.text, part.fmt)),
+            { before: k === 0 ? 160 : 0, after: 40, keepNext: k === 0 }));
+        });
+      }
+      (g.questions || []).forEach(function (q) {
+        n++;
+        const lines = splitRich(q.stem, q.stemFmt);
+        const labRuns = [{ t: labelText(style, n), mask: q.labelMask || 0 }]
+          .concat(runsFromFmt(lines[0].text, lines[0].fmt));
+        body.push(P(toPRuns(labRuns), { before: 120, after: 40, keepNext: true }));
+        for (let k = 1; k < lines.length; k++) {
+          body.push(P(toPRuns(runsFromFmt(lines[k].text, lines[k].fmt)),
+            { indent: 340, after: 20 }));
+        }
+
+        /* Phương án: gộp nhiều ý một dòng nếu đủ chỗ, canh cột bằng tab stop */
+        const rows = optionRows(q.options, availCm, sizePt, mode, q.optGroups);
+        rows.forEach(function (row) {
+          const runs = [];
+          row.forEach(function (o, i) {
+            if (i > 0) runs.push({ t: "\t", mask: 0 });
+            runs.push({ t: o.label + ". ", mask: 0 });
+            runsFromFmt(o.text, o.textFmt).forEach(function (r) { runs.push(r); });
+          });
+          const opts = { after: 20 };
+          if (row.length > 1) opts.tabs = optionTabStops(row, sizePt);
+          body.push(P(toPRuns(runs), opts));
+        });
+      });
+    });
+  });
+  return body.join("");
+}
+function keyBodyXml(codes) {
+  const body = [];
+  body.push(pRuns([{ t: "BẢNG ĐÁP ÁN", bold: true, size: 30 }], { align: "center", after: 160 }));
+
+  codes.forEach((code, ci) => {
+    if (ci > 0) body.push(pageBreak());
+    body.push(pRuns([{ t: "MÃ ĐỀ: " + code.name, bold: true, size: 28 }], { align: "center", after: 120 }));
+
+    // 5 đáp án / dòng
+    const items = code.questions.map((q, i) => "Câu " + (i + 1) + ": " + (q.answer || "?"));
+    for (let i = 0; i < items.length; i += 5) {
+      body.push(pRuns([{ t: items.slice(i, i + 5).join("     ") }], { after: 40 }));
+    }
+    body.push(pRuns([{ t: "" }], { after: 0 }));
+
+    // Bảng đối chiếu với đề gốc
+    body.push(pRuns([{ t: "Đối chiếu với đề gốc (số câu mới ← số câu gốc):", italic: true }], { after: 40 }));
+    const map = code.questions.map((q, i) => (i + 1) + "←" + q.origNum);
+    for (let i = 0; i < map.length; i += 8) {
+      body.push(pRuns([{ t: map.slice(i, i + 8).join("   ") }], { size: 22, after: 20 }));
+    }
+  });
+  return body.join("");
+}
+
+/* =====================================================================
+   XUẤT .XLSX (bảng đáp án)
+   ===================================================================== */
+function colName(i) {
+  let s = "";
+  i++;
+  while (i > 0) { const r = (i - 1) % 26; s = String.fromCharCode(65 + r) + s; i = Math.floor((i - 1) / 26); }
+  return s;
+}
+function buildXlsxBytes(rows) {
+  const sheetRows = rows.map((row, r) =>
+    '<row r="' + (r + 1) + '">' + row.map((cell, c) =>
+      '<c r="' + colName(c) + (r + 1) + '" t="inlineStr"><is><t xml:space="preserve">' +
+      xesc(cell == null ? "" : cell) + "</t></is></c>"
+    ).join("") + "</row>"
+  ).join("");
+
+  const sheet =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+    "<sheetData>" + sheetRows + "</sheetData></worksheet>";
+
+  const ct =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+    '<Default Extension="xml" ContentType="application/xml"/>' +
+    '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+    '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+    '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+    "</Types>";
+
+  const wb =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" ' +
+    'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+    '<sheets><sheet name="DapAn" sheetId="1" r:id="rId1"/></sheets></workbook>';
+
+  const wbRels =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
+    '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+    "</Relationships>";
+
+  return zipStore([
+    { name: "[Content_Types].xml",        data: enc.encode(ct) },
+    { name: "_rels/.rels",                data: enc.encode(XL_ROOT_RELS) },
+    { name: "xl/workbook.xml",            data: enc.encode(wb) },
+    { name: "xl/_rels/workbook.xml.rels", data: enc.encode(wbRels) },
+    { name: "xl/worksheets/sheet1.xml",   data: enc.encode(sheet) },
+    { name: "xl/styles.xml",              data: enc.encode(XL_STYLES) }
+  ]);
+}
+
+/* =====================================================================
+   TẢI FILE
+   ===================================================================== */
+function download(bytes, filename, mime) {
+  const blob = new Blob([bytes], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+function stamp() {
+  const d = new Date(), p = n => String(n).padStart(2, "0");
+  return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "-" + p(d.getHours()) + p(d.getMinutes());
+}
+
+/* =====================================================================
+   GIAO DIỆN
+   ===================================================================== */
+const S = { parsed: null, codes: [], active: "all" };
+
+function msg(el, type, text) {
+  el.innerHTML = text ? '<div class="msg ' + type + '">' + xesc(text) + "</div>" : "";
+}
+
+function doParse(src, mediaCount) {
+  const parsed = parseExam(src);
+
+  if (!parsed.questions.length) {
+    msg($("#inputMsg"), "err",
+      "Không tìm thấy câu hỏi nào.\n" +
+      "Tool nhận dạng câu hỏi theo các dạng: \"Câu 1.\", \"Câu 1:\", \"1.\", \"Question 1\".\n" +
+      "Đáp án theo dạng \"A. nội dung\" và \"Đáp án: B\".");
+    $("#pasteWarn").innerHTML = "";
+    return;
+  }
+
+  parsed.mediaCount = mediaCount || 0;
+  S.parsed = parsed;
+  $("#canonInput").value = toCanonical(parsed);
+  renderCards();
+  S.codes = [];
+  $("#codeTabs").innerHTML = "";
+  $("#preview").innerHTML = '<span style="color:#888">Đã phân tích đề. Bấm "Trộn đề" ở bước 3.</span>';
+
+  showParseReport(parsed, mediaCount);
+}
+
+/* =====================================================================
+   PHÁT HIỆN DẤU HIỆU "QUÊN CHIA PHẦN"
+   Khi đề không có dòng tiêu đề phần, đoạn ngữ liệu đọc hiểu bị dán vào thân
+   câu hỏi và cả đề gộp thành MỘT phần — làm hỏng cấu trúc đề.
+
+   Tool CỐ Ý KHÔNG TỰ SỬA: tự tách rất dễ làm hỏng đề theo cách khó phát hiện.
+   Thay vào đó: báo rõ chỗ nào, và chỉ đúng cần thêm dòng gì.
+   ===================================================================== */
+const RE_STEM_BLANK = /\((\d{1,3})\)\s*_{2,}/g;
+const LONG_STEM = 250;
+
+/* Chữ ký của lần phân tích hiện tại, và chữ ký đã được giáo viên xác nhận.
+   Bấm "Phân tích đề" lại mà nội dung không đổi thì giữ nguyên xác nhận;
+   sửa nội dung thì chữ ký đổi -> cảnh báo hiện lại. */
+let _structSig = null;
+let _structConfirmedSig = null;
+
+function structState(parsed) {
+  const d = detectStructureProblems(parsed);
+  /* Chữ ký phải gồm cả NỘI DUNG của các câu bị đánh dấu, không chỉ số câu —
+     nếu không, sửa chữ mà số câu không đổi thì xác nhận cũ vẫn còn và
+     cảnh báo thật sẽ bị che mất. */
+  let sigText = "";
+  (parsed.questions || []).forEach(function (q, i) {
+    const no = isFinite(q.num) ? q.num : (i + 1);
+    if (d.passage.indexOf(no) < 0 && d.longStem.indexOf(no) < 0) return;
+    sigText += no + ":" + String(q.stem || "").length + ":" +
+      hashStr(String(q.stem || "")) + ";";
+  });
+  const sig = (parsed.questions || []).length + "|" + sigText;
+  const hasAnomaly = !!(d.passage.length || d.longStem.length);
+  return {
+    d: d,
+    sig: sig,
+    hasAnomaly: hasAnomaly,
+    confirmed: hasAnomaly && _structConfirmedSig === sig
+  };
+}
+
+function detectStructureProblems(parsed) {
+  const out = { passage: [], blanksAt: {}, longStem: [] };
+  (parsed.questions || []).forEach(function (q, i) {
+    const stem = String(q.stem || "");
+    RE_STEM_BLANK.lastIndex = 0;
+    const nums = [];
+    let m;
+    while ((m = RE_STEM_BLANK.exec(stem)) !== null) nums.push(parseInt(m[1], 10));
+    /* Dùng SỐ CÂU hiển thị trên đề (q.num), không dùng thứ tự trong mảng —
+       giáo viên nhìn đề thấy "Câu 9", không thấy "câu thứ 3". */
+    const no = isFinite(q.num) ? q.num : (i + 1);
+    if (nums.length >= 2) {
+      out.passage.push(no);
+      out.blanksAt[no] = nums;
+      if (nums.every(function (b) { return b !== no; })) out.mismatch = no;
+    } else if (stem.length > LONG_STEM) {
+      /* Trong phần "Sắp xếp đoạn văn", thân câu dài là BẢN CHẤT của dạng bài
+         (thân chứa cả nội dung cần sắp xếp) — không phải dấu hiệu lỗi.
+         Gán đúng loại bài ở Bước 2 là cảnh báo tự hết. */
+      const grp = (parsed.groups || []).find(function (x) { return x.id === q.groupId; });
+      if (!grp || grp.kind !== "arrange") out.longStem.push(no);
+    }
+  });
+  return out;
+}
+
+function renderPasteWarn(parsed) {
+  const box = $("#pasteWarn");
+  if (!box) return;
+  if (!parsed || !(parsed.questions || []).length) { box.innerHTML = ""; return; }
+
+  const st = structState(parsed);
+  _structSig = st.sig;
+  parsed.structConfirmed = st.confirmed;
+  if (!st.hasAnomaly) { box.innerHTML = ""; return; }
+  const d = st.d;
+
+  /* Đã xác nhận là đề đúng -> khung xanh, không nhắc lại nữa */
+  if (st.confirmed) {
+    box.innerHTML =
+      '<div class="pastewarn pw-done">' +
+        '<div class="pw-h">✔ ĐÃ XÁC NHẬN ĐỀ ĐÚNG</div>' +
+        "Tool sẽ <b>không nhắc lại</b> cảnh báo này và coi các phần đã chia là đúng. " +
+        "Bỏ tích nếu bạn muốn xem lại." +
+        '<label class="pw-ok"><input type="checkbox" id="chkStructOkDone" checked>' +
+        "<span><b>Xác nhận đề đúng</b> — nội dung dài là do đề, không phải do gõ sai.</span></label>" +
+      "</div>";
+    const cb0 = $("#chkStructOkDone");
+    if (cb0) cb0.onchange = function () { setStructConfirm(!!cb0.checked); };
+    return;
+  }
+
+  const lines = [];
+  let firstBad = null;
+
+  if (d.passage.length) {
+    const q0 = d.passage[0];
+    firstBad = q0;
+    const nums = d.blanksAt[q0] || [];
+    const range = nums.length > 1
+      ? "(" + nums[0] + ") … (" + nums[nums.length - 1] + ")"
+      : "";
+    lines.push("<b>Câu " + q0 + "</b> chứa <b>" + nums.length + " chỗ trống</b> " + range +
+      " — đây là <b>ĐOẠN NGỮ LIỆU</b>, không phải một câu hỏi.");
+  }
+
+  if (d.longStem.length) {
+    if (firstBad === null) firstBad = d.longStem[0];
+    lines.push("<b>Câu " + d.longStem.join(", ") + "</b> có thân câu dài bất thường (hơn " +
+      LONG_STEM + " ký tự) — có thể ngữ liệu bị dán lẫn vào câu hỏi.");
+  }
+
+  if (d.mismatch) {
+    lines.push("Số chỗ trống <b>không khớp</b> số câu — gần như chắc chắn đang thiếu dòng chia phần.");
+  }
+
+  lines.push("Đề hiện chỉ được nhận là <b>" + parsed.groups.length + " phần</b>.");
+
+  box.innerHTML =
+    '<div class="pastewarn">' +
+      '<div class="pw-h">⚠ CÓ THỂ BẠN QUÊN CHIA PHẦN</div>' +
+      lines.map(function (x) { return "• " + x; }).join("<br>") +
+      '<div class="pastefix">' +
+        "<b>Cách sửa:</b> dòng <b>Câu " + firstBad + "</b> đang gộp cả đoạn ngữ liệu " +
+        "vào một câu hỏi. Hãy sửa theo mẫu này:<br>" +
+        "<code>Part III. Read the following passage and mark the letter A, B, C or D…</code>" +
+        "<code>&lt;đoạn ngữ liệu — đặt NGAY DƯỚI dòng tiêu đề&gt;</code>" +
+        "<code>Câu 18. …&nbsp;&nbsp;&nbsp;(mỗi chỗ trống là MỘT câu)</code>" +
+        "<code>A. …&nbsp;&nbsp;B. …&nbsp;&nbsp;C. …&nbsp;&nbsp;D. …</code><br>" +
+        'rồi bấm <b>“Phân tích đề”</b> lại.<br>' +
+        "Tool <b>không tự sửa</b> vì tự tách rất dễ làm hỏng đề mà bạn khó phát hiện." +
+      "</div>" +
+      '<label class="pw-ok"><input type="checkbox" id="chkStructOk">' +
+      "<span><b>Xác nhận đề đúng</b> — bỏ qua cảnh báo này. " +
+      "Chọn khi nội dung dài là do đề, không phải do gõ sai.</span></label>" +
+    "</div>";
+
+  const cb = $("#chkStructOk");
+  if (cb) cb.onchange = function () { setStructConfirm(!!cb.checked); };
+}
+
+/* Giáo viên xác nhận (hoặc bỏ xác nhận) -> cập nhật lại toàn bộ báo cáo */
+function setStructConfirm(on) {
+  if (!S.parsed) return;
+  const st = structState(S.parsed);
+  _structConfirmedSig = on ? st.sig : null;
+  S.parsed.structConfirmed = on;
+  renderPasteWarn(S.parsed);
+  showParseReport(S.parsed, S.parsed.mediaCount || 0);
+}
+
+function showParseReport(parsed, mediaCount) {
+  const nQ = parsed.questions.length;
+  const nPart = parsed.groups.length;
+  const noAns = parsed.questions.filter(q => !q.answer).length;
+  const noOpt = parsed.questions.filter(q => q.options.length < 2).length;
+
+  // Phương án dài bất thường là dấu hiệu ngữ liệu đọc hiểu bị dán nhầm vào
+  // phương án cuối của câu trước (xem mục "Hạn chế cần biết" trong README).
+  const LONG_OPT = 300;
+  const longOpts = [];
+  parsed.questions.forEach((q, i) => {
+    q.options.forEach(o => { if (o.text.length > LONG_OPT) longOpts.push((i + 1) + "." + o.label); });
+  });
+
+  const nFmt = parsed.questions.reduce(function (a, q) {
+    return a + ((q.stemFmt && q.stemFmt.length) ? 1 : 0);
+  }, 0) + parsed.groups.reduce(function (a, g) {
+    return a + ((g.titleFmt && g.titleFmt.length) ? 1 : 0);
+  }, 0);
+
+  /* Tóm tắt ngắn gọn: mấy câu, mấy phần, mỗi phần bao nhiêu câu */
+  $("#stats").innerHTML =
+    '<div class="stat stat-big">Đề có <b>' + nQ + "</b> câu, <b>" + nPart + "</b> phần</div>" +
+    parsed.groups.map(function (g, i) {
+      const first = String(g.title || "").split("\n")[0].slice(0, 26);
+      return '<div class="stat" title="' + xesc(first) + '">Phần ' + (i + 1) +
+        ": <b>" + g.questions.length + "</b> câu</div>";
+    }).join("") +
+    (noAns ? '<div class="stat stat-warn">Chưa có đáp án: <b>' + noAns + "</b></div>" : "") +
+    (noOpt ? '<div class="stat stat-err">Câu thiếu phương án: <b>' + noOpt + "</b></div>" : "") +
+    (mediaCount ? '<div class="stat stat-err">Ảnh trong file: <b>' + mediaCount + "</b></div>" : "");
+
+  const warns = [];
+  if (noAns) warns.push("• " + noAns + " câu chưa có đáp án (sẽ hiện \"?\" ở bảng đáp án). Bổ sung dạng \"Đáp án: B\" hoặc bấm chọn trên thẻ.");
+  if (noOpt) warns.push("• " + noOpt + " câu không nhận ra phương án — kiểm tra lại ở ô bên dưới.");
+  if (longOpts.length) warns.push("• Phương án dài bất thường (> " + LONG_OPT + " ký tự) ở câu " +
+    longOpts.join(", ") + " — rất có thể NGỮ LIỆU ĐỌC HIỂU bị dán nhầm vào phương án. Kiểm tra kỹ ở ô bên dưới.");
+  if (mediaCount) warns.push("• File gốc có " + mediaCount + " hình ảnh/công thức dạng ảnh. Tool chỉ đọc được CHỮ, phần hình sẽ bị mất khi xuất lại.");
+  if (parsed.droppedTail) warns.push("• Đã bỏ " + parsed.droppedTail +
+    " dòng ở cuối đề (thường là dòng tiêu đề như \"Answer sheet\") — không xuất vào sản phẩm.");
+
+  let head = "✔ Bóc tách xong: " + nQ + " câu trong " + nPart + " phần" +
+    (nFmt ? ", giữ định dạng đậm/nghiêng/gạch chân." : ".");
+
+  /* Khi mọi thứ đã ổn, nói RÕ là đã chia phần đúng — để giáo viên yên tâm
+     sau khi sửa tiêu đề phần rồi bấm "Phân tích đề" lại. */
+  const stNow = structState(parsed);
+  const structOk = !stNow.hasAnomaly || stNow.confirmed;
+  /* Xác nhận CẤU TRÚC độc lập với các cảnh báo khác (thiếu đáp án, có ảnh…):
+     cấu trúc đã đúng thì cứ nói rõ, đừng để cảnh báo khác che mất. */
+  if (structOk) {
+    head += nPart >= 2
+      ? "\n✔ Đã chia đúng " + nPart + " phần: " + parsed.groups.map(function (g, i) {
+          return "Phần " + (i + 1) + " = " + g.questions.length + " câu";
+        }).join(" · ")
+      : "\n✔ Không thấy dấu hiệu thiếu tiêu đề phần.";
+  }
+  msg($("#inputMsg"), warns.length ? "warn" : "ok",
+    (warns.length ? head + "\n" + warns.join("\n") : head));
+  msg($("#canonMsg"), "info", "Kiểm tra lại nội dung bên dưới. Sửa trực tiếp trên thẻ nếu cần.");
+
+  /* Cảnh báo riêng, nổi bật, cho ca quên chia phần */
+  renderPasteWarn(parsed);
+}
+function renderPreview() {
+  const prev = $("#preview");
+  if (!S.codes.length) { prev.innerHTML = '<span style="color:#888">Chưa có dữ liệu.</span>'; return; }
+
+  const list = (S.active === "all") ? S.codes : S.codes.filter(c => c.name === S.active);
+
+  prev.innerHTML = list.map(code => {
+    const parts = [];
+    parts.push('<div class="code-title">MÃ ĐỀ: ' + xesc(code.name) + "</div>");
+    const hf = code.headerFmt || [];
+    code.headerLines.forEach((h, i) => parts.push('<div class="hdr">' + richHtml(h, hf[i]) + "</div>"));
+    const groups = (code.groups && code.groups.length)
+      ? code.groups
+      : [{ title: "", questions: code.questions }];
+    let n = 0;
+    groups.forEach(g => {
+      if (g.title) parts.push('<div class="grp-title-preview">' +
+        splitRich(g.title, g.titleFmt).map(p => richHtml(p.text, p.fmt)).join("<br>") + "</div>");
+      (g.questions || []).forEach(q => {
+        n++;
+        const stemRich = splitRich(q.stem, q.stemFmt)
+          .map(p => richHtml(p.text, p.fmt)).join("<br>");
+        parts.push('<div class="q"><span class="stem">' +
+          xesc(labelText(currentLabelStyle(), n)) + stemRich + "</span>");
+        /* Vẽ phương án ĐÚNG như khi xuất: gộp nhiều ý một dòng nếu vừa */
+        const lay = currentLayout();
+        let lmode = optionLayoutMode();
+        if (lmode === "source" && !(S.parsed && S.parsed.layout)) lmode = "auto";
+        const rows = optionRows(q.options, usableWidthCm(lay), lay.fontSize || 13,
+          lmode, q.optGroups);
+        rows.forEach(function (row) {
+          parts.push('<div class="opt">' + row.map(function (o) {
+            return '<span class="oseg">' + xesc(o.label) + ". " +
+              richHtml(o.text, o.textFmt) + "</span>";
+          }).join("") + "</div>");
+        });
+        parts.push("</div>");
+      });
+    });
+    return '<div class="code-block">' + parts.join("") + "</div>";
+  }).join("");
+}
+
+function renderTabs() {
+  const t = $("#codeTabs");
+  if (!S.codes.length) { t.innerHTML = ""; return; }
+  const btn = (val, label) =>
+    '<button data-v="' + xesc(val) + '" class="' + (S.active === val ? "active" : "") + '">' + xesc(label) + "</button>";
+  t.innerHTML = btn("all", "Tất cả (" + S.codes.length + ")") +
+    S.codes.map(c => btn(c.name, "Mã " + c.name)).join("");
+  t.querySelectorAll("button").forEach(b => b.onclick = () => {
+    S.active = b.getAttribute("data-v");
+    renderTabs(); renderPreview();
+  });
+}
+
+/* =====================================================================
+   BƯỚC 2 — THẺ XÁC NHẬN CÂU HỎI
+   ===================================================================== */
+// Đáp án đúng/sai lưu dạng "Đ-S-Đ-S". Mọi vị trí LUÔN được điền đủ
+// (chỗ chưa chọn là "?"), nhờ vậy đọc lại không bị dịch vị trí — nếu để
+// trống bằng dấu "-" thì "Đ-S--S" khi tách ra sẽ mất chỗ trống và lệch ý.
+function dsArray(q) {
+  const parts = String(q.answer || "").split("-");
+  return q.options.map((o, i) => (parts[i] === "Đ" ? "Đ" : parts[i] === "S" ? "S" : ""));
+}
+function setDS(q, i, val) {
+  const a = dsArray(q);
+  a[i] = (a[i] === val) ? "?" : val;
+  q.answer = a.every(x => !x) ? null : a.map(x => x || "?").join("-");
+}
+function toggleAnswerLetter(q, L) {
+  let set = (q.answer && /^[A-J]+$/.test(q.answer)) ? q.answer.split("") : [];
+  const idx = set.indexOf(L);
+  if (idx >= 0) set.splice(idx, 1); else set.push(L);
+  set.sort();
+  q.answer = set.length ? set.join("") : null;
+}
+
+/* =====================================================================
+   BẢNG KIỂM TRA CÁCH TRỘN TỪNG PHẦN
+   Hiện ở Bước 3 để giáo viên đối chiếu sau khi tích thủ công ở Bước 2:
+   phần nào đảo câu, phần nào đảo đáp án, phần nào được đổi chỗ — kèm cảnh báo
+   những tổ hợp vô tác dụng hoặc phá bài đọc hiểu.
+   ===================================================================== */
+function renderPartReport() {
+  const box = $("#partReport");
+  if (!box) return;
+  const p = S.parsed;
+  if (!p || !(p.groups || []).length) { box.innerHTML = ""; return; }
+
+  const gs = p.groups;
+  const sgEl = $("#optShuffleGroups");
+  const masterOn = !!(sgEl && sgEl.checked);
+  const movableIdx = [];
+  gs.forEach(function (g, i) { if (g.movable !== false) movableIdx.push(i); });
+
+  const yn = function (v) {
+    return v ? '<span class="pry">✔</span>' : '<span class="prn">—</span>';
+  };
+  const rows = gs.map(function (g, i) {
+    const c = g.shuffle || {};
+    const full = String(g.title || "").replace(/\n/g, " ").trim();
+    const first = full ? full.slice(0, 32) + (full.length > 32 ? "…" : "") : "(không tiêu đề)";
+    return "<tr>" +
+      "<td>" + (i + 1) + "</td>" +
+      '<td title="' + xesc(full) + '">' + xesc(first) + "</td>" +
+      "<td>" + (g.locked ? "🔒 " : "") + xesc(KIND_LABEL[g.kind] || g.kind) + "</td>" +
+      "<td>" + g.questions.length + "</td>" +
+      (g.locked
+        ? '<td colspan="3" class="prk">🔒 Khoá — không trộn (không phải trắc nghiệm)</td>'
+        : "<td>" + yn(c.shuffleQuestions) + "</td>" +
+          "<td>" + yn(c.shuffleOptions) + "</td>" +
+          "<td>" + (masterOn ? yn(g.movable !== false) : '<span class="prn">n/a</span>') + "</td>") +
+      "</tr>";
+  }).join("");
+
+  /* Cảnh báo — những chỗ dễ tích nhầm, hoặc tích mà không có tác dụng */
+  const warn = [];
+
+  if (!masterOn) {
+    warn.push("Ô gạt ở <b>Bước 1</b> đang là <b>“Giữ nguyên thứ tự các phần”</b> → " +
+      "các phần giữ đúng vị trí, cột <b>“Cho di chuyển”</b> không có tác dụng.");
+  } else if (masterOn && movableIdx.length < 2) {
+    warn.push("Đang bật xáo phần nhưng chỉ có <b>" + movableIdx.length +
+      "</b> phần được phép đổi chỗ — cần từ 2 phần trở lên mới xáo được.");
+  }
+
+  const lockedIdx = [];
+  gs.forEach(function (g, i) { if (g.locked) lockedIdx.push(i + 1); });
+  if (lockedIdx.length) {
+    warn.push("Phần <b>" + lockedIdx.join(", ") + "</b> đang <b>🔒 KHOÁ</b> — " +
+      "không trộn gì và giữ nguyên vị trí. Dùng cho phần <b>tự luận / trả lời ngắn</b> " +
+      "hoặc phần không phải trắc nghiệm. Bỏ tích “Khoá” nếu bạn muốn trộn phần đó.");
+  }
+
+  /* Phần ĐỌC HIỂU: đảo câu KHÔNG gây hại — mỗi câu hỏi độc lập, ngữ liệu không
+     có chỗ trống đánh số nào. Trước đây tool báo nhầm ở đây, nay bỏ.
+     Phần CLOZE: đảo câu được, vì tool TỰ đánh số lại câu rồi viết lại các chỗ
+     trống (N) trong ngữ liệu cho khớp — nên chỉ nhắc cho yên tâm. */
+  const clozeShuffled = [];
+  gs.forEach(function (g, i) {
+    if (g.kind === "cloze" && g.shuffle && g.shuffle.shuffleQuestions) clozeShuffled.push(i + 1);
+  });
+  if (clozeShuffled.length) {
+    warn.push("Phần <b>" + clozeShuffled.join(", ") + "</b> là <b>bài điền khuyết</b> " +
+      "và đang bật <b>“Đảo câu”</b>. <b>Không sao:</b> tool tự <b>đánh số lại câu</b> " +
+      "rồi <b>viết lại các chỗ trống (N)</b> trong ngữ liệu cho khớp với thứ tự mới — " +
+      "ví dụ <b>(11)</b> thành <b>(3)</b>. Cứ trộn bình thường.");
+  }
+
+  const somethingChanges = (masterOn && movableIdx.length > 1) ||
+    gs.some(function (g) {
+      return g.shuffle && (g.shuffle.shuffleQuestions || g.shuffle.shuffleOptions);
+    });
+  if (!somethingChanges) {
+    warn.push("Với các tích hiện tại, bấm <b>“Trộn đề”</b> sẽ <b>không thay đổi gì</b>.");
+  }
+
+  box.innerHTML =
+    '<div class="partrep">' +
+      '<div class="partrep-h">📋 Cách trộn từng phần — xem lại trước khi bấm “Trộn đề”</div>' +
+      '<table><tr><th>#</th><th>Phần</th><th>Loại bài</th><th>Câu</th>' +
+      '<th title="Đảo thứ tự câu trong phần">Đảo<br>câu</th>' +
+      '<th title="Đảo thứ tự phương án A/B/C/D">Đảo<br>đáp án</th>' +
+      '<th title="Cho phép phần này đổi vị trí khi bật Xáo thứ tự các phần">Cho di<br>chuyển</th>' +
+      "</tr>" + rows + "</table>" +
+      (warn.length
+        ? '<div class="partrep-w">' + warn.map(function (w) { return "• " + w; }).join("<br>") + "</div>"
+        : '<div class="partrep-ok">✔ Các phần đã được đặt đúng — bấm “Trộn đề” để chạy.</div>') +
+    "</div>";
+}
+
+/* Đồng bộ ô gạt "Xáo / Giữ nguyên thứ tự các phần" ở Bước 1 */
+function syncShuffleGroupsUI() {
+  const cb = $("#optShuffleGroups");
+  if (!cb) return;
+  const on = !!cb.checked;
+  const row = $("#shuffleGroupsRow");
+  if (row && row.classList) {
+    // Dùng add/remove (không dùng toggle) cho đơn giản và chắc chắn
+    if (on) { row.classList.add("on"); row.classList.remove("off"); }
+    else { row.classList.add("off"); row.classList.remove("on"); }
+  }
+  const lab = $("#shuffleGroupsLabel");
+  if (lab) lab.textContent = on ? "Xáo thứ tự các phần" : "Giữ nguyên thứ tự các phần";
+  const hint = $("#shuffleGroupsHint");
+  if (hint) {
+    hint.innerHTML = on
+      ? "Tool tự đánh số lại cho đề trộn. Có thể tùy chọn phần được phép di chuyển."
+      : "Các phần giữ đúng vị trí như đề gốc. Ô <b>“Cho di chuyển”</b> ở Bước 2 bị khoá " +
+        "vì không còn tác dụng.";
+  }
+}
+
+function groupConfigFromUI() {
+  const cfg = {};
+  (S.parsed.groups || []).forEach(g => {
+    cfg[g.id] = {
+      shuffleQuestions: !!(g.shuffle && g.shuffle.shuffleQuestions),
+      shuffleOptions: !!(g.shuffle && g.shuffle.shuffleOptions),
+      movable: g.movable !== false
+    };
+  });
+  return cfg;
+}
+
+function renderCards() {
+  const box = $("#cardsView");
+  if (!S.parsed || !S.parsed.questions.length) {
+    box.innerHTML = '<p class="hint">Chưa có dữ liệu. Hãy nhập đề ở Bước 1.</p>';
+    return;
+  }
+  const kinds = ["mcq", "cloze", "reading", "truefalse", "partial", "arrange", "mixed"];
+  let html = "";
+
+  S.parsed.groups.forEach((g, gi) => {
+    html += '<div class="grp">';
+    html += '<div class="grp-head">';
+    html += '<span class="grp-idx">Nhóm ' + (gi + 1) + " · " + g.questions.length + " câu</span>";
+    html += '<select class="kindsel grp-kind" data-g="' + g.id + '">' +
+      kinds.map(k => '<option value="' + k + '"' + (g.kind === k ? " selected" : "") + ">" +
+        KIND_LABEL[k] + "</option>").join("") + "</select>";
+    /* Phần bị KHOÁ = không phải trắc nghiệm (tự luận, trả lời ngắn…):
+       cả 3 ô trộn đều bị vô hiệu và bỏ tích. */
+    const locked = !!g.locked;
+    html += '<label class="check' + (locked ? " check-dead" : "") +
+      '"><input type="checkbox" class="grp-sq" data-g="' + g.id + '"' +
+      (!locked && g.shuffle.shuffleQuestions ? " checked" : "") +
+      (locked ? " disabled" : "") + "> Đảo câu</label>";
+    html += '<label class="check' + (locked ? " check-dead" : "") +
+      '"><input type="checkbox" class="grp-so" data-g="' + g.id + '"' +
+      (!locked && g.shuffle.shuffleOptions ? " checked" : "") +
+      (locked ? " disabled" : "") + "> Đảo đáp án</label>";
+    /* Khi ô gạt ở Bước 1 là "Giữ nguyên" thì "Cho di chuyển" không còn tác dụng
+       -> làm mờ và khoá lại, nhưng VẪN GIỮ giá trị đã tích để gạt lại là có ngay. */
+    const mvOff = locked || !($("#optShuffleGroups") && $("#optShuffleGroups").checked);
+    html += '<label class="check' + (mvOff ? " check-dead" : "") +
+      '"><input type="checkbox" class="grp-mv" data-g="' + g.id + '"' +
+      (!locked && g.movable !== false ? " checked" : "") +
+      (mvOff ? " disabled" : "") + "> Cho di chuyển</label>";
+    /* Khác về Ý NGHĨA với "bỏ tích cả 3 ô": đây là phần KHÔNG trắc nghiệm,
+       không có gì để trộn — nên tách riêng cho rõ ràng. */
+    html += '<label class="check check-lock' + (locked ? " on" : "") +
+      '"><input type="checkbox" class="grp-lock" data-g="' + g.id + '"' +
+      (locked ? " checked" : "") + "> 🔒 Khoá — không trộn</label>";
+    html += "</div>";
+    html += '<textarea class="grp-title" data-g="' + g.id +
+      '" placeholder="(không có tiêu đề nhóm)">' + xesc(g.title) + "</textarea>";
+
+    g.questions.forEach((q, qi) => {
+      const tf = q.type === "truefalse";
+      const ds = tf ? dsArray(q) : null;
+      html += '<div class="qcard">';
+      /* Hiện ĐÚNG số câu trong đề gốc (câu 11 vẫn là câu 11), không đếm lại
+         từ 1 cho từng nhóm. Số câu của mỗi phần đã có ở dòng tóm tắt nhóm. */
+      const qLabel = isFinite(q.num) ? q.num : (qi + 1);
+      html += '<div class="qhead"><span class="qnum">Câu ' + qLabel + "</span>";
+      html += '<span class="qtype' + (tf ? " tf" : "") + '">' + (KIND_LABEL[q.type] || q.type) + "</span>";
+      if (!q.answer) html += '<span class="qtype tf">chưa có đáp án</span>';
+      html += "</div>";
+      /* Câu có công thức Equation Editor -> nhắc giữ nguyên thẻ «CTn» */
+      const nMath = countMathTokens(q.stem) +
+        q.options.reduce((a, o) => a + countMathTokens(o.text), 0);
+      if (nMath) {
+        html += '<div class="qhint">📐 Câu này có <b>' + nMath +
+          "</b> công thức. Chúng hiện dưới dạng thẻ <b>«CT…»</b> — " +
+          "giữ nguyên thẻ đó, <b>đừng xoá</b>; công thức sẽ được chèn lại y nguyên khi xuất.</div>";
+      }
+      /* Câu điền khuyết có thân rỗng -> hiện câu chứa chỗ trống để đối chiếu */
+      if (q.blankHint) {
+        html += '<div class="qhint">Chỗ trống <b>(' + qLabel + ")</b>: " +
+          xesc(q.blankHint) + "</div>";
+      }
+      html += '<textarea class="qstem" data-g="' + g.id + '" data-i="' + qi + '">' + xesc(q.stem) + "</textarea>";
+      html += '<div class="opts">';
+      q.options.forEach((o, oi) => {
+        const on = tf ? !!ds[oi] : !!(q.answer && q.answer.indexOf(o.label) >= 0);
+        html += '<div class="opt' + (on ? " correct" : "") + '">';
+        if (tf) {
+          html += '<button class="dsbtn' + (ds[oi] === "Đ" ? " on-d" : "") + '" data-g="' + g.id +
+            '" data-i="' + qi + '" data-l="' + o.label + '" data-ds="Đ">Đ</button>';
+          html += '<button class="dsbtn' + (ds[oi] === "S" ? " on-s" : "") + '" data-g="' + g.id +
+            '" data-i="' + qi + '" data-l="' + o.label + '" data-ds="S">S</button>';
+        } else {
+          html += '<button class="omark" data-g="' + g.id + '" data-i="' + qi +
+            '" data-l="' + o.label + '">' + o.label + "</button>";
+        }
+        html += '<input class="otext" data-g="' + g.id + '" data-i="' + qi + '" data-l="' + o.label +
+          '" value="' + xesc(o.text) + '">';
+        if (q.type === "partial") {
+          html += '<input class="scorein" type="number" step="0.05" min="0" data-g="' + g.id +
+            '" data-i="' + qi + '" data-l="' + o.label + '" value="' +
+            (o.score != null ? o.score : "") + '" placeholder="đ">';
+        }
+        html += "</div>";
+      });
+      html += "</div></div>";
+    });
+    html += "</div>";
+  });
+
+  box.innerHTML = html;
+  bindCardEvents();
+  renderPartReport();
+}
+
+function bindCardEvents() {
+  const box = $("#cardsView");
+
+  box.oninput = function (e) {
+    const t = e.target;
+    const gid = t.getAttribute && t.getAttribute("data-g");
+    if (!gid) return;
+    const g = (S.parsed.groups || []).find(x => x.id === gid);
+    if (!g) return;
+    if (t.classList.contains("grp-title")) { g.title = t.value; return; }
+    const q = g.questions[parseInt(t.getAttribute("data-i"), 10)];
+    if (!q) return;
+    if (t.classList.contains("qstem")) { q.stem = t.value; return; }
+    const o = q.options.find(x => x.label === t.getAttribute("data-l"));
+    if (!o) return;
+    if (t.classList.contains("otext")) o.text = t.value;
+    else if (t.classList.contains("scorein")) o.score = (t.value === "" ? null : parseFloat(t.value));
+  };
+
+  box.onchange = function (e) {
+    const t = e.target;
+    const gid = t.getAttribute && t.getAttribute("data-g");
+    if (!gid) return;
+    const g = (S.parsed.groups || []).find(x => x.id === gid);
+    if (!g) return;
+    if (t.classList.contains("grp-kind")) {
+      g.kind = t.value;
+      g.shuffle = Object.assign({}, KIND_DEFAULTS[g.kind] || KIND_DEFAULTS.mcq);
+      if (g.locked) g.shuffle = { shuffleQuestions: false, shuffleOptions: false };
+      renderCards();
+      return;
+    }
+    if (t.classList.contains("grp-lock")) {
+      const on = !!t.checked;
+      if (on) {
+        /* Nhớ lựa chọn cũ để bỏ khoá là có lại ngay */
+        g._keep = {
+          q: !!g.shuffle.shuffleQuestions,
+          o: !!g.shuffle.shuffleOptions,
+          m: g.movable !== false
+        };
+        g.shuffle.shuffleQuestions = false;
+        g.shuffle.shuffleOptions = false;
+        g.movable = false;
+      } else if (g._keep) {
+        g.shuffle.shuffleQuestions = !!g._keep.q;
+        g.shuffle.shuffleOptions = !!g._keep.o;
+        g.movable = !!g._keep.m;
+        g._keep = null;
+      }
+      g.locked = on;
+      renderCards();            // vẽ lại để khoá/mở 3 ô kia
+      renderPartReport();
+      return;
+    }
+    if (t.classList.contains("grp-sq")) { g.shuffle.shuffleQuestions = t.checked; renderPartReport(); return; }
+    if (t.classList.contains("grp-so")) { g.shuffle.shuffleOptions = t.checked; renderPartReport(); return; }
+    if (t.classList.contains("grp-mv")) { g.movable = t.checked; renderPartReport(); }
+  };
+
+  box.onclick = function (e) {
+    const t = e.target;
+    if (!t.classList || !t.getAttribute) return;
+    const gid = t.getAttribute("data-g");
+    if (!gid) return;
+    const g = (S.parsed.groups || []).find(x => x.id === gid);
+    if (!g) return;
+    const q = g.questions[parseInt(t.getAttribute("data-i"), 10)];
+    if (!q) return;
+    const L = t.getAttribute("data-l");
+
+    if (t.classList.contains("omark")) {
+      toggleAnswerLetter(q, L);
+      renderCards();
+    } else if (t.classList.contains("dsbtn")) {
+      const oi = q.options.findIndex(x => x.label === L);
+      if (oi >= 0) setDS(q, oi, t.getAttribute("data-ds"));
+      renderCards();
+    }
+  };
+}
+
+function setView(v) {
+  document.querySelectorAll("#viewTabs button").forEach(b => {
+    b.classList.toggle("active", b.getAttribute("data-v") === v);
+  });
+  $("#cardsView").style.display = (v === "cards") ? "" : "none";
+  $("#textView").style.display = (v === "text") ? "" : "none";
+  if (v === "text" && S.parsed) $("#canonInput").value = toCanonical(S.parsed);
+}
+
+/* =====================================================================
+   SEED: mặc định MỖI LẦN BẤM TRỘN LÀ MỘT BỘ KHÁC
+   ---------------------------------------------------------------------
+   Trước đây ô seed có sẵn value="2025" cứng trong HTML và không có chỗ
+   nào đổi → bấm Trộn lần 1, lần 2, lần 3 đều ra Y HỆT một bộ (và mọi
+   người dùng cùng đề cũng ra cùng bộ).
+
+   Nay:
+     • mở tool  → seed ngẫu nhiên
+     • bấm Trộn → seed được đổi tiếp, miễn là người dùng CHƯA tự tay sửa ô
+     • ai tự gõ seed → tôn trọng tuyệt đối (giữ nguyên qua mọi lần bấm)
+   Vẫn giữ được tính năng "in lại đúng bộ cũ": seed thật đã dùng được ghi
+   vào THONG-TIN.txt, chép lại là tái tạo được.
+   ===================================================================== */
+let lastAutoSeed = "";
+
+function newSeed() {
+  try {
+    const b = new Uint32Array(1);
+    crypto.getRandomValues(b);
+    return String(b[0] % 1000000);
+  } catch (e) {
+    return String(Math.floor(Math.random() * 1e6));
+  }
+}
+
+/* Đổi seed ngay trước khi trộn — CHỈ khi ô vẫn đang giữ seed do máy sinh.
+   Nếu người dùng (hoặc test) đã gán giá trị khác thì không đụng vào. */
+function rotateSeedIfUntouched() {
+  const el = $("#optSeed");
+  if (!el) return;
+  if (String(el.value).trim() === lastAutoSeed) {
+    lastAutoSeed = newSeed();
+    el.value = lastAutoSeed;
+  }
+}
+
+function initSeedField() {
+  const el = $("#optSeed");
+  if (!el) return;
+  const cur = String(el.value || "").trim();
+  lastAutoSeed = (cur && cur !== "2025") ? cur : newSeed();
+  el.value = lastAutoSeed;
+  const btn = $("#btnNewSeed");
+  if (btn) btn.onclick = () => { lastAutoSeed = newSeed(); el.value = lastAutoSeed; };
+}
+
+/* Đọc các ô nhập về mã đề */
+function readCodeOptions() {
+  return {
+    count: Math.max(1, Math.min(200, parseInt($("#optCount").value, 10) || 1)),
+    prefix: $("#optPrefix").value,
+    start: parseInt($("#optStart").value, 10) || 1,
+    seed: $("#optSeed").value || "0",
+    codeMode: $("#optCodeMode").value,
+    randomDigits: parseInt($("#optRandomDigits").value, 10) || 3,
+    customCodes: $("#optCustomCodes").value,
+    labelStyle: currentLabelStyle()
+  };
+}
+
+function readShuffleOptions() {
+  const o = readCodeOptions();
+  o.groupConfig = groupConfigFromUI();
+  o.shuffleGroups = $("#optShuffleGroups").checked;
+  return o;
+}
+
+/* Hiện trước danh sách mã đề sẽ tạo, cảnh báo nếu trùng nhau */
+function updateCodePreview() {
+  const box = $("#codePreview");
+  if (!box) return;
+  const names = buildCodeNames(readCodeOptions());
+  const dup = names.length !== new Set(names).size;
+  let txt = "Mã đề sẽ tạo (" + names.length + "): " + names.join(", ");
+  if (txt.length > 420) txt = txt.slice(0, 420) + " …";
+  box.innerHTML = xesc(txt) +
+    (dup ? ' <span style="color:var(--warn)">⚠ có mã trùng nhau</span>' : "");
+}
+
+/* Bật/tắt các ô nhập theo kiểu mã đề đang chọn */
+function syncCodeModeUI() {
+  const mode = $("#optCodeMode").value;
+  $("#wrapDigits").style.display = (mode === "random") ? "" : "none";
+  $("#wrapCustom").style.display = (mode === "custom") ? "" : "none";
+  $("#wrapStart").style.display = (mode === "custom") ? "none" : "";
+  updateCodePreview();
+}
+
+/* ---------- Sự kiện ---------- */
+async function handleFiles(files) {
+  const f = files && files[0];
+  if (!f) return;
+  msg($("#inputMsg"), "info", "Đang đọc " + f.name + " …");
+
+  try {
+    const name = f.name.toLowerCase();
+    let text = "", media = 0, rich = null;
+
+    if (name.endsWith(".docx")) {
+      const buf = await f.arrayBuffer();
+      const u8 = new Uint8Array(buf);
+      if (!(u8[0] === 0x50 && u8[1] === 0x4B)) throw new Error("File .docx không hợp lệ (thiếu chữ ký ZIP).");
+      const filesIn = await unzipWanted(buf, ["word/document.xml", "word/styles.xml", "word/numbering.xml"]);
+      if (!filesIn["word/document.xml"]) throw new Error("Trong .docx không có word/document.xml.");
+      const xmlStr = new TextDecoder().decode(filesIn["word/document.xml"]);
+      let r = docxXmlToText(xmlStr,
+        filesIn["word/numbering.xml"] ? new TextDecoder().decode(filesIn["word/numbering.xml"]) : "");
+      // Nếu bộ quét chính không đọc được chữ nào (file .docx lạ cấu trúc),
+      // thử lại bằng DOMParser của trình duyệt.
+      if (!r.text.replace(/\s/g, "") && typeof DOMParser !== "undefined") {
+        try {
+          const r2 = docxXmlToTextViaDom(xmlStr);
+          if (r2.text.replace(/\s/g, "")) r = r2;
+        } catch (e) { /* giữ kết quả cũ */ }
+      }
+      text = r.text; media = r.mediaCount; rich = r;
+      /* Ghi nhớ thiết lập trang của đề gốc để xuất ra y như vậy */
+      const lay = parseLayout(xmlStr);
+      if (filesIn["word/styles.xml"]) {
+        const fs2 = parseDocFontSize(new TextDecoder().decode(filesIn["word/styles.xml"]));
+        if (fs2) lay.fontSize = fs2;
+      }
+      if (lay.pageW) rich.layout = lay;
+    } else if (name.endsWith(".doc")) {
+      throw new Error(
+        "File .doc (Word 97-2003) là định dạng nhị phân, tool không đọc được." + "\n" +
+        "Cách chuyển sang .docx (chọn 1):" + "\n" +
+        "• Mở bằng Microsoft Word → File → Save As → chọn Word Document (*.docx)" + "\n" +
+        "• Mở bằng LibreOffice Writer → Save As → .docx" + "\n" +
+        "• Tải lên Google Docs → File → Download → Microsoft Word (.docx)");
+    } else if (name.endsWith(".pdf")) {
+      throw new Error("File .pdf chưa hỗ trợ. Hãy copy nội dung và dán vào ô bên dưới, hoặc chuyển sang .docx.");
+    } else {
+      text = await f.text();
+    }
+
+    $("#rawInput").value = text;
+    // .docx: đưa thẳng đối tượng có định dạng để giữ đậm/nghiêng/gạch chân
+    doParse(rich || text, media);
+  } catch (e) {
+    msg($("#inputMsg"), "err", "Lỗi đọc file: " + e.message);
+  }
+}
+
+$("#drop").onclick = () => $("#fileInput").click();
+$("#fileInput").onchange = e => handleFiles(e.target.files);
+["dragenter", "dragover"].forEach(ev => $("#drop").addEventListener(ev, e => {
+  e.preventDefault(); $("#drop").classList.add("over");
+}));
+["dragleave", "drop"].forEach(ev => $("#drop").addEventListener(ev, e => {
+  e.preventDefault(); $("#drop").classList.remove("over");
+}));
+$("#drop").addEventListener("drop", e => handleFiles(e.dataTransfer.files));
+document.addEventListener("dragover", e => e.preventDefault());
+document.addEventListener("drop", e => e.preventDefault());
+
+$("#btnParse").onclick = () => {
+  const t = $("#rawInput").value;
+  if (!t.trim()) { msg($("#inputMsg"), "err", "Chưa có nội dung. Hãy dán đề hoặc chọn file."); return; }
+  doParse(t, 0);
+};
+
+["optCodeMode", "optCount", "optPrefix", "optStart", "optRandomDigits", "optCustomCodes"]
+  .forEach(function (id) {
+    const el = $("#" + id);
+    el.onchange = syncCodeModeUI;
+    el.oninput = syncCodeModeUI;
+  });
+syncCodeModeUI();
+
+$("#viewTabs").onclick = function (e) {
+  const b = e.target.closest ? e.target.closest("button[data-v]") : null;
+  if (b) setView(b.getAttribute("data-v"));
+};
+
+$("#btnApplyCanon").onclick = () => {
+  const t = $("#canonInput").value;
+  if (!t.trim()) { msg($("#canonMsg"), "err", "Ô nội dung đang trống."); return; }
+  const parsed = parseExam(t);
+  if (!parsed.questions.length) { msg($("#canonMsg"), "err", "Không bóc tách được câu hỏi nào từ nội dung đã sửa."); return; }
+  S.parsed = parsed;
+  const noAns = parsed.questions.filter(q => !q.answer).length;
+  $("#stats").innerHTML =
+    '<div class="stat">Số câu: <b>' + parsed.questions.length + "</b></div>" +
+    '<div class="stat" style="border-color:' + (noAns ? "#6b5423" : "#245c3c") + '">Thiếu đáp án: <b>' + noAns + "</b></div>";
+  msg($("#canonMsg"), "ok", "✔ Đã áp dụng: " + parsed.questions.length + " câu hỏi.");
+};
+
+
+$("#optLabelStyle").onchange = () => renderPreview();
+$("#optOptionLayout").onchange = () => renderPreview();
+$("#optMarginMode").onchange = () => renderPreview();
+
+$("#btnSample").onclick = () => {
+  $("#rawInput").value = SAMPLE;
+  doParse(SAMPLE, 0);
+};
+
+$("#btnClear").onclick = () => {
+  $("#rawInput").value = ""; $("#canonInput").value = "";
+  $("#inputMsg").innerHTML = ""; $("#canonMsg").innerHTML = "";
+  $("#stats").innerHTML = ""; S.parsed = null; S.codes = [];
+  $("#codeTabs").innerHTML = "";
+  $("#preview").innerHTML = '<span style="color:#888">Chưa có dữ liệu.</span>';
+};
+
+/* ---------- Bảng hướng dẫn ---------- */
+function openHelp() { const o = $("#helpOverlay"); if (o) o.hidden = false; }
+function closeHelp() { const o = $("#helpOverlay"); if (o) o.hidden = true; }
+$("#btnHelp").onclick = openHelp;
+$("#btnHelpClose").onclick = closeHelp;
+$("#helpOverlay").onclick = (e) => { if (e.target === $("#helpOverlay")) closeHelp(); };
+document.addEventListener("keydown", (e) => {
+  if (e && e.key === "Escape") closeHelp();
+});
+
+$("#optShuffleGroups").onchange = () => {
+  syncShuffleGroupsUI();
+  renderCards();          // vẽ lại thẻ để khoá/mở ô "Cho di chuyển"
+  renderPartReport();
+};
+syncShuffleGroupsUI();
+$("#btnShuffle").onclick = () => {
+  if (!S.parsed || !S.parsed.questions.length) {
+    msg($("#shuffleMsg"), "err", "Chưa có đề. Hãy làm bước 1 trước."); return;
+  }
+  rotateSeedIfUntouched();          // mỗi lần bấm = một bộ khác (nếu chưa tự sửa seed)
+  const opt = readShuffleOptions();
+  const count = opt.count;
+  opt.names = buildCodeNames(opt);
+
+  S.codes = generateCodes(S.parsed, opt);
+  S.lastSeed = opt.seed;            // ghi lại để đưa vào THONG-TIN.txt
+  S.active = "all";
+  renderTabs(); renderPreview();
+
+  const note = [];
+  if (opt.shuffleGroups) {
+    const mv = S.parsed.groups.filter(g => g.movable !== false).length;
+    note.push("xáo thứ tự " + mv + "/" + S.parsed.groups.length + " phần" +
+      (mv < S.parsed.groups.length ? " (các phần bỏ tích “Cho di chuyển” giữ nguyên vị trí)" : ""));
+  } else note.push("giữ nguyên thứ tự các phần");
+  S.parsed.groups.forEach((g, i) => {
+    const c = opt.groupConfig[g.id] || {};
+    note.push("nhóm " + (i + 1) + ": " + (c.shuffleQuestions ? "đảo câu" : "giữ thứ tự câu") +
+      " + " + (c.shuffleOptions ? "đảo đáp án" : "giữ đáp án"));
+  });
+
+  msg($("#shuffleMsg"), S.codes.duplicated ? "warn" : "ok",
+    "✔ Đã tạo " + count + " mã đề: " + S.codes.map(c => c.name).join(", ") +
+    "\n" + note.join("\n") +
+    (S.codes.duplicated
+      ? "\n⚠ Có " + S.codes.duplicated + " mã trùng thứ tự câu với mã khác — không thể tránh vì số hoán vị của " +
+        S.parsed.questions.length + " câu nhỏ hơn số mã yêu cầu. Hãy giảm số mã, hoặc bật đảo đáp án để các mã vẫn khác nhau."
+      : ""));
+};
+
+$("#btnPrint").onclick = () => {
+  if (!S.codes.length) { msg($("#shuffleMsg"), "err", "Chưa có mã đề để in."); return; }
+  S.active = "all"; renderTabs(); renderPreview();
+  window.print();
+};
+
+/* Bảng điểm .xlsx dùng chung cho cả nút riêng lẫn gói .zip */
+function keyRows(codes) {
+  const maxQ = Math.max(...codes.map(c => c.questions.length));
+  const rows = [];
+  rows.push(["Câu"].concat(codes.map(c => "Mã " + c.name)));
+  for (let i = 0; i < maxQ; i++) {
+    const row = [String(i + 1)];
+    codes.forEach(c => row.push(c.questions[i] ? (c.questions[i].answer || "?") : ""));
+    rows.push(row);
+  }
+  rows.push([]);
+  rows.push(["Đối chiếu câu mới ← câu gốc"]);
+  for (let i = 0; i < maxQ; i++) {
+    const row = [String(i + 1)];
+    codes.forEach(c => row.push(c.questions[i] ? String(c.questions[i].origNum) : ""));
+    rows.push(row);
+  }
+  return rows;
+}
+
+/* ---------- Gói .zip: tất cả mã đề + đáp án .docx + đáp án .xlsx ---------- */
+function bundleInfoText(codes, parsed) {
+  const d = new Date(), p2 = x => String(x).padStart(2, "0");
+  const L = [];
+  L.push("BỘ ĐỀ ĐÃ TRỘN — THÔNG TIN LƯU TRỮ");
+  L.push("=".repeat(52));
+  L.push("Thời gian tạo : " + p2(d.getDate()) + "/" + p2(d.getMonth() + 1) + "/" + d.getFullYear() +
+    " " + p2(d.getHours()) + ":" + p2(d.getMinutes()));
+  L.push("Số mã đề     : " + codes.length);
+  L.push("Danh sách mã : " + codes.map(c => c.name).join(", "));
+  L.push("Seed trộn đề : " + (S.lastSeed || "(không rõ — bản cũ)"));
+  L.push("Số câu gốc   : " + parsed.questions.length);
+  L.push("Số phần      : " + ((parsed.groups && parsed.groups.length) || 1));
+  L.push("");
+  L.push("CẤU HÌNH ĐÃ DÙNG");
+  L.push("-".repeat(52));
+  (parsed.groups || []).forEach((g, i) => {
+    L.push((i + 1) + ". " + (g.title.split("\n")[0] || "(không tiêu đề)").slice(0, 90));
+    L.push("     loại=" + (KIND_LABEL[g.kind] || g.kind) +
+      " | đảo câu=" + (g.shuffle.shuffleQuestions ? "CÓ" : "không") +
+      " | đảo đáp án=" + (g.shuffle.shuffleOptions ? "CÓ" : "không") +
+      " | cho di chuyển=" + (g.movable !== false ? "CÓ" : "không"));
+  });
+  L.push("");
+  L.push("THỨ TỰ CÁC PHẦN TRONG TỪNG MÃ ĐỀ");
+  L.push("-".repeat(52));
+  codes.forEach(c => {
+    L.push("Mã " + c.name + ": " +
+      c.groups.map((g, i) => (i + 1) + ")" + (g.title.split("\n")[0] || "?").slice(0, 34)).join("  "));
+  });
+  L.push("");
+  L.push("GÓI NÀY GỒM");
+  L.push("-".repeat(52));
+  L.push("1-de-thi-tat-ca-ma.docx  — đề của TẤT CẢ mã, in một lần");
+  codes.forEach(c => L.push("2-de-thi-ma-" + c.name + ".docx" +
+    " ".repeat(Math.max(1, 16 - String(c.name).length)) + "— đề mã " + c.name + " in riêng"));
+  L.push("3-dap-an.docx            — bảng đáp án để in");
+  L.push("4-dap-an.xlsx            — bảng đáp án cho Excel");
+  L.push("THONG-TIN.txt            — file này");
+  L.push("");
+  L.push("CẢNH BÁO");
+  L.push("-".repeat(52));
+  const noAns = codes[0].questions.filter(q => !q.answer).length;
+  L.push(noAns ? ("- Còn " + noAns + " câu CHƯA có đáp án (hiện dấu ? trong bảng đáp án).")
+               : "- Mọi câu đều đã có đáp án.");
+  L.push("");
+  L.push("Mỗi lần bấm Trộn, tool tự đổi seed nên bộ đề luôn khác lần trước.");
+  L.push("Muốn tạo lại ĐÚNG bộ này: chép dòng 'Seed trộn đề' ở trên, dán vào ô");
+  L.push("'Seed trộn đề' ở Bước 3 rồi bấm Trộn lại (nhớ giữ nguyên đề gốc).");
+  return L.join("\n");
+}
+
+/* Danh sách file của một bộ đề — dùng chung cho cả gói .zip lẫn ghi vào thư mục */
+/* Danh sách file của một bộ đề. LUÔN gồm cả:
+     - 1 file gộp mọi mã đề  (in một lần cho cả khối)
+     - từng đề riêng 1 file  (in phát cho từng phòng / từng ca)
+   Số ở đầu tên file để chúng sắp xếp đúng thứ tự khi giải nén. */
+function bundleFiles(codes, parsed) {
+  const files = [];
+  files.push({ name: "1-de-thi-tat-ca-ma.docx", data: buildDocxBytes(examBodyXml(codes)) });
+  codes.forEach(c => {
+    files.push({
+      name: "2-de-thi-ma-" + c.name + ".docx",
+      data: buildDocxBytes(examBodyXml([c]))
+    });
+  });
+  files.push({ name: "3-dap-an.docx", data: buildDocxBytes(keyBodyXml(codes)) });
+  files.push({ name: "4-dap-an.xlsx", data: buildXlsxBytes(keyRows(codes)) });
+  files.push({ name: "THONG-TIN.txt", data: enc.encode(bundleInfoText(codes, parsed)) });
+  return files;
+}
+
+async function buildBundleZip(codes, parsed) {
+  return zipDeflate(bundleFiles(codes, parsed));
+}
+
+/* =====================================================================
+   CHỌN THƯ MỤC LƯU TRÊN Ổ CỨNG
+   Dùng File System Access API (Chrome / Edge). Nếu trình duyệt không có,
+   tool báo rõ và vẫn dùng được cách tải .zip như cũ.
+   ===================================================================== */
+let outDirHandle = null;
+
+async function pickOutputDir() {
+  if (typeof window.showDirectoryPicker !== "function") {
+    msg($("#shuffleMsg"), "warn",
+      "Trình duyệt này KHÔNG hỗ trợ chọn thư mục (cần Chrome/Edge bản mới)." + "\n" +
+      "Cách thay thế:" + "\n" +
+      "• Dùng nút \"Tải TẤT CẢ (.zip)\" như bình thường, hoặc" + "\n" +
+      "• Vào chrome://settings/downloads và bật \"Ask where to save each file\" — " +
+      "trình duyệt sẽ hỏi bạn chọn thư mục mỗi lần tải.");
+    return;
+  }
+  try {
+    outDirHandle = await window.showDirectoryPicker({ mode: "readwrite" });
+    $("#dirInfo").innerHTML = "📁 Thư mục lưu: <b>" + xesc(outDirHandle.name) +
+      "</b> — mỗi lần lưu, tool tạo một thư mục con riêng cho bộ đề đó.";
+    $("#btnSaveFolder").disabled = false;
+    msg($("#shuffleMsg"), "ok", "✔ Đã chọn thư mục \"" + outDirHandle.name + "\".");
+  } catch (e) {
+    if (e && e.name === "AbortError") return;      // người dùng bấm huỷ
+    msg($("#shuffleMsg"), "err", "Không mở được thư mục: " + (e && e.message ? e.message : e) + "\n" +
+      "Nếu đang mở tool trực tiếp bằng file://, hãy dùng nút Tải .zip, hoặc phát hành tool qua web.");
+  }
+}
+
+async function saveBundleToFolder(codes, parsed) {
+  const folderName = "bo-de-" + stamp();
+  const dir = await outDirHandle.getDirectoryHandle(folderName, { create: true });
+  const files = bundleFiles(codes, parsed);
+  const written = [];
+  for (const f of files) {
+    const fh = await dir.getFileHandle(f.name, { create: true });
+    const w = await fh.createWritable();
+    await w.write(f.data);
+    await w.close();
+    written.push(f.name);
+  }
+  return { folderName: folderName, written: written };
+}
+
+$("#btnPickDir").onclick = () => pickOutputDir();
+
+$("#btnSaveFolder").onclick = async () => {
+  if (!S.codes.length) { msg($("#shuffleMsg"), "err", "Chưa có mã đề để xuất."); return; }
+  if (!outDirHandle) { msg($("#shuffleMsg"), "err", "Chưa chọn thư mục lưu."); return; }
+  try {
+    msg($("#shuffleMsg"), "info", "Đang ghi file vào thư mục…");
+    const r = await saveBundleToFolder(S.codes, S.parsed);
+    msg($("#shuffleMsg"), "ok", "✔ Đã lưu " + r.written.length + " file vào:\n" +
+      outDirHandle.name + " \\ " + r.folderName + "\n• " + r.written.join("\n• "));
+  } catch (e) {
+    msg($("#shuffleMsg"), "err", "Lỗi ghi file: " + (e && e.message ? e.message : e));
+  }
+};
+
+$("#btnZip").onclick = async () => {
+  if (!S.codes.length) { msg($("#shuffleMsg"), "err", "Chưa có mã đề để xuất."); return; }
+  try {
+    msg($("#shuffleMsg"), "info", "Đang nén " + S.codes.length + " mã đề…");
+    const bytes = await buildBundleZip(S.codes, S.parsed);
+    const list = bundleFiles(S.codes, S.parsed).map(f => f.name);
+    download(bytes, "bo-de-" + stamp() + ".zip", "application/zip");
+    msg($("#shuffleMsg"), "ok", "✔ Đã tải gói .zip (" + Math.round(bytes.length / 1024) + " KB) gồm:\n• " +
+      list.join("\n• "));
+  } catch (e) {
+    msg($("#shuffleMsg"), "err", "Lỗi tạo gói .zip: " + e.message);
+  }
+};
+
+/* ---------- Kiểm tra khả năng trình duyệt khi khởi động ----------
+   Thiếu API bắt buộc thì báo rõ ngay, thay vì lỗi khó hiểu lúc đang dùng. */
+(function checkBrowser() {
+  const miss = [];
+  if (typeof DecompressionStream === "undefined") miss.push("DecompressionStream (giải nén .docx)");
+  if (typeof TextDecoder === "undefined") miss.push("TextDecoder");
+  if (typeof Blob === "undefined" || !URL || typeof URL.createObjectURL !== "function") miss.push("Blob/URL");
+  const head = document.querySelector("header.top");
+  if (typeof CompressionStream === "undefined" && head && head.parentNode) {
+    const w = document.createElement("div");
+    w.className = "msg warn";
+    w.innerHTML = "⚠ Trình duyệt không có <b>CompressionStream</b>: gói .zip vẫn tạo được nhưng KHÔNG nén (file lớn hơn).";
+    head.parentNode.insertBefore(w, head.nextSibling);
+  }
+  if (miss.length && head && head.parentNode) {
+    const d = document.createElement("div");
+    d.className = "msg err";
+    d.innerHTML = "❌ Trình duyệt này thiếu: <b>" + miss.join(", ") + "</b>.<br>" +
+      "Hãy mở file bằng <b>Chrome / Edge / Cốc Cốc</b> bản mới. Firefox cũ và Internet Explorer không chạy được tool này.";
+    head.parentNode.insertBefore(d, head.nextSibling);
+  }
+})();
+
+/* =====================================================================
+   GIAO DIỆN SÁNG / TỐI
+   Lựa chọn được nhớ trong localStorage (khoá riêng).
+   Lần đầu mở, nếu chưa chọn bao giờ thì theo cài đặt của hệ điều hành.
+   ===================================================================== */
+const THEME_KEY = "tron-de-thi:theme";
+
+function themeRoot() { return document.documentElement || document.body; }
+
+function applyTheme(t) {
+  const mode = (t === "light") ? "light" : "dark";
+  const root = themeRoot();
+  if (root && root.setAttribute) root.setAttribute("data-theme", mode);
+  const b = $("#btnTheme");
+  if (b) b.innerHTML = (mode === "light") ? "🌙 Chế độ tối" : "☀️ Chế độ sáng";
+}
+
+function currentTheme() {
+  const root = themeRoot();
+  return (root && root.getAttribute && root.getAttribute("data-theme") === "light") ? "light" : "dark";
+}
+
+function initTheme() {
+  let saved = null;
+  try { saved = localStorage.getItem(THEME_KEY); } catch (e) {}
+  if (saved === "light" || saved === "dark") { applyTheme(saved); return; }
+  let prefersLight = false;
+  try {
+    prefersLight = !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches);
+  } catch (e) {}
+  applyTheme(prefersLight ? "light" : "dark");
+}
+
+$("#btnTheme").onclick = function () {
+  const next = (currentTheme() === "light") ? "dark" : "light";
+  applyTheme(next);
+  try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+};
+
+initTheme();
+initSeedField();          /* seed ngẫu nhiên + nút 🎲 */
+
+/* ---------- Đề mẫu ---------- */
+const SAMPLE = `TRƯỜNG THPT NGUYỄN HUỆ
+ĐỀ KIỂM TRA GIỮA HỌC KÌ I - NĂM HỌC 2024-2025
+MÔN: TOÁN 12   |   Thời gian làm bài: 45 phút
+
+Câu 1. Cho hàm số y = x^3 - 3x + 2. Hàm số đồng biến trên khoảng nào?
+A. (-1; 1)
+B. (-∞; -1) và (1; +∞)
+C. (-∞; 1)
+D. (-1; +∞)
+Đáp án: B
+
+Câu 2. Giá trị lớn nhất của hàm số y = -x^2 + 4x - 1 trên đoạn [0; 3] là
+A. 1
+B. 2
+C. 3
+D. 4
+Đáp án: C
+
+Câu 3. Trong không gian Oxyz, cho điểm A(1; 2; 3). Tọa độ hình chiếu của A lên mặt phẳng (Oxy) là
+A. (1; 2; 0)
+B. (0; 2; 3)
+C. (1; 0; 3)
+D. (0; 0; 3)
+Đáp án: A
+
+Câu 4. Số đường tiệm cận đứng của đồ thị hàm số y = (x + 1)/(x - 2) là
+A. 0
+B. 1
+C. 2
+D. 3
+Đáp án: B
+
+Câu 5. Hàm số y = x^4 - 2x^2 + 1 có bao nhiêu điểm cực trị?
+A. 1
+B. 2
+C. 3
+D. 4
+Đáp án: C`;
+</script>
+</body>
+</html>
