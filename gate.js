@@ -21,7 +21,7 @@
       '<div style="background:#fff;border-radius:16px;box-shadow:0 4px 24px rgba(30,64,175,.18);padding:28px 24px;max-width:320px;width:100%;text-align:center;">' +
       '<div style="font-size:34px;">🔒</div>' +
       '<div style="margin-top:8px;font-size:18px;font-weight:800;color:#1e40af;">Khu vực giáo viên</div>' +
-      '<p style="margin-top:6px;font-size:13.5px;color:#64748b;line-height:1.45;">Nhập mã 8 số để mở. Học sinh vui lòng quay lại trang bài tập nhé.</p>' +
+      '<p style="margin-top:6px;font-size:13.5px;color:#64748b;line-height:1.45;">Nhập mã 8 số để mở.</p>' +
       '<input id="hhtGateIn" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="••••••••" style="margin-top:14px;width:100%;box-sizing:border-box;font-size:22px;letter-spacing:6px;text-align:center;padding:10px;border:1.5px solid #cbd5e1;border-radius:10px;outline:none;">' +
       '<div id="hhtGateErr" style="margin-top:8px;font-size:13px;color:#dc2626;min-height:18px;"></div>' +
       '<button id="hhtGateBtn" style="margin-top:6px;width:100%;font-size:15px;font-weight:700;color:#fff;background:#2563eb;border:none;border-radius:10px;padding:11px;cursor:pointer;">Mở khóa</button>' +
