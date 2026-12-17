@@ -98,10 +98,10 @@ function tick(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   clampPen(a);
   a.el.style.left=a.x+'%';a.el.style.top=a.y+'%';a.el.style.zIndex=Math.round(a.y*2);
   a.el.style.transform='translate(-50%,-96%)';a.flip.style.transform=`scaleX(${a.dir})`}
- if(mode==='chase'){const elapsed=performance.now()-chaseT0;if(elapsed>chaseDur-1800)farmer.phase=2;const t=farmer.phase<2?farmer.decoy:winner;
-  if(t){const dx=t.x-farmer.x,dy=(t.y-farmer.y)*1.8,d=Math.hypot(dx,dy),s=(farmer.phase<2?7.5:(elapsed>chaseDur-900?15:10.5))*dt;
+ if(mode==='chase'){const elapsed=performance.now()-chaseT0;if(elapsed>chaseDur-1800)farmer.phase=2;if(farmer.phase<2&&elapsed>(farmer.nextFeint||0)){farmer.nextFeint=elapsed+rnd(800,1400);const pool=animals.filter(a=>a!==winner&&!a.captured&&a!==farmer.decoy);if(pool.length)farmer.decoy=pool.sort((a,b)=>Math.hypot(b.x-farmer.x,(b.y-farmer.y)*1.8)-Math.hypot(a.x-farmer.x,(a.y-farmer.y)*1.8))[Math.floor(Math.random()*Math.min(4,pool.length))]}const t=farmer.phase<2?farmer.decoy:winner;
+  if(t){const dx=t.x-farmer.x,dy=(t.y-farmer.y)*1.8,d=Math.hypot(dx,dy),s=(farmer.phase<2?11.5:(elapsed>chaseDur-900?15:10.5))*dt;
    if(d>1.8){farmer.x+=dx/d*s;farmer.y+=dy/d*s/1.8;clampPen(farmer);farmer.dir=dx>=0?1:-1}
-   if(d<5.5&&farmer.phase<2){farmer.phase++;farmer.decoy=pick(animals.filter(a=>a!==winner&&!a.captured))}
+   if(d<5.5&&farmer.phase<2){farmer.nextFeint=0}
    if(farmer.phase>=2&&elapsed>=chaseDur-250&&(d<5))catchWinner()}}
  else{farmer.x+=Math.sin(now/2400)*dt*1.2;farmer.dir=Math.cos(now/2400)>=0?1:-1}
  const bob=mode==='chase'?Math.abs(Math.sin(now/90))*-6:Math.sin(now/500)*1.5;
