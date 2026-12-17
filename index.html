@@ -1,55 +1,43 @@
 <!DOCTYPE html>
-<html lang="vi">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Apps - Hồ Hải Thượng</title>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Góc của Thượng</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; }
-  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:#eef2ff; color:#1e293b; min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:32px 16px; }
-  h1 { font-size:26px; font-weight:800; color:#1e40af; text-align:center; }
-  .sub { margin-top:6px; font-size:14px; color:#64748b; text-align:center; }
-  .grid { margin-top:28px; display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:16px; width:100%; max-width:640px; }
-  a.card { display:block; background:#fff; border-radius:16px; padding:22px 20px; text-decoration:none; color:#1e293b; box-shadow:0 2px 10px rgba(30,64,175,.10); border:1px solid #e2e8f0; }
-  a.card:active { transform:scale(.98); }
-  .ic { font-size:38px; }
-  .nm { margin-top:10px; font-size:19px; font-weight:800; }
-  .ds { margin-top:4px; font-size:13.5px; color:#64748b; line-height:1.45; }
-  .go { margin-top:12px; font-size:13px; font-weight:700; color:#2563eb; }
-  footer { margin-top:36px; font-size:12.5px; color:#94a3b8; text-align:center; }
-</style>
-</head>
-<body>
-  <h1>Apps của thầy Thượng</h1>
-  <p class="sub">Chọn app cần mở</p>
-  <div class="grid">
-    <a class="card" href="./omr/">
-      <div class="ic">📷</div>
-      <div class="nm">Chấm trắc nghiệm OMR</div>
-      <div class="ds">Chấm phiếu trả lời trắc nghiệm bằng camera điện thoại.</div>
-      <div class="go">Mở app →</div>
-    </a>
-    <a class="card" href="./homework-space/">
-      <div class="ic">🎉</div>
-      <div class="nm">Homework Space</div>
-      <div class="ds">Web bài tập về nhà cho lớp học thêm: giao bài, điểm danh, xếp hạng.</div>
-      <div class="go">Mở app →</div>
-    </a>
-    <a class="card" href="./tron-de/">
-      <div class="ic">🔀</div>
-      <div class="nm">Trộn đề trắc nghiệm</div>
-      <div class="ds">Trộn đề Word (.docx) thành nhiều mã đề, kèm bảng đáp án. Khu vực giáo viên - cần mã mở.</div>
-      <div class="go">Mở app →</div>
-    </a>
-  </div>
-  <footer>Cooked by Ho Hai Thuong. Have fun!</footer>
-<script>
-  // Don service worker cu o scope goc (app OMR truoc day cai o "/") de trinh duyet khong mo nham ban cu.
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.getRegistrations().then(function (rs) {
-      rs.forEach(function (r) { if (r.scope === location.origin + "/") r.unregister(); });
-    }).catch(function () {});
-  }
-</script>
-</body>
-</html>
+*{box-sizing:border-box}body{margin:0;color:#173a2e;font-family:'Be Vietnam Pro',system-ui,sans-serif;min-height:100vh;
+background:linear-gradient(#dff4ff 0%,#eafaf0 55%,#d8f3dc 100%)}
+.sun{position:fixed;top:34px;right:44px;width:54px;height:54px;background:#ffe45c;border:3px solid #173a2e;border-radius:6px;box-shadow:5px 5px 0 rgba(23,58,46,.25)}
+.cloud{position:fixed;width:14px;height:14px;background:#fff;box-shadow:14px 0 #fff,28px 0 #fff,14px -14px #fff,42px 0 #fff;opacity:.95}
+.grass{position:fixed;left:0;right:0;bottom:0;height:26px;background:repeating-conic-gradient(#7ec850 0 25%,#68b840 0 50%) 0 0/26px 26px;border-top:3px solid #173a2e}
+.wrap{max-width:920px;margin:0 auto;padding:56px 22px 80px;position:relative}
+.kicker{font-family:'Baloo 2',cursive;font-weight:800;letter-spacing:.18em;font-size:13px;text-transform:uppercase;color:#1d7a5f}
+h1{font-family:'Baloo 2',cursive;font-weight:800;font-size:clamp(46px,9vw,80px);line-height:1;margin:8px 0 6px}
+h1 em{font-style:normal;color:#1d7a5f;background:linear-gradient(transparent 64%,#c8f169 64%)}
+.sub{color:#3d5a4f;font-size:16px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:36px}
+.card{display:block;text-decoration:none;color:inherit;background:#fffdf7;border:3px solid #173a2e;border-radius:14px;padding:22px;box-shadow:6px 6px 0 #173a2e;transition:transform .15s}
+.card:hover{transform:translate(-2px,-2px)}
+.ic{font-size:36px}.nm{font-family:'Baloo 2',cursive;font-weight:800;font-size:24px;margin-top:8px}
+.ds{color:#3d5a4f;font-size:14px;line-height:1.55;margin-top:4px}
+.go{font-weight:800;color:#1d7a5f;margin-top:12px;font-size:14px}
+.tag{display:inline-block;background:#c8f169;border:2px solid #173a2e;border-radius:999px;padding:1px 11px;font-weight:800;font-size:12px;transform:rotate(-2deg)}
+footer{margin-top:42px;color:#3d5a4f;font-size:13px}
+</style></head><body>
+<div class="sun"></div><div class="cloud" style="top:70px;left:8%"></div><div class="cloud" style="top:130px;right:18%"></div><div class="grass"></div>
+<div class="wrap">
+<div class="kicker">Classroom tools · Learning games</div>
+<h1>Góc của <em>Thượng</em></h1>
+<p class="sub">Chọn app cần mở</p>
+<div class="grid">
+<a class="card" href="./thuong-corner/"><div class="ic">🎮</div><div class="nm">Thượng's Corner</div><span class="tag">[random]</span>
+<div class="ds">Game gọi tên học sinh: Cozy Farm, UFO Catch, Night Forest.</div><div class="go">Mở app →</div></a>
+<a class="card" href="./omr/"><div class="ic">📷</div><div class="nm">Chấm trắc nghiệm OMR</div>
+<div class="ds">Chấm phiếu trả lời trắc nghiệm bằng camera điện thoại.</div><div class="go">Mở app →</div></a>
+<a class="card" href="./homework-space/"><div class="ic">🎉</div><div class="nm">Homework Space</div>
+<div class="ds">Web bài tập về nhà cho lớp học thêm: giao bài, điểm danh, xếp hạng.</div><div class="go">Mở app →</div></a>
+<a class="card" href="./tron-de/"><div class="ic">🔀</div><div class="nm">Trộn đề trắc nghiệm</div>
+<div class="ds">Trộn đề Word (.docx) thành nhiều mã đề, kèm bảng đáp án.</div><div class="go">Mở app →</div></a>
+</div>
+<footer>Cooked by Ho Hai Thuong. Have fun!</footer>
+</div>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.scope===location.origin+"/")r.unregister()})}).catch(function(){})}</script>
+</body></html>
