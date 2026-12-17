@@ -12133,5 +12133,15 @@ $("fbSend").onclick = async () => {
   $("fbSend").disabled = false;
 };
 </script>
-</body>
+<a href="../" style="position:fixed;top:12px;left:12px;z-index:99998;background:#fffdf7;color:#173a2e;border:3px solid #173a2e;border-radius:10px;padding:6px 14px;font:800 14px 'Baloo 2','Be Vietnam Pro',sans-serif;text-decoration:none;box-shadow:3px 3px 0 #173a2e">← Back</a><div id="pinGate" style="position:fixed;inset:0;z-index:99999;background:linear-gradient(#dff4ff,#d8f3dc);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-family:'Be Vietnam Pro',sans-serif;color:#173a2e">
+<div style="font-size:40px">🔒</div><div style="font-weight:800;font-size:20px">Nhập mã 6 số để mở</div>
+<input id="pinIn" type="password" inputmode="numeric" maxlength="6" autocomplete="off" style="font-size:28px;letter-spacing:10px;text-align:center;width:220px;padding:10px;border:3px solid #173a2e;border-radius:12px;background:#fffdf7">
+<div id="pinMsg" style="color:#c1271f;font-weight:700;height:20px"></div>
+<a href="../" style="color:#1d7a5f;font-weight:800">← Back</a></div>
+<script>(function(){var K='goc-pin-ok';var g=document.getElementById('pinGate');
+if(sessionStorage.getItem(K)==='1'){g.remove();return}
+var i=document.getElementById('pinIn');i.focus();
+i.addEventListener('input',function(){i.value=i.value.replace(/\D/g,'');
+if(i.value.length===6){if(i.value===['170','893'].join('')){sessionStorage.setItem(K,'1');g.remove()}
+else{document.getElementById('pinMsg').textContent='Sai mã, thử lại';i.value=''}}})})()</script></body>
 </html>
