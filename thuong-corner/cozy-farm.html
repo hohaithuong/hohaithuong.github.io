@@ -103,6 +103,7 @@ function tick(now){const dt=Math.min(.05,(now-last)/1000);last=now;
    if(d>1.8){farmer.x+=dx/d*s;farmer.y+=dy/d*s/1.8;clampPen(farmer);farmer.dir=dx>=0?1:-1}
    if(d<5.5&&farmer.phase<2){farmer.nextFeint=0}
    if(farmer.phase>=2&&elapsed>=chaseDur-250&&(d<5))catchWinner()}}
+else if(mode==='drag'){const dx=50-farmer.x,dy=(37-farmer.y)*1.8,d=Math.hypot(dx,dy),s=8.5*dt;if(d>1.2){farmer.x+=dx/d*s;farmer.y+=dy/d*s/1.8;farmer.dir=dx>=0?1:-1}winner.x=farmer.x-farmer.dir*3.6;winner.y=farmer.y+.6;winner.el.style.left=winner.x+'%';winner.el.style.top=winner.y+'%';winner.el.style.zIndex=Math.round(winner.y*2)+1;winner.el.style.transform=`translate(-50%,-96%) translateY(${-Math.abs(Math.sin(now/70))*9}px) rotate(${Math.sin(now/55)*22}deg)`;winner.flip.style.transform=`scaleX(${-farmer.dir})`;let ci=0;for(const a of animals){if(a===winner||a.captured)continue;const gx=10+(ci%6)*4.2,gy=74+Math.floor(ci/6)*4.4;ci++;a.x+=(gx-a.x)*Math.min(1,dt*2.6);a.y+=(gy-a.y)*Math.min(1,dt*2.6);a.el.style.left=a.x+'%';a.el.style.top=a.y+'%';a.el.style.transform=`translate(-50%,-96%) translateY(${-Math.abs(Math.sin(now/105+a.timer*9))*8}px)`}if(d<=1.2&&performance.now()-dragT0>900){mode='wander';showPopup()}}
  else{farmer.x+=Math.sin(now/2400)*dt*1.2;farmer.dir=Math.cos(now/2400)>=0?1:-1}
  const bob=mode==='chase'?Math.abs(Math.sin(now/90))*-6:Math.sin(now/500)*1.5;
  farmerEl.style.left=farmer.x+'%';farmerEl.style.top=farmer.y+'%';farmerEl.style.zIndex=Math.round(farmer.y*2)+2;
@@ -113,7 +114,8 @@ function confetti(){const cs=['#e4572e','#ffd94d','#ff8fab','#7ec850','#5db8d8']
  for(let i=0;i<70;i++){const c=document.createElement('div');c.className='confetti';c.style.background=pick(cs);
   c.style.left=rnd(20,80)+'%';c.style.top='-4%';stage.appendChild(c);
   c.animate([{transform:'translateY(0) rotate(0)',opacity:1},{transform:`translate(${rnd(-70,70)}px,${stage.clientHeight*.95}px) rotate(${rnd(360,900)}deg)`,opacity:.9}],{duration:rnd(1400,2400),easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish=()=>c.remove()}}
-function catchWinner(){if(!winner||winner.caught)return;winner.caught=true;pending=winner;mode='wander';choice='free';
+let dragT0=0;function catchWinner(){if(!winner||winner.caught)return;winner.caught=true;pending=winner;choice='free';mode='drag';dragT0=performance.now()}
+function showPopup(){
  document.getElementById('modalSprite').style.backgroundImage=`url(${A[winner.kind]})`;
  document.getElementById('modalName').textContent=winner.name.toUpperCase()+'!';
  document.getElementById('btnFree').classList.add('sel');document.getElementById('btnCapture').classList.remove('sel');
