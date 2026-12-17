@@ -3813,9 +3813,9 @@ D. 4
 <div id="pinMsg" style="color:#c1271f;font-weight:700;height:20px"></div>
 <a href="../" style="color:#1d7a5f;font-weight:800">← Back</a></div>
 <script>(function(){var K='goc-pin-ok';var g=document.getElementById('pinGate');
-if(sessionStorage.getItem(K)==='1'){g.remove();return}
+
 var i=document.getElementById('pinIn');i.focus();
 i.addEventListener('input',function(){i.value=i.value.replace(/\D/g,'');
-if(i.value.length===6){if(i.value===['170','893'].join('')){sessionStorage.setItem(K,'1');g.remove()}
+if(i.value.length===6){if(i.value===['170','893'].join('')){g.remove()}
 else{document.getElementById('pinMsg').textContent='Sai mã, thử lại';i.value=''}}})})()</script></body>
 </html>
