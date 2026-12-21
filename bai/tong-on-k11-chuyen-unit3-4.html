@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Tổng ôn K11 chuyên - Unit 3 + Unit 4</title>
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background:#f2f6fb; color:#16283f; font-size:19px; line-height:1.5; }
+  .layout { max-width:1120px; margin:0 auto; padding:0 18px 56px; }
+  .topbar { position:sticky; top:0; z-index:20; background:rgba(255,255,255,.92);
+            backdrop-filter:blur(8px); border-bottom:1px solid #dce7f3;
+            margin:0 -18px; padding:8px 18px 0; }
+  .bar-row { display:flex; align-items:center; gap:12px; }
+  .topbar h1 { font-size:17px; margin:0; color:#0b2f5e; white-space:nowrap; }
+  .topbar .sub { color:#5b7ba3; font-size:12.5px; font-weight:600; margin:0; white-space:nowrap; }
+  .score { margin-left:auto; display:flex; align-items:baseline; gap:6px; white-space:nowrap; }
+  .score .label { color:#5b7ba3; font-weight:700; font-size:12.5px; }
+  .score .count { font-size:17px; font-weight:800; color:#0b2f5e; }
+  .zoom { display:flex; gap:4px; }
+  .zoom button, .reset-btn { border:1px solid #dce7f3; border-radius:999px; padding:3px 11px; font:inherit;
+           font-size:13px; font-weight:700; cursor:pointer; background:#f7fafd; color:#0b2f5e; white-space:nowrap; }
+  .zoom button:hover, .reset-btn:hover { background:#eef4fb; }
+  .reset-btn.armed { background:#e11d48; color:#fff; border-color:#e11d48; }
+  .nav { display:flex; align-items:center; flex-wrap:wrap; gap:5px; padding:8px 0 9px; }
+  .nav a { color:#3c4a3a; text-decoration:none; font-size:13.5px; font-weight:600; white-space:nowrap;
+           padding:5px 12px; border-radius:999px; display:inline-flex; gap:6px; align-items:baseline;
+           border:1px solid rgba(60,74,58,.08); transition:filter .15s; }
+  .nav a:hover { filter:brightness(.96); }
+  .nav .n { opacity:.55; font-size:11.5px; font-weight:800; }
+  .nav .group { color:#94a9c4; font-size:10.5px; font-weight:800; letter-spacing:.07em;
+                text-transform:uppercase; margin:0 1px 0 8px; white-space:nowrap; }
+  .nav .group:first-child { margin-left:0; }
+  .track { height:3px; background:#e8f1fc; overflow:hidden; margin:0 -18px; }
+  .fill { height:100%; width:0%; background:#14b8a6; transition:width .3s; }
+  main { min-width:0; padding-top:22px; }
+  section { margin-bottom:34px; scroll-margin-top:104px; }
+  .sec-head { display:flex; flex-wrap:wrap; align-items:baseline; gap:8px 14px; margin-bottom:14px; }
+  .sec-head h2 { font-size:27px; margin:0; color:#0b2f5e; }
+  .sec-head .range { color:#5b7ba3; font-weight:700; font-size:16px; }
+  .card { background:#fff; border:1px solid #dce7f3; border-radius:16px; padding:20px 22px;
+          margin-bottom:14px; box-shadow:0 2px 10px rgba(11,47,94,.05); }
+  .card h3 { margin:0 0 10px; font-size:21px; color:#0b2f5e; }
+  .formula { display:inline-block; background:#e8f1fc; color:#0b2f5e; font-weight:800;
+             border-radius:10px; padding:8px 14px; margin-bottom:12px; font-size:19px; }
+  .points { margin:0 0 10px; padding-left:22px; }
+  .points li { margin-bottom:4px; }
+  .examples { background:#f7fafd; border-left:4px solid #2dd4bf; border-radius:8px; padding:10px 16px; }
+  .examples p { margin:4px 0; }
+  .vocab-group h3 { display:flex; justify-content:space-between; align-items:baseline; }
+  .vocab-group h3 .cnt { color:#5b7ba3; font-size:15px; font-weight:700; }
+  table.vocab { width:100%; border-collapse:collapse; font-size:18px; }
+  table.vocab td { padding:8px 10px; border-top:1px solid #edf3fa; vertical-align:top; }
+  table.vocab tr:first-child td { border-top:0; }
+  td.w { font-weight:800; color:#0b2f5e; white-space:nowrap; }
+  td.ipa { color:#5b7ba3; white-space:nowrap; font-size:16px; }
+  td.pos { color:#94a9c4; font-style:italic; white-space:nowrap; font-size:16px; }
+  td.vn { font-weight:600; }
+  td.ex { color:#5b7ba3; font-size:16px; }
+  .q { background:#fff; border:1px solid #dce7f3; border-radius:16px; padding:18px 22px;
+       margin-bottom:14px; box-shadow:0 2px 10px rgba(11,47,94,.05); }
+  .q .stem { margin:0 0 12px; font-weight:600; }
+  .q .num { display:inline-flex; align-items:center; justify-content:center; min-width:34px; height:34px;
+            padding:0 8px; border-radius:10px; background:#0b2f5e; color:#fff; font-weight:800;
+            margin-right:10px; font-size:17px; }
+  .opts { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .opt { display:flex; gap:10px; align-items:center; text-align:left; font:inherit; font-size:18px;
+         background:#f7fafd; border:2px solid #dce7f3; border-radius:12px; padding:12px 14px; cursor:pointer; }
+  .opt:hover { border-color:#93b8e4; }
+  .opt .letter { font-weight:800; color:#0b2f5e; }
+  .opt.correct { background:#e2f6e9; border-color:#2ecc71; font-weight:700; }
+  .opt.wrong { background:#ffe4e6; border-color:#f43f5e; }
+  .opt:disabled { cursor:default; opacity:1; color:inherit; }
+  .show-btn { float:right; font:inherit; font-size:13.5px; font-weight:800; cursor:pointer;
+              border:1px solid #dce7f3; background:#f7fafd; color:#5b7ba3;
+              border-radius:999px; padding:4px 14px; }
+  .show-btn:hover { background:#eef4fb; color:#0b2f5e; }
+  .q.shown .show-btn { display:none; }
+  .tag { display:none; margin-top:12px; }
+  .tag span { background:#fff7e0; color:#92600a; font-weight:800; font-size:16px;
+              border-radius:999px; padding:5px 14px; }
+  .q.solved .tag, .q.shown .tag { display:block; }
+  .passage { background:#fff; border:1px solid #dce7f3; border-radius:16px; padding:20px 24px;
+             margin-bottom:14px; text-align:justify; }
+  .passage p { margin:0 0 12px; }
+  .passage p:last-child { margin-bottom:0; }
+  .blank { font-weight:800; color:#0b2f5e; background:#e8f1fc; border-radius:6px; padding:1px 7px; white-space:nowrap; }
+  .cloze-cols { display:grid; grid-template-columns:1fr 1fr; gap:18px; align-items:start; }
+  .cloze-cols .passage { position:sticky; top:104px; max-height:calc(100vh - 120px); overflow-y:auto; }
+  .arr-items { display:flex; flex-direction:column; gap:10px; margin-bottom:12px; }
+  .arr-item { font:inherit; font-size:18px; text-align:left; background:#f7fafd;
+              border:2px solid #dce7f3; border-radius:12px; padding:12px 16px; cursor:pointer; }
+  .arr-item:hover { border-color:#93b8e4; }
+  .arr-item.picked { background:#e8f1fc; border-color:#0b2f5e; font-weight:700; }
+  .arr-item .pick-n { display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px;
+              border-radius:50%; background:#0b2f5e; color:#fff; font-weight:800; font-size:15px; margin-right:10px; }
+  .arr-seq { font-weight:800; color:#0b2f5e; margin:0 0 10px; min-height:28px; }
+  .btn { font:inherit; font-size:17px; font-weight:800; border:0; border-radius:12px;
+         padding:12px 22px; cursor:pointer; background:#0b2f5e; color:#fff; margin-right:10px; }
+  .btn:hover { background:#14457f; }
+  .btn.ghost { background:#e8f1fc; color:#0b2f5e; }
+  .arr-result { font-weight:800; margin-top:10px; }
+  .arr-result.ok { color:#0b7a3e; } .arr-result.no { color:#e11d48; }
+  .rw-task { font-style:italic; color:#5b7ba3; margin:0 0 6px; }
+  .rw-from { font-weight:600; margin:0 0 12px; }
+  .rw-row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .rw-given { font-weight:800; color:#0b2f5e; }
+  .rw-input { flex:1 1 320px; font:inherit; font-size:18px; padding:12px 14px;
+              border:2px solid #dce7f3; border-radius:12px; background:#f7fafd; }
+  .rw-model { display:none; margin-top:12px; background:#e2f6e9; border-radius:12px; padding:12px 16px; font-weight:700; }
+  .q.shown .rw-model { display:block; }
+  @media (max-width: 980px) {
+    .topbar .sub { display:none; }
+    .cloze-cols { grid-template-columns:1fr; }
+    .cloze-cols .passage { position:static; max-height:none; }
+    .opts { grid-template-columns:1fr; }
+    td.ex { display:none; }
+  }
+  @media print {
+    body { background:#fff; font-size:16px; }
+    .layout { display:block; padding:0; }
+    .topbar, .btn { display:none; }
+    .q, .card, .passage { break-inside:avoid; box-shadow:none; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <header class="topbar">
+    <div class="bar-row">
+      <h1>Tổng ôn K11 chuyên</h1>
+      <p class="sub">Unit 3 Cities of the Future · Unit 4 ASEAN and Viet Nam</p>
+      <div class="score"><span class="label">Đã đúng</span><span class="count" id="count">0/0</span></div>
+      <div class="zoom">
+        <button type="button" id="zoomOut">A-</button>
+        <button type="button" id="zoomIn">A+</button>
+      </div>
+      <button type="button" class="reset-btn" id="resetBtn">Làm lại</button>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="track"><div class="fill" id="fill"></div></div>
+  </header>
+  <main id="main"></main>
+</div>
+<script>
+var DATA = {"theory": {"u3_theory": [{"examples": ["The new metro line proved far more popular than expected.", "The district turned out to be surprisingly liveable.", "Traffic seems to have eased since the ring road opened."], "formula": "S + prove / turn out / remain + adj · seem / appear + to V", "points": ["prove + adj: tỏ ra là (prove difficult / useful)", "turn out + adj / to be: hoá ra là", "remain + adj: vẫn giữ nguyên trạng thái", "seem / appear + to V: có vẻ như đang / đã...", "seem to have + V3: có vẻ đã làm rồi (quá khứ)"], "title": "Linking verbs nâng cao"}, {"examples": ["I think the plan will work. / I am thinking of moving downtown.", "The soup tastes bland. / The chef is tasting the soup.", "She is having second thoughts about the high-rise flat."], "formula": "think / see / have / taste: nghĩa quyết định có -ing hay không", "points": ["think = tin rằng (stative) / đang cân nhắc (dynamic)", "see = hiểu, gặp (stative) / đang gặp, hẹn (dynamic)", "have = sở hữu (stative) / trải nghiệm: have lunch, have a look", "taste = có vị (stative) / nếm thử (dynamic)", "smell, feel, look: tương tự, xét theo nghĩa"], "title": "Stative vs dynamic: động từ hai mặt"}, {"examples": ["It is a densely populated, fast-growing metropolitan area.", "The state-of-the-art interchange cut commuting time by half.", "They live in a lovely little old brick house near the park."], "formula": "adv + V3/V-ing · adj + noun + -ed · noun + adj", "points": ["densely populated, heavily congested, newly built", "state-of-the-art, cutting-edge, eco-friendly, high-rise", "Tính từ ghép trước danh từ: có gạch nối", "Trật tự: opinion - size - age - shape - colour - origin - material", "a charming old French stone building"], "title": "Tính từ ghép và trật tự tính từ"}, {"examples": ["Liveability depends on green space and clean air.", "Rapid urbanisation has strained the infrastructure.", "Affordable housing remains the city's biggest challenge."], "formula": "-ity / -ness (n) · -able (adj) · -ise / -isation (v/n)", "points": ["sustainable -> sustainability, liveable -> liveability", "dense -> density, diverse -> diversity", "afford -> affordable, renew -> renewable", "urban -> urbanise -> urbanisation", "Chú ý đổi chính tả: responsible -> responsibility"], "title": "Word formation: hậu tố hay gặp"}], "u3_vocab": [{"group": "Đô thị và hạ tầng", "words": [{"ex": "Rapid urbanisation strains housing and transport.", "ipa": "/ˌɜːbənaɪˈzeɪʃn/", "pos": "n", "vn": "đô thị hoá", "w": "urbanisation"}, {"ex": "Urban sprawl eats into farmland around the city.", "ipa": "/sprɔːl/", "pos": "n/v", "vn": "sự lan rộng đô thị", "w": "sprawl"}, {"ex": "The city invested heavily in transport infrastructure.", "ipa": "/ˈɪnfrəstrʌktʃə(r)/", "pos": "n", "vn": "cơ sở hạ tầng", "w": "infrastructure"}, {"ex": "Population density is highest near the river.", "ipa": "/ˈdensəti/", "pos": "n", "vn": "mật độ", "w": "density"}, {"ex": "High-rise blocks now dominate the skyline.", "ipa": "/ˌhaɪ ˈraɪz/", "pos": "adj/n", "vn": "cao tầng", "w": "high-rise"}, {"ex": "Cranes have changed the city's skyline.", "ipa": "/ˈskaɪlaɪn/", "pos": "n", "vn": "đường chân trời đô thị", "w": "skyline"}, {"ex": "The district lacks basic amenities like clinics.", "ipa": "/əˈmiːnətiz/", "pos": "n", "vn": "tiện ích", "w": "amenities"}, {"ex": "Regeneration revived the old docklands.", "ipa": "/rɪˌdʒenəˈreɪʃn/", "pos": "n", "vn": "tái thiết đô thị", "w": "regeneration"}]}, {"group": "Giao thông và đời sống", "words": [{"ex": "Congestion costs commuters hours every week.", "ipa": "/kənˈdʒestʃən/", "pos": "n", "vn": "tắc nghẽn", "w": "congestion"}, {"ex": "Gridlock brought the centre to a standstill.", "ipa": "/ˈɡrɪdlɒk/", "pos": "n", "vn": "tắc cứng hoàn toàn", "w": "gridlock"}, {"ex": "She commutes 40 minutes by metro.", "ipa": "/kəˈmjuːt/", "pos": "v/n", "vn": "đi lại hằng ngày", "w": "commute"}, {"ex": "The old quarter was pedestrianised last year.", "ipa": "/pəˈdestriənaɪz/", "pos": "v", "vn": "dành cho người đi bộ", "w": "pedestrianise"}, {"ex": "An integrated public transport network cuts car use.", "ipa": "/ˈpʌblɪk ˈtrænspɔːt ˈnetwɜːk/", "pos": "phr", "vn": "mạng lưới giao thông công cộng", "w": "public transport network"}, {"ex": "Affordable housing is scarce near the centre.", "ipa": "/əˈfɔːdəbl ˈhaʊzɪŋ/", "pos": "phr", "vn": "nhà ở giá rẻ", "w": "affordable housing"}, {"ex": "Green space boosts a city's liveability.", "ipa": "/ˌlɪvəˈbɪləti/", "pos": "n", "vn": "mức độ đáng sống", "w": "liveability"}, {"ex": "Smog forced schools to close for two days.", "ipa": "/smɒɡ/", "pos": "n", "vn": "sương khói", "w": "smog"}]}, {"group": "Bền vững và công nghệ", "words": [{"ex": "Sustainable planning protects future generations.", "ipa": "/səˈsteɪnəbl/", "pos": "adj", "vn": "bền vững", "w": "sustainable"}, {"ex": "Cycling shrinks your carbon footprint.", "ipa": "/ˈkɑːbən ˈfʊtprɪnt/", "pos": "phr", "vn": "dấu chân carbon", "w": "carbon footprint"}, {"ex": "Every neighbourhood deserves accessible green space.", "ipa": "/ɡriːn speɪs/", "pos": "phr", "vn": "không gian xanh", "w": "green space"}, {"ex": "Eco-friendly buses now serve the airport.", "ipa": "/ˌiːkəʊ ˈfrendli/", "pos": "adj", "vn": "thân thiện môi trường", "w": "eco-friendly"}, {"ex": "Cutting-edge sensors monitor air quality.", "ipa": "/ˌkʌtɪŋ ˈedʒ/", "pos": "adj", "vn": "tiên tiến nhất", "w": "cutting-edge"}, {"ex": "A state-of-the-art interchange opened in June.", "ipa": "/ˌsteɪt əv ði ˈɑːt/", "pos": "adj", "vn": "hiện đại bậc nhất", "w": "state-of-the-art"}, {"ex": "Rooftop solar supplies renewable energy.", "ipa": "/rɪˈnjuːəbl ˈenədʒi/", "pos": "phr", "vn": "năng lượng tái tạo", "w": "renewable energy"}, {"ex": "The smart grid balances supply and demand.", "ipa": "/smɑːt ɡrɪd/", "pos": "phr", "vn": "lưới điện thông minh", "w": "smart grid"}]}], "u4_theory": [{"examples": ["The agreement allows member states to trade freely.", "Students are encouraged to join cultural exchange programmes.", "The new rules let citizens travel without a visa."], "formula": "allow / encourage / expect / enable + O + to V", "points": ["allow, permit, enable + O + to V: cho phép / tạo điều kiện", "encourage, urge, persuade + O + to V: khuyến khích", "expect, require, ask + O + to V: yêu cầu, kỳ vọng", "Bị động: be allowed / expected / encouraged + to V", "Khác: make / let + O + V nguyên mẫu (không to)"], "title": "V + object + to V"}, {"examples": ["They stopped using plastic bags at the summit.", "Remember to ratify the agreement before June.", "We regret to announce that the talks have stalled."], "formula": "stop / remember / try / regret + V-ing ≠ + to V", "points": ["stop + V-ing: bỏ hẳn / stop to V: dừng lại để làm", "remember + V-ing: nhớ đã làm / remember to V: nhớ phải làm", "try + V-ing: thử cách / try to V: cố gắng", "regret + V-ing: tiếc đã làm / regret to V: tiếc phải thông báo", "mean + V-ing: có nghĩa là / mean to V: định làm"], "title": "V-ing hay to V: đổi nghĩa"}, {"examples": ["Every delegate expects to be heard at the summit.", "Small states dislike being dominated by larger neighbours.", "The heritage site needs restoring before the festival."], "formula": "to be + V3 · being + V3", "points": ["want / expect / hope + to be + V3: mong được...", "enjoy / avoid / mind + being + V3: thích / tránh bị...", "without being + V3: mà không bị...", "need + V-ing = need to be + V3 (nghĩa bị động)", "The road needs widening. = needs to be widened."], "title": "Bị động với gerund và infinitive"}, {"examples": ["Viet Nam suggested holding the summit in Da Nang.", "It is suggested that each member state (should) send two delegates.", "The committee recommended that the plan be revised."], "formula": "suggest + V-ing · suggest that + S + (should) + V", "points": ["suggest / recommend + V-ing: đề xuất việc gì", "suggest that + S + (should) + V nguyên mẫu", "recommend + O + to V cũng dùng được", "Không dùng: suggest + O + to V", "It is suggested that... (văn phong ngoại giao)"], "title": "Suggest / recommend: cấu trúc trang trọng"}, {"examples": ["The bloc focuses on narrowing the development gap.", "Talks aimed at reaching a consensus lasted two days.", "On behalf of Viet Nam, he thanked the host country."], "formula": "focus on / aim at / succeed in / insist on + V-ing", "points": ["focus on, concentrate on + V-ing: tập trung vào", "aim at, be aimed at + V-ing: nhằm mục đích", "succeed in, insist on, object to + V-ing", "Cụm cố định: in terms of, with regard to, on behalf of", "reach a consensus, strengthen ties, foster cooperation"], "title": "Giới từ + V-ing và cụm ngoại giao"}], "u4_vocab": [{"group": "ASEAN và thể chế", "words": [{"ex": "ASEAN is a ten-member regional bloc.", "ipa": "/blɒk/", "pos": "n", "vn": "khối (liên minh)", "w": "bloc"}, {"ex": "Leaders gathered for the annual summit.", "ipa": "/ˈsʌmɪt/", "pos": "n", "vn": "hội nghị thượng đỉnh", "w": "summit"}, {"ex": "Each delegate presented a national report.", "ipa": "/ˈdelɪɡət/", "pos": "n", "vn": "đại biểu", "w": "delegate"}, {"ex": "Decisions are made by consensus.", "ipa": "/kənˈsensəs/", "pos": "n", "vn": "sự đồng thuận", "w": "consensus"}, {"ex": "Parliament ratified the trade agreement.", "ipa": "/ˈrætɪfaɪ/", "pos": "v", "vn": "phê chuẩn", "w": "ratify"}, {"ex": "Member states guard their sovereignty.", "ipa": "/ˈsɒvrənti/", "pos": "n", "vn": "chủ quyền", "w": "sovereignty"}, {"ex": "Non-interference is a core ASEAN principle.", "ipa": "/ˌnɒn ɪntəˈfɪərəns/", "pos": "n", "vn": "không can thiệp nội bộ", "w": "non-interference"}, {"ex": "Regional integration boosts trade and tourism.", "ipa": "/ˌɪntɪˈɡreɪʃn/", "pos": "n", "vn": "hội nhập", "w": "integration"}]}, {"group": "Quan hệ và hợp tác", "words": [{"ex": "Solidarity defines the ASEAN spirit.", "ipa": "/ˌsɒlɪˈdærəti/", "pos": "n", "vn": "tình đoàn kết", "w": "solidarity"}, {"ex": "Bilateral talks eased border tensions.", "ipa": "/ˌbaɪˈlætərəl/", "pos": "adj", "vn": "song phương", "w": "bilateral"}, {"ex": "Multilateral cooperation tackles climate change.", "ipa": "/ˌmʌltiˈlætərəl/", "pos": "adj", "vn": "đa phương", "w": "multilateral"}, {"ex": "Quiet diplomacy resolved the dispute.", "ipa": "/dɪˈpləʊməsi/", "pos": "n", "vn": "ngoại giao", "w": "diplomacy"}, {"ex": "Partnerships rest on mutual respect.", "ipa": "/ˈmjuːtʃuəl rɪˈspekt/", "pos": "phr", "vn": "tôn trọng lẫn nhau", "w": "mutual respect"}, {"ex": "A new cooperation framework covers education.", "ipa": "/kəʊˌɒpəˈreɪʃn ˈfreɪmwɜːk/", "pos": "phr", "vn": "khuôn khổ hợp tác", "w": "cooperation framework"}, {"ex": "The ASEAN Economic Community launched in 2015.", "ipa": "/ˌiːkəˈnɒmɪk kəˈmjuːnəti/", "pos": "phr", "vn": "cộng đồng kinh tế", "w": "economic community"}, {"ex": "Free trade lowers prices for consumers.", "ipa": "/friː treɪd/", "pos": "phr", "vn": "thương mại tự do", "w": "free trade"}]}, {"group": "Văn hoá và con người", "words": [{"ex": "Cultural diversity enriches the region.", "ipa": "/ˈkʌltʃərəl daɪˈvɜːsəti/", "pos": "phr", "vn": "đa dạng văn hoá", "w": "cultural diversity"}, {"ex": "Heritage preservation needs young volunteers.", "ipa": "/ˈherɪtɪdʒ ˌprezəˈveɪʃn/", "pos": "phr", "vn": "bảo tồn di sản", "w": "heritage preservation"}, {"ex": "Visitors praised the warm hospitality.", "ipa": "/ˌhɒspɪˈtæləti/", "pos": "n", "vn": "lòng hiếu khách", "w": "hospitality"}, {"ex": "Each country showcased its cuisine.", "ipa": "/kwɪˈziːn/", "pos": "n", "vn": "ẩm thực", "w": "cuisine"}, {"ex": "She won a scholarship to Singapore.", "ipa": "/ˈskɒləʃɪp/", "pos": "n", "vn": "học bổng", "w": "scholarship"}, {"ex": "The exchange programme builds lifelong friendships.", "ipa": "/ɪksˈtʃeɪndʒ ˈprəʊɡræm/", "pos": "phr", "vn": "chương trình trao đổi", "w": "exchange programme"}, {"ex": "A shared identity unites ASEAN youth.", "ipa": "/aɪˈdentəti/", "pos": "n", "vn": "bản sắc", "w": "identity"}, {"ex": "One Vision, One Identity, One Community is the motto.", "ipa": "/ˈmɒtəʊ/", "pos": "n", "vn": "phương châm", "w": "motto"}]}]}, "practice": {"drill_u3": [{"q": "The pilot scheme ______ far more successful than even its strongest supporters had expected.", "opts": ["turns out be", "turned out to be", "was turned out to be", "turned out being"], "ans": 1, "tag": "turn out to be"}, {"q": "Residents ______ the new tram line, which has cut their commuting time by half.", "opts": ["are appreciate", "appreciate", "are appreciating", "appreciates"], "ans": 2, "tag": "stative vs dynamic"}, {"q": "The district is famous for its ______ office blocks, which generate their own electricity.", "opts": ["energy-efficient", "efficiently-energy", "energy-efficacious", "energy-efficiency"], "ans": 0, "tag": "compound adjective"}, {"q": "What ______ most about the old quarter is how quiet it remains despite the crowds.", "opts": ["strikes visitors as", "strikes to visitors", "is striking visitors", "strikes visitors"], "ans": 3, "tag": "strike sb (impress)"}, {"q": "The riverfront ______ a popular meeting place since the promenade was completed.", "opts": ["is become", "has become", "becomes being", "has became"], "ans": 1, "tag": "become + noun phrase"}, {"q": "She is ______ that the plan will work, even though the budget is extremely tight.", "opts": ["optimistic", "optimism", "optimist", "optimistically"], "ans": 0, "tag": "be + adjective"}, {"q": "The mayor's proposal sounded ______ in theory, but it proved impossible to fund.", "opts": ["convince", "convinced", "convincing", "convincingly"], "ans": 2, "tag": "sound + adjective"}, {"q": "By 2030, the city aims to have ______ its carbon emissions by forty per cent.", "opts": ["cutting", "cuts", "to cut", "cut"], "ans": 3, "tag": "have + past participle"}, {"q": "The new housing estate was designed to be ______ so that elderly residents could live independently.", "opts": ["self-contained", "self-containing", "self-contain", "self-content"], "ans": 0, "tag": "compound adjective"}, {"q": "I ______ the traffic is getting worse every year, whatever the official figures say.", "opts": ["am feeling", "feel", "feels", "feel like"], "ans": 1, "tag": "stative feel (believe)"}, {"q": "The scheme proved ______ for small businesses, many of which had to close within a year.", "opts": ["disasters", "disaster", "disastrously", "disastrous"], "ans": 3, "tag": "prove + adjective"}, {"q": "Towers of this height tend ______ strong winds, which makes the streets below unpleasant.", "opts": ["generating", "generate", "to generate", "generated"], "ans": 2, "tag": "tend to V"}, {"q": "The council is considering ______ the market square into a pedestrian-only zone.", "opts": ["to turn", "turning", "turned", "turn"], "ans": 1, "tag": "consider + V-ing"}, {"q": "His argument ______ because he ignored the cost of maintaining the new system.", "opts": ["fell flat", "fell flatten", "fell flatly", "was fell flat"], "ans": 0, "tag": "fall flat"}, {"q": "The suburb has grown ______ since the metro extension opened five years ago.", "opts": ["rapidity", "rapid", "rapidly", "rapidness"], "ans": 2, "tag": "grow + adverb"}], "drill_u4": [{"q": "The committee suggested that the festival ______ in a different member state each year.", "opts": ["is held", "holds", "be held", "will held"], "ans": 2, "tag": "suggest that + subjunctive"}, {"q": "She stopped ______ photos when she realised the ceremony was a private one.", "opts": ["taking", "take", "to take", "taken"], "ans": 0, "tag": "stop + V-ing"}, {"q": "Remember ______ the delegate from Laos at the airport; her flight lands at noon.", "opts": ["meet", "met", "meeting", "to meet"], "ans": 3, "tag": "remember + to V"}, {"q": "The students were made ______ their essays in English, without any translation tools.", "opts": ["write", "to write", "writing", "written"], "ans": 1, "tag": "be made to V"}, {"q": "He tried ______ the instructions in Vietnamese, but the visitors still looked confused.", "opts": ["explained", "to explain", "explaining", "explain"], "ans": 2, "tag": "try + V-ing (experiment)"}, {"q": "The report needs ______ before it is sent to the ASEAN Secretariat.", "opts": ["check", "to check", "checked", "checking"], "ans": 3, "tag": "need + V-ing (passive meaning)"}, {"q": "They had the hall ______ with flags and flowers for the opening ceremony.", "opts": ["decorated", "decorate", "decorating", "to decorate"], "ans": 0, "tag": "have sth done"}, {"q": "I regret ______ you that your application for the scholarship was unsuccessful.", "opts": ["inform", "to inform", "informing", "informed"], "ans": 1, "tag": "regret + to V (announce)"}, {"q": "The teacher encouraged the shy students ______ their ideas during the forum.", "opts": ["sharing", "share", "shared", "to share"], "ans": 3, "tag": "encourage sb to V"}, {"q": "It is essential that every delegate ______ on time for the first session.", "opts": ["will arrive", "arriving", "arrive", "arrives"], "ans": 2, "tag": "essential that + subjunctive"}, {"q": "She denied ______ the confidential document with anyone outside the committee.", "opts": ["sharing", "share", "to share", "shared"], "ans": 0, "tag": "deny + V-ing"}, {"q": "The new rules allow visitors ______ photographs in most parts of the museum.", "opts": ["taken", "to take", "taking", "take"], "ans": 1, "tag": "allow sb to V"}, {"q": "He went on ______ about his hometown long after everyone had stopped listening.", "opts": ["talk", "to talk", "talking", "talked"], "ans": 2, "tag": "go on + V-ing"}, {"q": "The organisers expect the conference ______ over two thousand participants this year.", "opts": ["attracted", "attract", "attracting", "to attract"], "ans": 3, "tag": "expect sth to V"}, {"q": "Would you mind ______ your voice down? The delegates next door are in a meeting.", "opts": ["keeping", "kept", "keep", "to keep"], "ans": 0, "tag": "mind + V-ing"}], "vocab_mcq": [{"q": "The old port has been transformed into a ______ waterfront district full of cafes and galleries.", "opts": ["vibrant", "vibrating", "vibration", "vibrate"], "ans": 0, "tag": "vibrant district"}, {"q": "Poorly planned suburbs often suffer from urban ______, spreading far beyond the city boundary.", "opts": ["sprawlingly", "spread", "sprawl", "spreading"], "ans": 2, "tag": "urban sprawl"}, {"q": "The city has invested heavily in ______ transport, including trams, buses and cycle lanes.", "opts": ["sustainably", "sustainable", "sustain", "sustainedly"], "ans": 1, "tag": "sustainable transport"}, {"q": "A severe housing ______ has pushed rents beyond what young workers can afford.", "opts": ["shortly", "shorten", "short", "shortage"], "ans": 3, "tag": "housing shortage"}, {"q": "Green spaces help to ______ the effects of heatwaves in densely built-up areas.", "opts": ["meditate", "mediate", "mitigate", "migrate"], "ans": 2, "tag": "mitigate effects"}, {"q": "The new quarter is a ______ neighbourhood where families from many countries live side by side.", "opts": ["cosmopolitan", "cosmos", "cosmopolite", "cosmically"], "ans": 0, "tag": "cosmopolitan"}, {"q": "Traffic ______ at the main junction regularly delays buses by twenty minutes or more.", "opts": ["congested", "congest", "congesting", "congestion"], "ans": 3, "tag": "traffic congestion"}, {"q": "Planners hope the scheme will ______ the run-down shopping centre and attract new businesses.", "opts": ["revalue", "revitalise", "revisit", "revive at"], "ans": 1, "tag": "revitalise an area"}, {"q": "The tower's ______ facade changes colour as the sunlight moves across it.", "opts": ["glassy-front", "fronted-glass", "glass-front", "glass-fronted"], "ans": 3, "tag": "compound adjective"}, {"q": "Air ______ from traffic remains the district's most serious environmental problem.", "opts": ["pollutant", "pollution", "pollute", "polluted"], "ans": 1, "tag": "air pollution"}, {"q": "ASEAN leaders reaffirmed their commitment to regional ______ and stability.", "opts": ["peace", "peacefully", "peacetime", "peaceful"], "ans": 0, "tag": "peace and stability"}, {"q": "The exchange programme aims to foster ______ understanding between young people in the region.", "opts": ["mute", "mutually", "mutual", "mutuality"], "ans": 2, "tag": "mutual understanding"}, {"q": "Viet Nam has played an active role in ______ cooperation on climate change within ASEAN.", "opts": ["promotion", "promoting", "promoted", "promote"], "ans": 1, "tag": "promote cooperation"}, {"q": "Cultural ______ is at the heart of the festival, with each country showcasing its traditions.", "opts": ["diversify", "diverse", "diversely", "diversity"], "ans": 3, "tag": "cultural diversity"}, {"q": "The scholarship covers tuition fees as well as a monthly ______ for living expenses.", "opts": ["allowance", "allow", "allowed", "allowing"], "ans": 0, "tag": "monthly allowance"}, {"q": "Delegates reached a ______ after two days of negotiation, despite their initial disagreements.", "opts": ["consistent", "consist", "consensus", "consent"], "ans": 2, "tag": "reach a consensus"}, {"q": "The principle of non-______ in internal affairs is central to the ASEAN Charter.", "opts": ["interfering", "interfered", "interfere", "interference"], "ans": 3, "tag": "non-interference"}, {"q": "She was awarded a full scholarship in ______ of her outstanding academic record.", "opts": ["recognition", "recognise", "recognised", "recognising"], "ans": 0, "tag": "in recognition of"}, {"q": "The two universities signed an agreement to ______ student exchanges over the next five years.", "opts": ["facilitated", "facilitate", "facility", "facilitation"], "ans": 1, "tag": "facilitate exchanges"}, {"q": "Traditional crafts are an important part of the region's cultural ______ and identity.", "opts": ["hereditary", "heir", "heritage", "inheritance"], "ans": 2, "tag": "cultural heritage"}], "mcq_mix": [{"q": "The underground line, ______ in 2019, has transformed travel across the capital.", "opts": ["opened which", "it opened", "which opening", "which opened"], "ans": 3, "tag": "relative clause"}, {"q": "Hardly ______ the new park opened when thousands of residents flocked to it.", "opts": ["has", "had", "was", "did"], "ans": 1, "tag": "hardly had... when"}, {"q": "The city is investing in flood defences ______ rising sea levels threaten low-lying districts.", "opts": ["so that", "despite", "because", "unless"], "ans": 2, "tag": "because clause"}, {"q": "Not only ______ the festival attract tourists, it also strengthens ties between member states.", "opts": ["does", "do", "is", "has"], "ans": 0, "tag": "not only inversion"}, {"q": "The more green space a neighbourhood has, ______ its residents tend to be.", "opts": ["the healthy", "the healthier", "more healthier", "healthier"], "ans": 1, "tag": "the more... the more"}, {"q": "She speaks English ______ fluently that delegates often mistake her for a native speaker.", "opts": ["very", "too", "such", "so"], "ans": 3, "tag": "so... that"}, {"q": "The proposal was rejected ______ its high cost and uncertain benefits.", "opts": ["owing to", "although", "because", "in spite"], "ans": 0, "tag": "owing to + noun"}, {"q": "By the time the conference ends, the delegates ______ three separate agreements.", "opts": ["are sign", "sign", "will have signed", "have sign"], "ans": 2, "tag": "future perfect"}, {"q": "The old theatre, ______ roof was damaged in the storm, will reopen next spring.", "opts": ["whose", "which", "that", "who"], "ans": 0, "tag": "whose"}, {"q": "He denied ______ any knowledge of the plan when questioned by reporters.", "opts": ["to have", "had", "have", "having"], "ans": 3, "tag": "deny + V-ing"}, {"q": "______ the traffic, we arrived at the venue with only minutes to spare.", "opts": ["Although", "In spite", "Despite", "Because of"], "ans": 2, "tag": "despite + noun"}, {"q": "The minister insisted that the data ______ made public without delay.", "opts": ["is", "be", "was being", "being"], "ans": 1, "tag": "insist that + subjunctive"}, {"q": "This is by far ______ district in the city for young families.", "opts": ["more liveable", "most liveable", "the most liveable", "liveablest"], "ans": 2, "tag": "superlative"}, {"q": "The scheme was designed ______ small businesses could survive the construction period.", "opts": ["so that", "in order", "such that", "for"], "ans": 0, "tag": "so that clause"}, {"q": "No sooner ______ the announcement been made than applications flooded in.", "opts": ["did", "had", "was", "has"], "ans": 1, "tag": "no sooner had... than"}, {"q": "The students, most of ______ had never travelled abroad, were nervous but excited.", "opts": ["who", "which", "them", "whom"], "ans": 3, "tag": "quantifier + of whom"}, {"q": "She is used to ______ in a multicultural environment after years of exchange work.", "opts": ["to work", "working", "work", "worked"], "ans": 1, "tag": "be used to + V-ing"}, {"q": "The new bridge will ______ the journey between the two districts to ten minutes.", "opts": ["reducing", "reduced", "reduce", "reduction"], "ans": 2, "tag": "reduce sth to"}, {"q": "______ well the city plans, unexpected problems will always arise.", "opts": ["Whenever", "Whoever", "Whatever", "However"], "ans": 3, "tag": "however + adjective"}, {"q": "The report recommends that funding ______ increased for heritage preservation.", "opts": ["be", "being", "is", "will"], "ans": 0, "tag": "recommend that + subjunctive"}], "cloze": [{"title": "Cloze 1 - A City That Breathes", "text": "When planners redesigned the northern district, they set out to prove that density need not mean discomfort. Wide tree-lined avenues (1) ______ the heat that once made summer afternoons unbearable, while pocket parks were inserted wherever a plot became vacant. The buildings themselves were required to meet strict standards, so most are (2) ______ with solar panels and systems that recycle rainwater. Residents, many of whom had initially opposed the scheme, now concede that it has (3) ______ their quality of life beyond recognition. Traffic, once the district's defining problem, has eased considerably since through-routes were closed; as a result, children can cycle to school in safety. Critics nevertheless warn that rising rents may eventually (4) ______ the very communities the project was meant to serve. The council insists that affordable housing quotas will prevent this, although whether such measures prove (5) ______ remains to be seen. For the moment, however, the district stands as a (6) ______ example of what thoughtful planning can achieve.", "items": [{"opts": ["mitigate", "mediate", "meditate", "migrate"], "ans": 0, "tag": "mitigate heat"}, {"opts": ["equipping", "equip", "equipped", "equipment"], "ans": 2, "tag": "be equipped with"}, {"opts": ["transforming", "transformed", "transform", "transformation"], "ans": 1, "tag": "have transformed"}, {"opts": ["misplace", "displacement", "replace of", "displace"], "ans": 3, "tag": "displace communities"}, {"opts": ["effective", "effect", "effectiveness", "effectively"], "ans": 0, "tag": "prove + adjective"}, {"opts": ["compellingly", "compel", "compelling", "compelled"], "ans": 2, "tag": "compelling example"}]}, {"title": "Cloze 2 - Building Bridges", "text": "When the ASEAN youth summit convened in Da Lat last spring, few delegates expected the discussions to be easy. Participants came from ten countries with (1) ______ political systems and levels of development, and early sessions were marked by caution. Gradually, however, a shared concern for the region's future began to (2) ______ over national differences. Workshops encouraged delegates (3) ______ practical solutions to problems such as plastic waste and youth unemployment, rather than merely exchanging speeches. By the final day, the group had drafted a declaration calling on governments to (4) ______ greater investment in education and green technology. Organisers were quick to emphasise that the document was not legally (5) ______, yet its symbolic value was considerable. As one delegate put it, the summit had shown that dialogue, however slow, remains the most reliable means of (6) ______ trust among neighbours.", "items": [{"opts": ["diversify", "diverse", "diversity", "diversely"], "ans": 1, "tag": "diverse systems"}, {"opts": ["prevail", "prevailing", "prevent", "prevalence"], "ans": 0, "tag": "prevail over"}, {"opts": ["proposed", "propose", "proposing", "to propose"], "ans": 3, "tag": "encourage sb to V"}, {"opts": ["prioritising", "prioritised", "prioritise", "priority"], "ans": 2, "tag": "call on sb to V"}, {"opts": ["bound", "binding", "bind", "bindings"], "ans": 1, "tag": "legally binding"}, {"opts": ["building", "build", "built", "to build"], "ans": 0, "tag": "means of + V-ing"}]}], "arrange": [{"items": ["a. As a result, many residents now choose to walk or cycle for short journeys.", "b. The turning point came when the council pedestrianised the central square.", "c. For decades, the old town had been choked by through-traffic.", "d. Shopkeepers initially feared the change would drive customers away.", "e. Instead, footfall rose sharply, and cafes began spilling onto the pavements."], "key": "c-b-d-e-a", "note": "bối cảnh -> bước ngoặt -> lo ngại -> thực tế -> kết quả"}, {"items": ["a. This diversity, however, is precisely what makes regional cooperation so valuable.", "b. Member states differ enormously in size, wealth and political system.", "c. It forces governments to find common ground rather than impose solutions.", "d. Such an approach explains the emphasis ASEAN places on consensus.", "e. Without it, smaller states would have little voice in regional affairs."], "key": "b-a-c-d-e", "note": "khác biệt -> giá trị -> hệ quả -> đồng thuận"}, {"items": ["a. That would explain why the figures for the two districts differ so much.", "b. Have you noticed how much cooler the riverside quarter feels?", "c. Exactly. The trees also absorb pollution, so the air is cleaner.", "d. I have. The dense tree cover must be shading the streets.", "e. No wonder planners are copying the model elsewhere in the city."], "key": "b-d-c-a-e", "note": "hội thoại: hỏi -> đáp -> bổ sung -> kết luận"}, {"items": ["a. We would therefore like to invite two of your students to join us in March.", "b. Dear Ms Linh, thank you for the warm welcome your school gave us last month.", "c. The workshops, in particular, gave our students ideas they are still developing.", "d. It would be a pleasure to return your hospitality in some small way.", "e. Please let us know whether the proposed dates would suit your timetable."], "key": "b-c-d-a-e", "note": "email: cảm ơn -> chi tiết -> đáp lễ -> mời -> xác nhận"}, {"items": ["a. Such schemes only work, though, if the buses themselves are frequent and reliable.", "b. Cities worldwide are experimenting with congestion charges.", "c. London introduced one over twenty years ago, and traffic fell noticeably.", "d. The revenue raised is typically reinvested in public transport.", "e. Otherwise, drivers simply pay more for the same poor alternatives."], "key": "b-c-d-a-e", "note": "xu hướng -> ví dụ -> nguồn thu -> điều kiện"}, {"items": ["a. That is why the scholarship also covers a preparatory language course.", "b. Many applicants, though academically strong, struggle with academic English.", "c. The programme therefore assesses potential as well as current achievement.", "d. Without such support, talented students from rural areas might be excluded.", "e. In this way, the scheme widens access rather than rewarding privilege."], "key": "b-a-d-c-e", "note": "vấn đề -> hỗ trợ -> lý do -> tiêu chí -> ý nghĩa"}], "rewrite": [{"task": "Viết lại với suggest that...", "from": "\"You should apply for the exchange programme,\" the teacher said to us.", "given": "The teacher", "model": "The teacher suggested that we (should) apply for the exchange programme."}, {"task": "Viết lại với despite.", "from": "Although the district is densely populated, it remains remarkably liveable.", "given": "Despite", "model": "Despite being densely populated, the district remains remarkably liveable."}, {"task": "Viết lại với so... that.", "from": "The congestion was severe, and ambulances could not reach the hospital in time.", "given": "The congestion", "model": "The congestion was so severe that ambulances could not reach the hospital in time."}, {"task": "Viết lại câu bị động với to be + V-ed.", "from": "They expect the new metro line to open early next year.", "given": "The new metro line", "model": "The new metro line is expected to open early next year."}, {"task": "Viết lại với participle clause.", "from": "Because she had lived in three ASEAN countries, she understood the region well.", "given": "Having", "model": "Having lived in three ASEAN countries, she understood the region well."}, {"task": "Viết lại với It is essential that...", "from": "Every delegate must submit the form before Friday.", "given": "It", "model": "It is essential that every delegate submit the form before Friday."}, {"task": "Viết lại với turn out.", "from": "In the end, the scheme was far more expensive than anyone had predicted.", "given": "The scheme", "model": "The scheme turned out to be far more expensive than anyone had predicted."}, {"task": "Viết lại với regret + V-ing.", "from": "I am sorry that I did not join the cultural exchange last year.", "given": "I", "model": "I regret not joining the cultural exchange last year."}], "reading": {"title": "The Fifteen-Minute City", "text": "Imagine a city in which everything you need - work, school, shops, healthcare and green space - lies within a fifteen-minute walk or cycle ride of your front door. This is the vision behind the \"fifteen-minute city\", an idea popularised by the urbanist Carlos Moreno and adopted, in various forms, by Paris, Melbourne and a growing number of Asian metropolises.\n\nAdvocates argue that the model tackles several problems at once. Shorter journeys mean fewer car trips, which in turn cuts emissions and congestion. Local shops, sustained by neighbourhood footfall rather than passing traffic, are more likely to survive. Perhaps most importantly, residents who can meet daily needs locally tend to report a stronger sense of community.\n\nCritics, however, raise awkward questions. In districts where housing is already expensive, making an area more desirable may simply push prices higher, displacing the very people the policy was meant to help. Others point out that not every job can be located near every home, particularly in specialised industries. Moreno himself concedes that the fifteen minutes is a principle rather than a rigid rule: the goal is proximity, not confinement.\n\nWhether or not the label survives, the underlying shift seems durable. Cities are beginning to measure success not by how fast traffic moves, but by how little their residents need to travel at all.", "items": [{"q": "What is the main idea of the passage?", "opts": ["A history of urban planning across Asian metropolises", "A model of urban planning based on proximity to daily needs", "A comparison of transport policies in Paris and Melbourne", "A plan to ban private cars from all city centres permanently"], "ans": 1, "tag": "main idea"}, {"q": "According to advocates, local shops benefit because ______", "opts": ["they are supported by people living nearby", "they are exempt from local business taxes", "rents fall across all fifteen-minute districts", "passing traffic through the area increases sharply"], "ans": 0, "tag": "detail"}, {"q": "The word \"displacing\" in paragraph 3 is closest in meaning to ______", "opts": ["employing local people", "attracting newcomers", "forcing out", "protecting existing tenants"], "ans": 2, "tag": "vocab in context"}, {"q": "Moreno's response to critics suggests that he ______", "opts": ["wants the fifteen-minute rule enforced strictly", "rejects all criticism of the model outright", "has quietly abandoned the whole concept", "sees the idea as flexible rather than absolute"], "ans": 3, "tag": "inference"}, {"q": "The final paragraph suggests that cities are increasingly judging success by ______", "opts": ["how tall their newest buildings can rise", "how little travel residents need to do", "how fast traffic moves through the centre", "how many tourists they manage to attract"], "ans": 1, "tag": "inference"}]}}};
+var LETTERS = ["A","B","C","D"];
+var LS = "tong_on_k11chuyen_v1";
+var state = { solved:{}, shown:{}, zoom:100 };
+try { var saved = JSON.parse(localStorage.getItem(LS) || "null"); if (saved) state = saved; } catch(e) {}
+function save(){ try { localStorage.setItem(LS, JSON.stringify(state)); } catch(e) {} }
+var SECTIONS = [];
+var totalItems = 0;
+
+function el(tag, cls, text){ var e=document.createElement(tag); if(cls)e.className=cls; if(text!=null)e.textContent=text; return e; }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+
+function section(id, title, range, group){
+  var sec = el("section"); sec.id = id;
+  var head = el("div","sec-head");
+  head.appendChild(el("h2",null,title));
+  if (range) head.appendChild(el("span","range",range));
+  sec.appendChild(head);
+  document.getElementById("main").appendChild(sec);
+  SECTIONS.push({id:id, title:title, group:group, total:0, keys:[]});
+  return sec;
+}
+function cur(){ return SECTIONS[SECTIONS.length-1]; }
+function register(key){ cur().total++; cur().keys.push(key); totalItems++; }
+
+function mcqCard(item, key, num){
+  register(key);
+  var card = el("div","q"); card.id = "card-"+key;
+  var showBtn = el("button","show-btn","Show"); showBtn.type="button";
+  card.appendChild(showBtn);
+  var stem = el("p","stem");
+  stem.appendChild(el("span","num",String(num)));
+  stem.appendChild(document.createTextNode(item.q));
+  card.appendChild(stem);
+  var opts = el("div","opts");
+  item.opts.forEach(function(opt,i){
+    var b = el("button","opt"); b.type="button";
+    b.appendChild(el("span","letter",LETTERS[i]+"."));
+    b.appendChild(el("span",null,opt));
+    b.addEventListener("click",function(){
+      if (state.solved[key]) return;
+      if (i === item.ans){
+        state.solved[key]=true; save();
+        card.classList.add("solved"); b.classList.add("correct");
+        opts.querySelectorAll(".opt").forEach(function(o){ o.disabled=true; });
+        updateScore();
+      } else {
+        b.classList.add("wrong");
+        setTimeout(function(){ b.classList.remove("wrong"); }, 700);
+      }
+    });
+    opts.appendChild(b);
+  });
+  card.appendChild(opts);
+  if (item.tag){ var t=el("p","tag"); t.appendChild(el("span",null,item.tag)); card.appendChild(t); }
+  showBtn.addEventListener("click",function(){
+    if (state.solved[key]) return;
+    card.classList.add("shown");
+    opts.children[item.ans].classList.add("correct");
+    opts.querySelectorAll(".opt").forEach(function(o){ o.disabled=true; });
+  });
+  if (state.solved[key]){
+    card.classList.add("solved");
+    opts.children[item.ans].classList.add("correct");
+    opts.querySelectorAll(".opt").forEach(function(o){ o.disabled=true; });
+  }
+  return card;
+}
+
+function theoryCards(sec, blocks){
+  blocks.forEach(function(b){
+    var card = el("div","card");
+    card.appendChild(el("h3",null,b.title));
+    if (b.formula) card.appendChild(el("span","formula",b.formula));
+    var ul = el("ul","points");
+    (b.points||[]).forEach(function(p){ ul.appendChild(el("li",null,p)); });
+    card.appendChild(ul);
+    if (b.examples && b.examples.length){
+      var ex = el("div","examples");
+      b.examples.forEach(function(e){ ex.appendChild(el("p",null,e)); });
+      card.appendChild(ex);
+    }
+    sec.appendChild(card);
+  });
+}
+
+function vocabCards(sec, groups){
+  groups.forEach(function(g){
+    var card = el("div","card vocab-group");
+    var h = el("h3",null,g.group);
+    h.appendChild(el("span","cnt",g.words.length+" từ"));
+    card.appendChild(h);
+    var table = el("table","vocab");
+    g.words.forEach(function(w){
+      var tr = el("tr");
+      tr.appendChild(el("td","w",w.w));
+      tr.appendChild(el("td","ipa",w.ipa));
+      tr.appendChild(el("td","pos",w.pos));
+      tr.appendChild(el("td","vn",w.vn));
+      tr.appendChild(el("td","ex",w.ex));
+      table.appendChild(tr);
+    });
+    card.appendChild(table);
+    sec.appendChild(card);
+  });
+}
+
+/* ---- Unit 3 ---- */
+var s = section("u3-theory","Kiến thức Unit 3","Cities of the Future","Unit 3");
+theoryCards(s, DATA.theory.u3_theory);
+s = section("u3-vocab","Vocab Unit 3","phân nhóm","Unit 3");
+vocabCards(s, DATA.theory.u3_vocab);
+s = section("drill-u3","Drill Unit 3","15 câu","Unit 3");
+DATA.practice.drill_u3.forEach(function(it,i){ s.appendChild(mcqCard(it,"d3-"+i,i+1)); });
+
+/* ---- Unit 4 ---- */
+s = section("u4-theory","Kiến thức Unit 4","ASEAN and Viet Nam","Unit 4");
+theoryCards(s, DATA.theory.u4_theory);
+s = section("u4-vocab","Vocab Unit 4","phân nhóm","Unit 4");
+vocabCards(s, DATA.theory.u4_vocab);
+s = section("drill-u4","Drill Unit 4","15 câu","Unit 4");
+DATA.practice.drill_u4.forEach(function(it,i){ s.appendChild(mcqCard(it,"d4-"+i,i+1)); });
+
+/* ---- Vocab drill (auto) ---- */
+s = section("vocab-drill","Drill từ vựng","20 câu","Practice");
+(function(){
+  var all = [];
+  DATA.theory.u3_vocab.concat(DATA.theory.u4_vocab).forEach(function(g){
+    g.words.forEach(function(w){ all.push(w); });
+  });
+  var seed = 20261221;
+  function rnd(){ seed = (seed*1103515245 + 12345) % 2147483648; return seed/2147483648; }
+  var pool = all.slice();
+  for (var i=pool.length-1;i>0;i--){ var j=Math.floor(rnd()*(i+1)); var t=pool[i]; pool[i]=pool[j]; pool[j]=t; }
+  pool.slice(0,20).forEach(function(w,i){
+    var wrong = all.filter(function(x){ return x.vn !== w.vn; });
+    var opts = [w.vn];
+    while (opts.length < 4){
+      var c = wrong[Math.floor(rnd()*wrong.length)].vn;
+      if (opts.indexOf(c) < 0) opts.push(c);
+    }
+    for (var k=opts.length-1;k>0;k--){ var j2=Math.floor(rnd()*(k+1)); var t2=opts[k]; opts[k]=opts[j2]; opts[j2]=t2; }
+    var item = { q: w.w + "  " + w.ipa + " (" + w.pos + ") nghĩa là gì?",
+                 opts: opts, ans: opts.indexOf(w.vn), tag: w.ex };
+    s.appendChild(mcqCard(item, "vd-"+i, i+1));
+  });
+})();
+
+s = section("vocab-mcq","Ôn từ vựng quan trọng","20 câu","Practice");
+DATA.practice.vocab_mcq.forEach(function(it,i){ s.appendChild(mcqCard(it,"vm-"+i,i+1)); });
+
+/* ---- Practice theo dạng ---- */
+s = section("mcq-mix","Practice - MCQ hỗn hợp","20 câu","Practice");
+DATA.practice.mcq_mix.forEach(function(it,i){ s.appendChild(mcqCard(it,"mx-"+i,i+1)); });
+
+s = section("cloze","Practice - Cloze","2 bài, 12 câu","Practice");
+DATA.practice.cloze.forEach(function(pass,pi){
+  var head = el("div","sec-head");
+  head.appendChild(el("h2",null,pass.title));
+  s.appendChild(head);
+  var cols = el("div","cloze-cols");
+  var pcard = el("div","passage");
+  var p = el("p");
+  p.innerHTML = esc(pass.text).replace(/\((\d+)\) ______/g,'<span class="blank">($1) ______</span>');
+  pcard.appendChild(p);
+  cols.appendChild(pcard);
+  var qs = el("div");
+  pass.items.forEach(function(it,i){
+    var item = { q:"Câu "+(i+1)+".", opts:it.opts, ans:it.ans, tag:it.tag };
+    qs.appendChild(mcqCard(item,"cl"+pi+"-"+i,i+1));
+  });
+  cols.appendChild(qs);
+  s.appendChild(cols);
+});
+
+s = section("arrange","Practice - Sắp xếp câu","6 câu","Practice");
+DATA.practice.arrange.forEach(function(it,idx){
+  var key = "ar-"+idx; register(key);
+  var card = el("div","q");
+  var stem = el("p","stem");
+  stem.appendChild(el("span","num",String(idx+1)));
+  stem.appendChild(document.createTextNode("Bấm các câu theo đúng thứ tự."));
+  card.appendChild(stem);
+  var seq = el("p","arr-seq","Thứ tự: ");
+  card.appendChild(seq);
+  var box = el("div","arr-items");
+  var picked = [];
+  var btns = it.items.map(function(text,i){
+    var b = el("button","arr-item"); b.type="button";
+    b.appendChild(el("span",null,text));
+    b.addEventListener("click",function(){
+      if (state.solved[key]) return;
+      var at = picked.indexOf(i);
+      if (at >= 0) picked.splice(at,1); else if (picked.length < it.items.length) picked.push(i);
+      render();
+    });
+    box.appendChild(b);
+    return b;
+  });
+  card.appendChild(box);
+  var result = el("p","arr-result");
+  var check = el("button","btn","Kiểm tra"); check.type="button";
+  check.addEventListener("click",function(){
+    if (state.solved[key]) return;
+    var got = picked.map(function(i){ return "abcde"[i]; }).join("-");
+    if (got === it.key){
+      state.solved[key]=true; save(); updateScore();
+      result.textContent = "Đúng: " + it.key + (it.note ? " - " + it.note : "");
+      result.className = "arr-result ok";
+    } else {
+      result.textContent = picked.length < it.items.length ? "Chọn đủ " + it.items.length + " câu trước nhé." : "Chưa đúng, thử lại.";
+      result.className = "arr-result no";
+    }
+  });
+  var showA = el("button","btn ghost","Show"); showA.type="button";
+  showA.addEventListener("click",function(){
+    if (state.solved[key]) return;
+    picked = it.key.split("-").map(function(c){ return "abcde".indexOf(c); });
+    render();
+    result.textContent = "Đáp án: " + it.key + (it.note ? " - " + it.note : "");
+    result.className = "arr-result ok";
+    card.classList.add("shown");
+  });
+  var clear = el("button","btn ghost","Xoá chọn"); clear.type="button";
+  clear.addEventListener("click",function(){ if(!state.solved[key]){ picked=[]; result.textContent=""; render(); } });
+  card.appendChild(check); card.appendChild(showA); card.appendChild(clear); card.appendChild(result);
+  function render(){
+    btns.forEach(function(b,i){
+      var at = picked.indexOf(i);
+      b.classList.toggle("picked", at >= 0);
+      var old = b.querySelector(".pick-n"); if (old) old.remove();
+      if (at >= 0){ var n=el("span","pick-n",String(at+1)); b.insertBefore(n,b.firstChild); }
+    });
+    seq.textContent = "Thứ tự: " + picked.map(function(i){ return "abcde"[i]; }).join(" - ");
+  }
+  if (state.solved[key]){
+    picked = it.key.split("-").map(function(c){ return "abcde".indexOf(c); });
+    render();
+    result.textContent = "Đúng: " + it.key + (it.note ? " - " + it.note : "");
+    result.className = "arr-result ok";
+  }
+  s.appendChild(card);
+});
+
+s = section("rewrite","Practice - Rewrite","8 câu","Practice");
+DATA.practice.rewrite.forEach(function(it,i){
+  var key = "rw-"+i; register(key);
+  var card = el("div","q");
+  var stem = el("p","stem");
+  stem.appendChild(el("span","num",String(i+1)));
+  stem.appendChild(el("span","rw-task",it.task));
+  card.appendChild(stem);
+  card.appendChild(el("p","rw-from",it.from));
+  var row = el("div","rw-row");
+  row.appendChild(el("span","rw-given",it.given));
+  var input = el("input","rw-input"); input.type="text"; input.placeholder="viết phần còn lại...";
+  row.appendChild(input);
+  var show = el("button","btn","Show câu mẫu"); show.type="button";
+  show.addEventListener("click",function(){
+    card.classList.add("shown");
+    if (!state.solved[key]){ state.solved[key]=true; save(); updateScore(); }
+  });
+  row.appendChild(show);
+  card.appendChild(row);
+  card.appendChild(el("p","rw-model",it.model));
+  if (state.solved[key]) card.classList.add("shown");
+  s.appendChild(card);
+});
+
+s = section("reading","Practice - Reading","5 câu","Practice");
+(function(){
+  var r = DATA.practice.reading;
+  var head = el("div","sec-head"); head.appendChild(el("h2",null,r.title)); s.appendChild(head);
+  var cols = el("div","cloze-cols");
+  var pcard = el("div","passage");
+  r.text.split(/\n\n+/).forEach(function(par){ pcard.appendChild(el("p",null,par)); });
+  cols.appendChild(pcard);
+  var qs = el("div");
+  r.items.forEach(function(it,i){ qs.appendChild(mcqCard(it,"rd-"+i,i+1)); });
+  cols.appendChild(qs);
+  s.appendChild(cols);
+})();
+
+/* ---- Nav + score ---- */
+var nav = document.getElementById("nav");
+var lastGroup = null;
+var MATTE = ["#dfe8dd","#f0e6d6","#dbe6f0","#eadfe8","#f6e3d8","#d9ece7",
+             "#e2e0f0","#f3dde0","#e6ecd4","#f2e8cf","#d8e8e4","#e8dff0","#f0dfd3"];
+var chipIdx = 0;
+SECTIONS.forEach(function(sec){
+  if (sec.group !== lastGroup){ nav.appendChild(el("div","group",sec.group)); lastGroup = sec.group; }
+  var a = el("a"); a.href = "#"+sec.id;
+  a.style.background = MATTE[chipIdx % MATTE.length]; chipIdx++;
+  a.appendChild(el("span",null,sec.title));
+  var n = el("span","n",""); n.id = "nav-"+sec.id;
+  a.appendChild(n);
+  nav.appendChild(a);
+});
+function updateScore(){
+  var done = 0;
+  SECTIONS.forEach(function(sec){
+    var d = sec.keys.filter(function(k){ return state.solved[k]; }).length;
+    done += d;
+    var n = document.getElementById("nav-"+sec.id);
+    if (n) n.textContent = sec.total ? d+"/"+sec.total : "";
+  });
+  document.getElementById("count").textContent = done+"/"+totalItems;
+  document.getElementById("fill").style.width = (totalItems ? done/totalItems*100 : 0)+"%";
+}
+updateScore();
+
+/* ---- Zoom + reset ---- */
+function applyZoom(){ document.body.style.fontSize = (19*state.zoom/100)+"px"; }
+applyZoom();
+document.getElementById("zoomIn").addEventListener("click",function(){
+  state.zoom = Math.min(180, state.zoom+10); save(); applyZoom();
+});
+document.getElementById("zoomOut").addEventListener("click",function(){
+  state.zoom = Math.max(70, state.zoom-10); save(); applyZoom();
+});
+var resetBtn = document.getElementById("resetBtn");
+resetBtn.addEventListener("click",function(){
+  if (!resetBtn.classList.contains("armed")){
+    resetBtn.classList.add("armed"); resetBtn.textContent = "Bấm nữa để xoá";
+    setTimeout(function(){ resetBtn.classList.remove("armed"); resetBtn.textContent="Làm lại"; }, 3000);
+    return;
+  }
+  state = { solved:{}, shown:{}, zoom:state.zoom }; save();
+  location.reload();
+});
+</script>
+</body>
+</html>
