@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Tổng ôn K10 · Unit 3-4-5 - Unit 3 + Unit 4</title>
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background:#f2f6fb; color:#16283f; font-size:19px; line-height:1.5; }
+  .layout { max-width:1120px; margin:0 auto; padding:0 18px 56px; }
+  .topbar { position:sticky; top:0; z-index:20; background:rgba(255,255,255,.92);
+            backdrop-filter:blur(8px); border-bottom:1px solid #dce7f3;
+            margin:0 -18px; padding:8px 18px 0; }
+  .bar-row { display:flex; align-items:center; gap:12px; }
+  .topbar h1 { font-size:17px; margin:0; color:#0b2f5e; white-space:nowrap; }
+  .topbar .sub { color:#5b7ba3; font-size:12.5px; font-weight:600; margin:0; white-space:nowrap; }
+  .score { margin-left:auto; display:flex; align-items:baseline; gap:6px; white-space:nowrap; }
+  .score .label { color:#5b7ba3; font-weight:700; font-size:12.5px; }
+  .score .count { font-size:17px; font-weight:800; color:#0b2f5e; }
+  .zoom { display:flex; gap:4px; }
+  .zoom button, .reset-btn { border:1px solid #dce7f3; border-radius:999px; padding:3px 11px; font:inherit;
+           font-size:13px; font-weight:700; cursor:pointer; background:#f7fafd; color:#0b2f5e; white-space:nowrap; }
+  .zoom button:hover, .reset-btn:hover { background:#eef4fb; }
+  .reset-btn.armed { background:#e11d48; color:#fff; border-color:#e11d48; }
+  .nav { display:flex; align-items:center; flex-wrap:wrap; gap:5px; padding:8px 0 9px; }
+  .nav a { color:#3c4a3a; text-decoration:none; font-size:13.5px; font-weight:600; white-space:nowrap;
+           padding:5px 12px; border-radius:999px; display:inline-flex; gap:6px; align-items:baseline;
+           border:1px solid rgba(60,74,58,.08); transition:filter .15s; }
+  .nav a:hover { filter:brightness(.96); }
+  .nav a.active { outline:2px solid #1e3a5f; outline-offset:1px; }
+  .nav .n { opacity:.55; font-size:11.5px; font-weight:800; }
+  .nav .lbl-short { display:none; }
+  .nav .group { color:#94a9c4; font-size:10.5px; font-weight:800; letter-spacing:.07em;
+                text-transform:uppercase; margin:0 1px 0 8px; white-space:nowrap; }
+  .nav .group:first-child { margin-left:0; }
+  .track { height:3px; background:#e8f1fc; overflow:hidden; margin:0 -18px; }
+  .fill { height:100%; width:0%; background:#14b8a6; transition:width .3s; }
+  main { min-width:0; padding-top:22px; }
+  section { margin-bottom:34px; scroll-margin-top:104px; }
+  .sec-head { display:flex; flex-wrap:wrap; align-items:baseline; gap:8px 14px; margin-bottom:14px; }
+  .sec-head h2 { font-size:27px; margin:0; color:#0b2f5e; }
+  .sec-head .range { color:#5b7ba3; font-weight:700; font-size:16px; }
+  .card { background:#fff; border:1px solid #dce7f3; border-radius:16px; padding:20px 22px;
+          margin-bottom:14px; box-shadow:0 2px 10px rgba(11,47,94,.05); }
+  .card h3 { margin:0 0 10px; font-size:21px; color:#0b2f5e; }
+  .theory-card { padding:14px 18px; margin-bottom:12px; }
+  .theory-card h3 { font-size:19px; margin:0 0 6px; }
+  .theory-body { font-size:.94em; line-height:1.45; }
+  .theory-body p, .theory-body ul, .theory-body ol { margin:4px 0; }
+  .theory-body ul, .theory-body ol { padding-left:22px; }
+  .theory-body li { margin:2px 0; }
+  .theory-body p:first-child { background:#eef4fb; border-left:4px solid #2563eb;
+    border-radius:8px; padding:7px 12px; margin-bottom:8px; }
+
+  .formula { display:inline-block; background:#e8f1fc; color:#0b2f5e; font-weight:800;
+             border-radius:10px; padding:8px 14px; margin-bottom:12px; font-size:19px; }
+  .points { margin:0 0 10px; padding-left:22px; }
+  .points li { margin-bottom:4px; }
+  .examples { background:#f7fafd; border-left:4px solid #2dd4bf; border-radius:8px; padding:10px 16px; }
+  .examples p { margin:4px 0; }
+  .vocab-group h3 { display:flex; justify-content:space-between; align-items:baseline; }
+  .vocab-group h3 .cnt { color:#5b7ba3; font-size:15px; font-weight:700; }
+  table.vocab { width:100%; border-collapse:collapse; font-size:18px; }
+  table.vocab td { padding:8px 10px; border-top:1px solid #edf3fa; vertical-align:top; }
+  table.vocab tr:first-child td { border-top:0; }
+  td.w { font-weight:800; color:#0b2f5e; white-space:nowrap; }
+  td.ipa { color:#5b7ba3; white-space:nowrap; font-size:16px; }
+  td.pos { color:#94a9c4; font-style:italic; white-space:nowrap; font-size:16px; }
+  td.vn { font-weight:600; }
+  td.ex { color:#5b7ba3; font-size:16px; }
+  .q { background:#fff; border:1px solid #dce7f3; border-radius:16px; padding:18px 22px;
+       margin-bottom:14px; box-shadow:0 2px 10px rgba(11,47,94,.05); }
+  .q .stem { margin:0 0 12px; font-weight:600; }
+  .q .num { display:inline-flex; align-items:center; justify-content:center; min-width:34px; height:34px;
+            padding:0 8px; border-radius:10px; background:#0b2f5e; color:#fff; font-weight:800;
+            margin-right:10px; font-size:17px; }
+  .opts { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .opt { display:flex; gap:10px; align-items:center; text-align:left; font:inherit; font-size:18px;
+         background:#f7fafd; border:2px solid #dce7f3; border-radius:12px; padding:12px 14px; cursor:pointer; }
+  .opt:hover { border-color:#93b8e4; }
+  .opt .letter { font-weight:800; color:#0b2f5e; }
+  .opt.correct { background:#e2f6e9; border-color:#2ecc71; font-weight:700; }
+  .opt.wrong { background:#ffe4e6; border-color:#f43f5e; }
+  .opt:disabled { cursor:default; opacity:1; color:inherit; }
+  .show-btn { float:right; font:inherit; font-size:13.5px; font-weight:800; cursor:pointer;
+              border:1px solid #dce7f3; background:#f7fafd; color:#5b7ba3;
+              border-radius:999px; padding:4px 14px; }
+  .show-btn:hover { background:#eef4fb; color:#0b2f5e; }
+  .q.shown .show-btn { display:none; }
+  .tag { display:none; margin-top:12px; }
+  .tag span { background:#fff7e0; color:#92600a; font-weight:800; font-size:16px;
+              border-radius:999px; padding:5px 14px; }
+  .q.solved .tag, .q.shown .tag { display:block; }
+  .passage { background:#fff; border:1px solid #dce7f3; border-radius:16px; padding:20px 24px;
+             margin-bottom:14px; text-align:justify; }
+  .passage p { margin:0 0 12px; }
+  .passage p:last-child { margin-bottom:0; }
+  .blank { font-weight:800; color:#0b2f5e; background:#e8f1fc; border-radius:6px; padding:1px 7px; white-space:nowrap; }
+  .cloze-cols { display:grid; grid-template-columns:1fr 1fr; gap:18px; align-items:start; }
+  .cloze-cols .passage { position:sticky; top:104px; max-height:calc(100vh - 120px); overflow-y:auto; }
+  .arr-items { display:flex; flex-direction:column; gap:10px; margin-bottom:12px; }
+  .arr-item { font:inherit; font-size:18px; text-align:left; background:#f7fafd;
+              border:2px solid #dce7f3; border-radius:12px; padding:12px 16px; cursor:pointer; }
+  .arr-item:hover { border-color:#93b8e4; }
+  .arr-item.picked { background:#e8f1fc; border-color:#0b2f5e; font-weight:700; }
+  .arr-item .pick-n { display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px;
+              border-radius:50%; background:#0b2f5e; color:#fff; font-weight:800; font-size:15px; margin-right:10px; }
+  .arr-seq { font-weight:800; color:#0b2f5e; margin:0 0 10px; min-height:28px; }
+  .btn { font:inherit; font-size:17px; font-weight:800; border:0; border-radius:12px;
+         padding:12px 22px; cursor:pointer; background:#0b2f5e; color:#fff; margin-right:10px; }
+  .btn:hover { background:#14457f; }
+  .btn.ghost { background:#e8f1fc; color:#0b2f5e; }
+  .arr-result { font-weight:800; margin-top:10px; }
+  .arr-result.ok { color:#0b7a3e; } .arr-result.no { color:#e11d48; }
+  .rw-task { font-style:italic; color:#5b7ba3; margin:0 0 6px; }
+  .rw-from { font-weight:600; margin:0 0 12px; }
+  .rw-row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .rw-given { font-weight:800; color:#0b2f5e; }
+  .rw-input { flex:1 1 320px; font:inherit; font-size:18px; padding:12px 14px;
+              border:2px solid #dce7f3; border-radius:12px; background:#f7fafd; }
+  .rw-model { display:none; margin-top:12px; background:#e2f6e9; border-radius:12px; padding:12px 16px; font-weight:700; }
+  .q.shown .rw-model { display:block; }
+  @media (max-width: 980px) {
+    .topbar .sub { display:none; }
+    .cloze-cols { grid-template-columns:1fr; }
+    .cloze-cols .passage { position:static; max-height:none; }
+    .opts { grid-template-columns:1fr; }
+    td.ex { display:none; }
+  }
+  @media (max-width: 640px) {
+    body { font-size:17px; }
+    .layout { padding:0 10px 44px; }
+    .topbar { margin:0 -10px; padding:7px 10px 0; }
+    .bar-row { gap:7px; }
+    .topbar h1 { font-size:15px; }
+    .score { gap:4px; }
+    .score .label { display:none; }
+    .score .count { font-size:15px; }
+    .zoom button, .reset-btn { padding:3px 8px; font-size:12px; }
+    .nav { gap:4px; padding:7px 0 8px; }
+    .nav a { font-size:12.5px; padding:4px 9px; }
+    .nav .group { display:none; }
+    .nav .lbl-full { display:none; }
+    .nav .lbl-short { display:inline; }
+    .track { margin:0 -10px; }
+    section { scroll-margin-top:190px; }
+    .sec-head h2 { font-size:23px; }
+    .card, .q, .passage { padding:15px 14px; border-radius:13px; }
+    .card h3 { font-size:19px; }
+    .formula { font-size:16px; padding:7px 10px; max-width:100%; }
+    table.vocab { font-size:14px; table-layout:fixed; }
+    table.vocab td { padding:7px 4px; overflow-wrap:anywhere; }
+    td.w { white-space:normal; width:40%; }
+    td.ipa { white-space:normal; font-size:13px; width:29%; }
+    td.pos { display:none; }
+    td.vn { width:31%; }
+    .opt, .arr-item { font-size:16.5px; padding:11px 12px; }
+    .rw-input { flex-basis:100%; font-size:16px; }
+  }
+  @media print {
+    body { background:#fff; font-size:16px; }
+    .layout { display:block; padding:0; }
+    .topbar, .btn { display:none; }
+    .q, .card, .passage { break-inside:avoid; box-shadow:none; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <header class="topbar">
+    <div class="bar-row">
+      <h1>Tổng ôn K10 · Unit 3-4-5</h1>
+      <p class="sub">Unit 3 Cities of the Future · Unit 4 ASEAN and Viet Nam</p>
+      <div class="score"><span class="label">Đã đúng</span><span class="count" id="count">0/0</span></div>
+      <div class="zoom">
+        <button type="button" id="zoomOut">A-</button>
+        <button type="button" id="zoomIn">A+</button>
+      </div>
+      <button type="button" class="reset-btn" id="resetBtn">Làm lại</button>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="track"><div class="fill" id="fill"></div></div>
+  </header>
+  <main id="main"></main>
+</div>
+<script>
+var DATA = {"theory": {"u3_theory": [{"title": "1. Compound sentences: FANBOYS", "body": "<p><b>Công thức: S + V, + FANBOYS + S + V</b> (for, and, nor, but, or, yet, so)</p>\n<ul>\n<li><b>and</b> = thêm thông tin: <i>She sings well, and she plays the piano.</i> (Cô ấy hát hay, và cô ấy còn chơi piano.)</li>\n<li><b>but / yet</b> = tương phản: <i>The song is old, but many people still love it.</i> (Bài hát đã cũ, nhưng nhiều người vẫn yêu thích nó.)</li>\n<li><b>or</b> = lựa chọn: <i>We can listen to pop, or we can try some jazz.</i> (Chúng ta có thể nghe nhạc pop, hoặc thử nghe jazz.)</li>\n<li><b>so</b> = kết quả: <i>The tickets sold out, so we watched the show online.</i> (Vé đã bán hết, nên chúng tôi xem chương trình trực tuyến.)</li>\n<li><b>for</b> = lí do (= because): <i>He practises daily, for he wants to join the band.</i> (Cậu ấy luyện tập mỗi ngày, vì cậu ấy muốn vào ban nhạc.)</li>\n</ul>"}, {"title": "2. Dấu phẩy trong câu ghép", "body": "<p><b>Công thức: S + V, + but/and/so... + S + V</b> (dấu phẩy đứng trước liên từ)</p>\n<ul>\n<li>Đúng: <i>I like rock, but my sister prefers ballads.</i> (Tôi thích nhạc rock, nhưng chị tôi thích nhạc trữ tình hơn.)</li>\n<li>Không cần phẩy khi lược bỏ chủ ngữ thứ hai: <i>I like rock but prefer ballads.</i> (Tôi thích rock nhưng lại chuộng ballad hơn.)</li>\n<li>Thêm ví dụ: <i>The band played well, so the audience clapped loudly.</i> (Ban nhạc chơi hay, nên khán giả vỗ tay lớn.)</li>\n<li><b>Bẫy:</b> <b>so</b> chỉ kết quả, <b>for/because</b> chỉ lí do. Đừng đảo ngược.</li>\n</ul>"}, {"title": "3. To-infinitive chỉ mục đích", "body": "<p><b>Công thức: S + V + to V</b> (to V = để làm gì, chỉ mục đích)</p>\n<ul>\n<li><i>She joined the music club to learn the guitar.</i> (Cô ấy tham gia câu lạc bộ âm nhạc để học ghi-ta.)</li>\n<li><i>We saved money to buy concert tickets.</i> (Chúng tôi tiết kiệm tiền để mua vé hòa nhạc.)</li>\n<li>Phủ định <b>not to V</b>: <i>He whispered not to disturb the audience.</i> (Cậu ấy nói thầm để không làm phiền khán giả.)</li>\n</ul>"}, {"title": "4. Động từ + to-infinitive", "body": "<p><b>Công thức: S + want/hope/decide/plan/learn/agree/promise/refuse/manage/offer/choose/expect + to V</b></p>\n<ul>\n<li><i>They decided to perform at the school festival.</i> (Họ quyết định biểu diễn tại lễ hội của trường.)</li>\n<li><i>She promised to teach me this song.</i> (Cô ấy hứa sẽ dạy tôi bài hát này.)</li>\n<li><i>I hope to see my favourite singer one day.</i> (Tôi hy vọng một ngày nào đó được gặp ca sĩ yêu thích.)</li>\n<li><b>Bẫy:</b> enjoy, finish, avoid, practise đi với <b>V-ing</b>, không đi với to V.</li>\n</ul>"}, {"title": "5. Tính từ + to-infinitive", "body": "<p><b>Công thức: S + be + adj + to V</b> (happy, glad, sorry, ready, easy, difficult, important, surprised)</p>\n<ul>\n<li><i>We were happy to meet the singer.</i> (Chúng tôi vui vì được gặp ca sĩ.)</li>\n<li><i>This melody is easy to remember.</i> (Giai điệu này dễ nhớ.)</li>\n<li><b>Công thức hay gặp: It is + adj + to V</b>: <i>It is important to practise every day.</i> (Luyện tập mỗi ngày là quan trọng.)</li>\n</ul>"}], "u3_vocab": [{"group": "Nhạc cụ và người làm nhạc", "words": [{"w": "instrument", "ipa": "/ˈɪnstrəmənt/", "vn": "nhạc cụ", "ex": "The piano is my favourite instrument."}, {"w": "guitarist", "ipa": "/ɡɪˈtɑːrɪst/", "vn": "người chơi ghi-ta", "ex": "The guitarist played a long solo."}, {"w": "composer", "ipa": "/kəmˈpəʊzə(r)/", "vn": "nhà soạn nhạc", "ex": "Beethoven was a famous composer."}, {"w": "singer", "ipa": "/ˈsɪŋə(r)/", "vn": "ca sĩ", "ex": "The singer has a powerful voice."}, {"w": "audience", "ipa": "/ˈɔːdiəns/", "vn": "khán giả", "ex": "The audience clapped loudly."}, {"w": "band", "ipa": "/bænd/", "vn": "ban nhạc", "ex": "Our school band performs every Friday."}, {"w": "drums", "ipa": "/drʌmz/", "vn": "trống", "ex": "He plays the drums in a rock band."}, {"w": "violin", "ipa": "/ˌvaɪəˈlɪn/", "vn": "đàn vi-ô-lông", "ex": "She has played the violin since she was six."}]}, {"group": "Bài hát và biểu diễn", "words": [{"w": "lyrics", "ipa": "/ˈlɪrɪks/", "vn": "lời bài hát", "ex": "I cannot remember the lyrics of this song."}, {"w": "melody", "ipa": "/ˈmelədi/", "vn": "giai điệu", "ex": "The melody is simple and catchy."}, {"w": "rhythm", "ipa": "/ˈrɪðəm/", "vn": "nhịp điệu", "ex": "This song has a fast rhythm."}, {"w": "concert", "ipa": "/ˈkɒnsət/", "vn": "buổi hòa nhạc", "ex": "We bought tickets for the concert."}, {"w": "perform", "ipa": "/pəˈfɔːm/", "vn": "biểu diễn", "ex": "They will perform on stage tonight."}, {"w": "stage", "ipa": "/steɪdʒ/", "vn": "sân khấu", "ex": "The singer walked onto the stage."}, {"w": "record", "ipa": "/rɪˈkɔːd/", "vn": "thu âm; ghi lại", "ex": "They recorded the song in a studio."}, {"w": "album", "ipa": "/ˈælbəm/", "vn": "an-bum nhạc", "ex": "Her new album came out last month."}, {"w": "talent show", "ipa": "/ˈtælənt ʃəʊ/", "vn": "chương trình tìm kiếm tài năng", "ex": "He won a talent show on TV."}]}, {"group": "Thể loại và cảm xúc", "words": [{"w": "classical music", "ipa": "/ˈklæsɪkl ˈmjuːzɪk/", "vn": "nhạc cổ điển", "ex": "My grandfather loves classical music."}, {"w": "folk music", "ipa": "/fəʊk ˈmjuːzɪk/", "vn": "nhạc dân gian", "ex": "Folk music tells stories of village life."}, {"w": "pop music", "ipa": "/pɒp ˈmjuːzɪk/", "vn": "nhạc pop", "ex": "Pop music is popular with teenagers."}, {"w": "catchy", "ipa": "/ˈkætʃi/", "vn": "dễ nhớ, bắt tai", "ex": "The chorus is very catchy."}, {"w": "relaxing", "ipa": "/rɪˈlæksɪŋ/", "vn": "thư giãn", "ex": "Soft music is relaxing after school."}, {"w": "emotional", "ipa": "/ɪˈməʊʃənl/", "vn": "giàu cảm xúc", "ex": "It was an emotional performance."}, {"w": "famous", "ipa": "/ˈfeɪməs/", "vn": "nổi tiếng", "ex": "She became famous after the show."}, {"w": "popular", "ipa": "/ˈpɒpjələ(r)/", "vn": "phổ biến, được yêu thích", "ex": "This song is popular with young people."}]}, {"group": "Học và thi âm nhạc", "words": [{"w": "practise", "ipa": "/ˈpræktɪs/", "vn": "luyện tập", "ex": "You should practise the piano daily."}, {"w": "lesson", "ipa": "/ˈlesn/", "vn": "buổi học", "ex": "I have a guitar lesson on Sunday."}, {"w": "competition", "ipa": "/ˌkɒmpəˈtɪʃn/", "vn": "cuộc thi", "ex": "She entered a singing competition."}, {"w": "judge", "ipa": "/dʒʌdʒ/", "vn": "giám khảo", "ex": "The judges gave her high marks."}, {"w": "prize", "ipa": "/praɪz/", "vn": "giải thưởng", "ex": "He won first prize in the contest."}, {"w": "skill", "ipa": "/skɪl/", "vn": "kĩ năng", "ex": "Playing an instrument is a useful skill."}, {"w": "voice", "ipa": "/vɔɪs/", "vn": "giọng hát", "ex": "She has a sweet voice."}, {"w": "download", "ipa": "/ˌdaʊnˈləʊd/", "vn": "tải xuống", "ex": "I downloaded the song from the internet."}, {"w": "playlist", "ipa": "/ˈpleɪlɪst/", "vn": "danh sách phát nhạc", "ex": "I made a playlist for the trip."}]}], "u4_theory": [{"title": "1. Past simple: việc đã xong trong quá khứ", "body": "<p><b>Công thức: S + V2/ed + O</b> (phủ định: S + did not + V; câu hỏi: Did + S + V?)</p>\n<ul>\n<li><i>We cleaned the park last Sunday.</i> (Chúng tôi đã dọn công viên vào Chủ nhật tuần trước.)</li>\n<li><i>Volunteers gave food to poor families yesterday.</i> (Hôm qua các tình nguyện viên đã phát thức ăn cho các gia đình nghèo.)</li>\n<li><i>Did you join the clean-up day?</i> (Bạn có tham gia ngày dọn vệ sinh không?)</li>\n<li>Dấu hiệu: yesterday, last week, ago, in 2020. Động từ bất quy tắc: go-went, see-saw, give-gave, take-took, make-made.</li>\n</ul>"}, {"title": "2. Past continuous: việc đang diễn ra tại một thời điểm quá khứ", "body": "<p><b>Công thức: S + was/were + V-ing</b></p>\n<ul>\n<li><i>At 8 p.m. yesterday, we were preparing food for the charity fair.</i> (Lúc 8 giờ tối hôm qua, chúng tôi đang chuẩn bị thức ăn cho hội chợ từ thiện.)</li>\n<li><i>She was helping an old lady at this time yesterday.</i> (Giờ này hôm qua cô ấy đang giúp một cụ bà.)</li>\n<li>Dấu hiệu: at this time yesterday, at 7 o'clock last night, all day yesterday.</li>\n<li><b>Bẫy:</b> I/he/she/it + <b>was</b>; you/we/they + <b>were</b>.</li>\n</ul>"}, {"title": "3. When: hành động ngắn cắt ngang hành động dài", "body": "<p><b>Công thức: S + was/were + V-ing + when + S + V2/ed</b> (việc dài đang diễn ra, việc ngắn cắt ngang)</p>\n<ul>\n<li><i>We were planting trees when it started to rain.</i> (Chúng tôi đang trồng cây thì trời bắt đầu mưa.)</li>\n<li><i>I was walking home when I saw a lost dog.</i> (Tôi đang đi bộ về nhà thì nhìn thấy một chú chó lạc.)</li>\n<li>Đảo vị trí vẫn đúng: <i>When it started to rain, we were planting trees.</i> (Khi trời bắt đầu mưa, chúng tôi đang trồng cây.)</li>\n</ul>"}, {"title": "4. While: hai hành động dài cùng lúc", "body": "<p><b>Công thức: While + S + was/were + V-ing, S + was/were + V-ing</b> (hai việc dài cùng lúc)</p>\n<ul>\n<li><i>While I was sweeping the yard, my friends were collecting rubbish.</i> (Trong lúc tôi quét sân, các bạn tôi đang nhặt rác.)</li>\n<li><i>While the children were playing, their parents were cooking.</i> (Trong lúc lũ trẻ chơi, cha mẹ chúng đang nấu ăn.)</li>\n<li><b>Bẫy:</b> sau <b>while</b> thường là V-ing; sau <b>when</b> thường là việc ngắn V2. Kiểm tra nghĩa trước khi chọn.</li>\n</ul>"}, {"title": "5. Hành động nối tiếp và hành động đang diễn ra", "body": "<p><b>Công thức 1: S + V2/ed, V2/ed, and V2/ed</b> (các việc xảy ra nối tiếp nhau, việc này xong đến việc kia)</p>\n<p><b>Công thức 2: S + was/were + V-ing</b> (tả hành động đang diễn ra tại một thời điểm trong quá khứ)</p>\n<ul>\n<li><i>We arrived, divided into groups, and started work.</i> (Chúng tôi đến nơi, chia thành các nhóm rồi bắt đầu làm việc.)</li>\n<li><i>The sun was shining and children were laughing.</i> (Mặt trời đang chiếu sáng và lũ trẻ đang cười.)</li>\n<li><i>We needed more volunteers.</i> (Chúng tôi cần thêm tình nguyện viên.)</li>\n<li><b>Bẫy:</b> động từ trạng thái (know, love, want, need) không dùng continuous.</li>\n</ul>"}], "u4_vocab": [{"group": "Hoạt động cộng đồng", "words": [{"w": "community", "ipa": "/kəˈmjuːnəti/", "vn": "cộng đồng", "ex": "We should help our local community."}, {"w": "volunteer", "ipa": "/ˌvɒlənˈtɪə(r)/", "vn": "tình nguyện viên; tình nguyện", "ex": "She volunteers at the hospital every week."}, {"w": "charity", "ipa": "/ˈtʃærəti/", "vn": "từ thiện; tổ chức từ thiện", "ex": "They raised money for charity."}, {"w": "donate", "ipa": "/dəʊˈneɪt/", "vn": "quyên góp, tặng", "ex": "We donated old clothes to poor families."}, {"w": "fundraising", "ipa": "/ˈfʌndreɪzɪŋ/", "vn": "gây quỹ", "ex": "The fundraising event was a success."}, {"w": "campaign", "ipa": "/kæmˈpeɪn/", "vn": "chiến dịch", "ex": "Our school started a clean-up campaign."}, {"w": "event", "ipa": "/ɪˈvent/", "vn": "sự kiện", "ex": "Many students joined the event."}, {"w": "support", "ipa": "/səˈpɔːt/", "vn": "ủng hộ, hỗ trợ", "ex": "Local shops supported our project."}]}, {"group": "Giúp đỡ người khác", "words": [{"w": "elderly", "ipa": "/ˈeldəli/", "vn": "người cao tuổi", "ex": "We visited elderly people at the centre."}, {"w": "disabled", "ipa": "/dɪsˈeɪbld/", "vn": "khuyết tật", "ex": "The centre helps disabled children."}, {"w": "orphan", "ipa": "/ˈɔːfn/", "vn": "trẻ mồ côi", "ex": "The orphans received new school bags."}, {"w": "poor", "ipa": "/pɔː(r)/", "vn": "nghèo", "ex": "We gave rice to poor families."}, {"w": "homeless", "ipa": "/ˈhəʊmləs/", "vn": "vô gia cư", "ex": "Volunteers cook meals for homeless people."}, {"w": "kind", "ipa": "/kaɪnd/", "vn": "tốt bụng", "ex": "It is kind of you to help us."}, {"w": "generous", "ipa": "/ˈdʒenərəs/", "vn": "hào phóng", "ex": "A generous man donated a lot of money."}, {"w": "care", "ipa": "/keə(r)/", "vn": "chăm sóc, quan tâm", "ex": "We care about people in need."}, {"w": "in need", "ipa": "/ɪn niːd/", "vn": "đang cần giúp đỡ", "ex": "This charity helps families in need."}]}, {"group": "Môi trường sống", "words": [{"w": "clean up", "ipa": "/kliːn ʌp/", "vn": "dọn sạch", "ex": "Students cleaned up the river bank."}, {"w": "rubbish", "ipa": "/ˈrʌbɪʃ/", "vn": "rác", "ex": "Do not throw rubbish in the park."}, {"w": "plant trees", "ipa": "/plɑːnt triːz/", "vn": "trồng cây", "ex": "We planted trees around the school."}, {"w": "environment", "ipa": "/ɪnˈvaɪrənmənt/", "vn": "môi trường", "ex": "Protecting the environment is important."}, {"w": "neighbourhood", "ipa": "/ˈneɪbəhʊd/", "vn": "khu dân cư, xóm", "ex": "Our neighbourhood is clean and quiet."}, {"w": "public", "ipa": "/ˈpʌblɪk/", "vn": "công cộng", "ex": "Keep public places tidy."}, {"w": "recycle", "ipa": "/ˌriːˈsaɪkl/", "vn": "tái chế", "ex": "We recycle plastic bottles."}, {"w": "protect", "ipa": "/prəˈtekt/", "vn": "bảo vệ", "ex": "Planting trees protects the environment."}]}, {"group": "Tổ chức và tham gia", "words": [{"w": "organise", "ipa": "/ˈɔːɡənaɪz/", "vn": "tổ chức", "ex": "Our class organised a charity fair."}, {"w": "take part in", "ipa": "/teɪk pɑːt ɪn/", "vn": "tham gia", "ex": "Many students took part in the clean-up."}, {"w": "raise money", "ipa": "/reɪz ˈmʌni/", "vn": "quyên tiền, gây quỹ", "ex": "We raised money by selling cakes."}, {"w": "project", "ipa": "/ˈprɒdʒekt/", "vn": "dự án", "ex": "The project helped 50 families."}, {"w": "member", "ipa": "/ˈmembə(r)/", "vn": "thành viên", "ex": "He is a member of the volunteer club."}, {"w": "activity", "ipa": "/ækˈtɪvəti/", "vn": "hoạt động", "ex": "Outdoor activities are good for health."}, {"w": "experience", "ipa": "/ɪkˈspɪəriəns/", "vn": "kinh nghiệm, trải nghiệm", "ex": "Volunteering gave me useful experience."}, {"w": "meaningful", "ipa": "/ˈmiːnɪŋfl/", "vn": "ý nghĩa", "ex": "It was a meaningful day for all of us."}, {"w": "proud", "ipa": "/praʊd/", "vn": "tự hào", "ex": "We felt proud of our work."}]}], "u5_theory": [{"title": "1. Present perfect: công thức và cách dùng", "body": "<p><b>Công thức: S + have/has + V3/ed</b></p>\n<ul>\n<li>Việc vừa xảy ra, còn liên quan hiện tại: <i>Scientists have invented a new robot.</i> (Các nhà khoa học vừa phát minh một robot mới.)</li>\n<li>Trải nghiệm: <i>I have used this app many times.</i> (Tôi đã dùng ứng dụng này nhiều lần.)</li>\n<li><i>She has just bought a smartwatch.</i> (Cô ấy vừa mới mua một chiếc đồng hồ thông minh.)</li>\n<li><b>Bẫy:</b> he/she/it + <b>has</b>; I/you/we/they + <b>have</b>. Bất quy tắc: make-made-made, invent-invented-invented.</li>\n</ul>"}, {"title": "2. Dấu hiệu nhận biết present perfect", "body": "<p><b>Công thức: S + have/has + just/already + V3/ed; S + have/has + V3/ed + yet</b></p>\n<ul>\n<li><i>Have you finished your invention yet?</i> (Bạn đã hoàn thành phát minh của mình chưa?)</li>\n<li><i>Have you ever used a smartwatch?</i> (Bạn đã từng dùng đồng hồ thông minh chưa?)</li>\n<li><b>since + mốc thời gian</b> / <b>for + khoảng thời gian</b>: <i>We have used solar power since 2020.</i> (Chúng tôi đã dùng năng lượng mặt trời từ năm 2020.) <i>They have lived here for five years.</i> (Họ đã sống ở đây được năm năm.)</li>\n<li>Dấu hiệu khác: never, recently, so far, up to now.</li>\n<li><b>Bẫy:</b> có mốc quá khứ rõ ràng (yesterday, last year, in 2019) thì dùng <b>past simple</b>, không dùng present perfect.</li>\n</ul>"}, {"title": "3. Passive voice: nguyên tắc chung", "body": "<p><b>Công thức: S (người/vật nhận tác động) + be + V3/ed + (by + người làm)</b></p>\n<ul>\n<li>Chủ động: <i>Edison invented the light bulb.</i> (Edison đã phát minh bóng đèn.)</li>\n<li>Bị động: <i>The light bulb was invented by Edison.</i> (Bóng đèn được phát minh bởi Edison.)</li>\n<li>Không cần nêu người làm: <i>This phone is made in Viet Nam.</i> (Chiếc điện thoại này được sản xuất tại Việt Nam.)</li>\n</ul>"}, {"title": "4. Bị động hiện tại đơn", "body": "<p><b>Công thức: S + am/is/are + V3/ed</b></p>\n<ul>\n<li><i>Smartphones are used all over the world.</i> (Điện thoại thông minh được dùng khắp thế giới.)</li>\n<li><i>English is spoken in many countries.</i> (Tiếng Anh được nói ở nhiều quốc gia.)</li>\n<li><i>These robots are made in Japan.</i> (Những robot này được chế tạo tại Nhật Bản.)</li>\n<li>Phủ định: <b>S + is/are not + V3/ed</b>. Câu hỏi: <b>Is/Are + S + V3/ed?</b></li>\n</ul>"}, {"title": "5. Bị động quá khứ đơn", "body": "<p><b>Công thức: S + was/were + V3/ed</b></p>\n<ul>\n<li><i>The telephone was invented in the 19th century.</i> (Điện thoại được phát minh vào thế kỷ 19.)</li>\n<li><i>These houses were built in 1990.</i> (Những ngôi nhà này được xây vào năm 1990.)</li>\n<li><i>The first computer was made many years ago.</i> (Máy tính đầu tiên được chế tạo cách đây nhiều năm.)</li>\n<li><b>Bẫy:</b> chủ ngữ số ít + <b>was</b>, số nhiều + <b>were</b>. Sau be dùng V3, không dùng V2.</li>\n</ul>"}, {"title": "6. Đổi câu chủ động sang bị động", "body": "<p><b>Công thức: O + be (chia theo thì câu gốc) + V3/ed + by + S</b></p>\n<ol>\n<li>Tân ngữ của câu chủ động đưa lên làm chủ ngữ.</li>\n<li>Chia <b>be</b> theo thì của câu gốc và chủ ngữ mới.</li>\n<li>Động từ chính đổi thành <b>V3/ed</b>.</li>\n<li>Chủ ngữ cũ đưa xuống sau <b>by</b> (bỏ nếu là they, people, someone).</li>\n</ol>\n<ul>\n<li><i>People use computers everywhere. Computers are used everywhere.</i> (Người ta dùng máy tính ở khắp nơi. Máy tính được dùng ở khắp nơi.)</li>\n<li><i>Bell invented the telephone. The telephone was invented by Bell.</i> (Bell đã phát minh điện thoại. Điện thoại được phát minh bởi Bell.)</li>\n</ul>"}], "u5_vocab": [{"group": "Phát minh và sáng chế", "words": [{"w": "invention", "ipa": "/ɪnˈvenʃn/", "vn": "phát minh", "ex": "The light bulb was a great invention."}, {"w": "inventor", "ipa": "/ɪnˈventə(r)/", "vn": "nhà phát minh", "ex": "Edison was a famous inventor."}, {"w": "invent", "ipa": "/ɪnˈvent/", "vn": "phát minh", "ex": "Who invented the telephone?"}, {"w": "discover", "ipa": "/dɪˈskʌvə(r)/", "vn": "khám phá, phát hiện", "ex": "Scientists discovered a new material."}, {"w": "device", "ipa": "/dɪˈvaɪs/", "vn": "thiết bị", "ex": "This device can translate languages."}, {"w": "machine", "ipa": "/məˈʃiːn/", "vn": "máy móc", "ex": "The machine works very fast."}, {"w": "robot", "ipa": "/ˈrəʊbɒt/", "vn": "rô-bốt", "ex": "Robots can help in hospitals."}, {"w": "technology", "ipa": "/tekˈnɒlədʒi/", "vn": "công nghệ", "ex": "Technology changes our lives."}, {"w": "experiment", "ipa": "/ɪkˈsperɪmənt/", "vn": "thí nghiệm", "ex": "They did an experiment in the lab."}]}, {"group": "Thiết bị hằng ngày", "words": [{"w": "smartphone", "ipa": "/ˈsmɑːtfəʊn/", "vn": "điện thoại thông minh", "ex": "Smartphones are used everywhere."}, {"w": "computer", "ipa": "/kəmˈpjuːtə(r)/", "vn": "máy tính", "ex": "Computers were invented in the 20th century."}, {"w": "laptop", "ipa": "/ˈlæptɒp/", "vn": "máy tính xách tay", "ex": "I do my homework on a laptop."}, {"w": "tablet", "ipa": "/ˈtæblət/", "vn": "máy tính bảng", "ex": "She reads e-books on a tablet."}, {"w": "headphones", "ipa": "/ˈhedfəʊnz/", "vn": "tai nghe", "ex": "He listens to music with headphones."}, {"w": "camera", "ipa": "/ˈkæmərə/", "vn": "máy ảnh", "ex": "This camera takes clear photos."}, {"w": "printer", "ipa": "/ˈprɪntə(r)/", "vn": "máy in", "ex": "The printer is broken."}, {"w": "electric", "ipa": "/ɪˈlektrɪk/", "vn": "dùng điện", "ex": "Electric cars are becoming popular."}, {"w": "battery", "ipa": "/ˈbætri/", "vn": "pin", "ex": "The battery lasts for two days."}]}, {"group": "Tính chất và công dụng", "words": [{"w": "useful", "ipa": "/ˈjuːsfl/", "vn": "hữu ích", "ex": "This app is useful for learning English."}, {"w": "convenient", "ipa": "/kənˈviːniənt/", "vn": "tiện lợi", "ex": "Online shopping is convenient."}, {"w": "modern", "ipa": "/ˈmɒdn/", "vn": "hiện đại", "ex": "Modern inventions save time."}, {"w": "portable", "ipa": "/ˈpɔːtəbl/", "vn": "dễ mang theo", "ex": "A portable speaker is great for trips."}, {"w": "automatic", "ipa": "/ˌɔːtəˈmætɪk/", "vn": "tự động", "ex": "The door is automatic."}, {"w": "advantage", "ipa": "/ədˈvɑːntɪdʒ/", "vn": "ưu điểm, lợi thế", "ex": "One advantage is that it is cheap."}, {"w": "disadvantage", "ipa": "/ˌdɪsədˈvɑːntɪdʒ/", "vn": "nhược điểm", "ex": "A disadvantage is the high price."}, {"w": "improve", "ipa": "/ɪmˈpruːv/", "vn": "cải tiến, cải thiện", "ex": "New technology improves our lives."}, {"w": "save time", "ipa": "/seɪv taɪm/", "vn": "tiết kiệm thời gian", "ex": "Washing machines save time."}]}, {"group": "Khoa học và tương lai", "words": [{"w": "scientist", "ipa": "/ˈsaɪəntɪst/", "vn": "nhà khoa học", "ex": "Scientists are working on a new medicine."}, {"w": "research", "ipa": "/rɪˈsɜːtʃ/", "vn": "nghiên cứu", "ex": "Research takes a lot of time."}, {"w": "develop", "ipa": "/dɪˈveləp/", "vn": "phát triển", "ex": "They developed a faster computer."}, {"w": "create", "ipa": "/kriˈeɪt/", "vn": "tạo ra", "ex": "Engineers created a new kind of robot."}, {"w": "design", "ipa": "/dɪˈzaɪn/", "vn": "thiết kế", "ex": "She designed a small flying car."}, {"w": "future", "ipa": "/ˈfjuːtʃə(r)/", "vn": "tương lai", "ex": "In the future, robots may do housework."}, {"w": "energy", "ipa": "/ˈenədʒi/", "vn": "năng lượng", "ex": "Solar energy is clean and cheap."}, {"w": "solar", "ipa": "/ˈsəʊlə(r)/", "vn": "thuộc về mặt trời", "ex": "Solar panels are put on roofs."}, {"w": "space", "ipa": "/speɪs/", "vn": "không gian, vũ trụ", "ex": "Humans have travelled into space."}]}]}, "practice": {"drill_u3": [{"ans": 1, "opts": ["and", "but", "or", "so"], "q": "I wanted to buy a ticket for the concert, ___ I did not have enough money.", "tag": "U3 compound - but", "why": "Hai ý tương phản nên dùng but."}, {"ans": 2, "opts": ["and", "but", "or", "so"], "q": "Choose one activity: you can play the guitar, ___ you can sing in the school choir.", "tag": "U3 compound - or", "why": "Chọn một trong hai hoạt động nên dùng or."}, {"ans": 3, "opts": ["but", "or", "nor", "so"], "q": "He practised the piano every day, ___ he won first prize in the music contest.", "tag": "U3 compound - so", "why": "Vế sau là kết quả nên dùng so."}, {"ans": 0, "opts": ["however", "therefore", "because", "although"], "q": "She was very tired; ___, she finished her piano lesson.", "tag": "U3 compound - however", "why": "Ý tương phản sau dấu chấm phẩy dùng however."}, {"ans": 1, "opts": ["however", "therefore", "although", "because"], "q": "The concert hall was completely full; ___, we could not find a seat.", "tag": "U3 compound - therefore", "why": "Vế sau là kết quả nên dùng therefore."}, {"ans": 2, "opts": ["and", "but", "nor", "so"], "q": "Nam does not like rock music, ___ does he enjoy loud concerts.", "tag": "U3 compound - nor", "why": "Nối hai ý phủ định dùng nor và đảo trợ động từ."}, {"ans": 0, "opts": ["and", "but", "or", "nor"], "q": "She sang beautifully, ___ she played the piano very well.", "tag": "U3 compound - and", "why": "Thêm một ý cùng chiều dùng and."}, {"ans": 3, "opts": ["join", "joining", "joined", "to join"], "q": "They want ___ a new music club at school this term.", "tag": "U3 to-infinitive - want", "why": "want đi với to-infinitive: want to join."}, {"ans": 1, "opts": ["taking", "take", "took", "takes"], "q": "She decided to ___ piano lessons at the weekend.", "tag": "U3 to-infinitive - decide", "why": "Sau to dùng động từ nguyên mẫu take."}, {"ans": 2, "opts": ["met", "meets", "meet", "meeting"], "q": "We hope to ___ our favourite singer at the festival.", "tag": "U3 to-infinitive - hope", "why": "hope to đi với động từ nguyên mẫu meet."}, {"ans": 0, "opts": ["learn", "learning", "learnt", "learns"], "q": "It is easy to ___ this song because the melody is simple.", "tag": "U3 adjective + to", "why": "Cấu trúc It is easy to + động từ nguyên mẫu."}, {"ans": 3, "opts": ["bought", "buying", "buys", "buy"], "q": "He saved his money to ___ a new guitar.", "tag": "U3 to-infinitive - purpose", "why": "To chỉ mục đích, sau to dùng buy."}, {"ans": 1, "opts": ["seeing", "see", "saw", "seen"], "q": "I am happy to ___ you at the concert tonight.", "tag": "U3 adjective + to", "why": "happy to đi với động từ nguyên mẫu see."}, {"ans": 0, "opts": ["borrow", "borrowed", "borrowing", "borrows"], "q": "She went to the library to ___ books about famous musicians.", "tag": "U3 to-infinitive - purpose", "why": "To chỉ mục đích đi thư viện: to borrow."}, {"ans": 2, "opts": ["listened", "listens", "listen", "listening"], "q": "They promised to ___ quietly during the performance.", "tag": "U3 to-infinitive - promise", "why": "promise to đi với động từ nguyên mẫu listen."}], "drill_u4": [{"ans": 0, "opts": ["were planting", "plant", "planted", "are planting"], "q": "At 9 o'clock last Sunday, the volunteers ___ trees in the park.", "tag": "U4 past continuous", "why": "Giờ cụ thể trong quá khứ dùng was/were + V-ing."}, {"ans": 2, "opts": ["arrives", "arriving", "arrived", "arrive"], "q": "When she ___ home, her neighbours were cleaning the street.", "tag": "U4 when + past simple", "why": "Hành động ngắn xen vào dùng quá khứ đơn arrived."}, {"ans": 1, "opts": ["meets", "met", "meeting", "meet"], "q": "While he was delivering food, he ___ an old woman near the gate.", "tag": "U4 while + past simple", "why": "Hành động xảy ra trong lúc đang giao đồ ăn dùng met."}, {"ans": 3, "opts": ["collect", "collects", "collected", "were collecting"], "q": "At 8 a.m. yesterday, the students ___ rubbish around the school.", "tag": "U4 past continuous", "why": "Thời điểm cụ thể hôm qua dùng were collecting."}, {"ans": 2, "opts": ["reads", "is reading", "was reading", "read"], "q": "When I called Lan, she ___ books to children in the village library.", "tag": "U4 past continuous", "why": "Đang đọc thì tôi gọi nên dùng was reading."}, {"ans": 0, "opts": ["brought", "bring", "brings", "bringing"], "q": "While the volunteers were painting the wall, local people ___ them some water.", "tag": "U4 while + past simple", "why": "Hành động xen vào dùng quá khứ đơn brought."}, {"ans": 3, "opts": ["rides", "ride", "is riding", "was riding"], "q": "He ___ his bike when he saw a child fall near the market.", "tag": "U4 past continuous", "why": "Đang đạp xe thì nhìn thấy nên dùng was riding."}, {"ans": 1, "opts": ["have", "were having", "has", "having"], "q": "At 7 o'clock last night, we ___ a community meeting.", "tag": "U4 past continuous", "why": "Giờ cụ thể tối qua dùng were having."}, {"ans": 0, "opts": ["went", "go", "goes", "going"], "q": "When the rain stopped, the children ___ outside to clean the yard.", "tag": "U4 when + past simple", "why": "Hai hành động nối tiếp trong quá khứ dùng went."}, {"ans": 2, "opts": ["arrange", "arranges", "arranged", "arranging"], "q": "While my mother was cooking for the charity lunch, I ___ the tables.", "tag": "U4 while + past simple", "why": "Hành động hoàn thành trong lúc mẹ nấu dùng arranged."}, {"ans": 3, "opts": ["talk", "talks", "talked", "was talking"], "q": "She ___ to an old neighbour when the bus arrived.", "tag": "U4 past continuous", "why": "Đang nói chuyện thì xe buýt đến dùng was talking."}, {"ans": 1, "opts": ["rain", "rained", "rains", "raining"], "q": "While they were building a small bridge, it ___ heavily.", "tag": "U4 while + past simple", "why": "Hành động xen vào dùng quá khứ đơn rained."}, {"ans": 2, "opts": ["open", "opens", "opened", "opening"], "q": "When he ___ the donation box, everyone clapped.", "tag": "U4 when + past simple", "why": "Hành động ngắn trong quá khứ dùng opened."}, {"ans": 0, "opts": ["were giving", "give", "gives", "are giving"], "q": "At noon yesterday, volunteers ___ food to poor families.", "tag": "U4 past continuous", "why": "Thời điểm cụ thể hôm qua dùng were giving."}, {"ans": 1, "opts": ["find", "found", "finds", "finding"], "q": "While I was walking home, I ___ a lost dog near the market.", "tag": "U4 while + past simple", "why": "Hành động xen vào dùng quá khứ đơn found."}], "drill_u5": [{"ans": 2, "opts": ["for", "already", "since", "yet"], "q": "She has lived in this town ___ 2020.", "tag": "U5 present perfect - since", "why": "Since đi với mốc thời gian 2020."}, {"ans": 0, "opts": ["already", "yet", "since", "for"], "q": "They have ___ finished building their robot.", "tag": "U5 present perfect - already", "why": "Already dùng trong câu khẳng định, đứng trước V3."}, {"ans": 3, "opts": ["yet", "since", "for", "ever"], "q": "Have you ___ tried a smart watch?", "tag": "U5 present perfect - ever", "why": "Ever dùng trong câu hỏi về trải nghiệm."}, {"ans": 1, "opts": ["since", "for", "already", "yet"], "q": "He has used this computer ___ three years.", "tag": "U5 present perfect - for", "why": "For đi với khoảng thời gian three years."}, {"ans": 0, "opts": ["yet", "already", "ever", "just"], "q": "I have not seen that invention ___.", "tag": "U5 present perfect - yet", "why": "Yet dùng cuối câu phủ định."}, {"ans": 2, "opts": ["yet", "since", "just", "for"], "q": "She has ___ invented a useful app for students.", "tag": "U5 present perfect - just", "why": "Just chỉ việc vừa mới xảy ra."}, {"ans": 1, "opts": ["make", "is made", "makes", "making"], "q": "This phone ___ in Viet Nam.", "tag": "U5 passive - present", "why": "Bị động hiện tại đơn: is made."}, {"ans": 3, "opts": ["invents", "is invented", "invent", "was invented"], "q": "The first light bulb ___ many years ago.", "tag": "U5 passive - past", "why": "Bị động quá khứ đơn: was invented."}, {"ans": 2, "opts": ["ever", "yet", "never", "since"], "q": "He has ___ used a 3D printer before, so today is his first time.", "tag": "U5 present perfect - never", "why": "Chưa từng dùng nên dùng never."}, {"ans": 1, "opts": ["is used", "are used", "uses", "using"], "q": "New robots ___ in many factories today.", "tag": "U5 passive - present plural", "why": "Chủ ngữ số nhiều nên dùng are used."}, {"ans": 0, "opts": ["were built", "was built", "build", "builds"], "q": "These bridges ___ last year.", "tag": "U5 passive - past plural", "why": "Bị động quá khứ, chủ ngữ số nhiều: were built."}, {"ans": 3, "opts": ["yet", "since", "for", "just"], "q": "We have ___ received a new computer for our class, so we are testing it now.", "tag": "U5 present perfect - just", "why": "Vừa mới nhận nên dùng just."}, {"ans": 1, "opts": ["speak", "is spoken", "speaks", "speaking"], "q": "English ___ in many countries around the world.", "tag": "U5 passive - present", "why": "Bị động hiện tại đơn: is spoken."}, {"ans": 2, "opts": ["for", "already", "since", "yet"], "q": "My father has worked as an engineer ___ he left university.", "tag": "U5 present perfect - since", "why": "Since đi với mệnh đề chỉ mốc thời gian."}, {"ans": 0, "opts": ["was replaced", "is replaced", "replaces", "replace"], "q": "The old machine ___ by a new one yesterday.", "tag": "U5 passive - past", "why": "Yesterday nên dùng bị động quá khứ was replaced."}], "mcq_mix": [{"ans": 0, "opts": ["however", "therefore", "because", "so"], "q": "Minh has practised the violin for many years; ___, he still feels nervous before every performance.", "tag": "Mix U3 however", "why": "Hai ý tương phản nên dùng however."}, {"ans": 2, "opts": ["neighbours", "leaders", "volunteers", "visitors"], "q": "In our neighbourhood, people who give their time to help others without being paid are called ___.", "tag": "Mix U4 vocab - volunteer", "why": "Người giúp đỡ không nhận tiền là volunteers."}, {"ans": 1, "opts": ["experiment", "invention", "instruction", "instrument"], "q": "A new machine or device that someone creates for the first time is called an ___.", "tag": "Mix U5 vocab - invention", "why": "Sáng chế mới gọi là invention."}, {"ans": 3, "opts": ["for", "so", "because", "to"], "q": "Lan joined the school choir ___ improve her singing and make new friends.", "tag": "Mix U3 purpose", "why": "To + động từ chỉ mục đích tham gia đội hát."}, {"ans": 2, "opts": ["come", "comes", "came", "coming"], "q": "While the students were sorting donated clothes in the hall, the head teacher ___ to thank them.", "tag": "Mix U4 past simple", "why": "Hành động xen vào dùng quá khứ đơn came."}, {"ans": 0, "opts": ["since", "for", "already", "yet"], "q": "Our class has collected old books for the village library ___ last month, and the box is almost full now.", "tag": "Mix U5 since", "why": "Since đi với mốc last month."}, {"ans": 3, "opts": ["singer", "dancer", "painter", "composer"], "q": "The person who writes pieces of music for singers and musical instruments is a ___.", "tag": "Mix U3 vocab - composer", "why": "Người sáng tác nhạc là composer."}, {"ans": 1, "opts": ["borrow", "donate", "receive", "waste"], "q": "To help families after the flood, many people in the town decided to ___ money, rice and clothes.", "tag": "Mix U4 vocab - donate", "why": "Quyên góp tiền và đồ dùng là donate."}, {"ans": 1, "opts": ["recycle", "are recycled", "recycles", "recycling"], "q": "In our school, plastic bottles ___ and made into useful objects for art lessons.", "tag": "Mix U5 passive present", "why": "Bị động hiện tại, chủ ngữ số nhiều: are recycled."}, {"ans": 3, "opts": ["however", "but", "although", "therefore"], "q": "The concert tickets were very expensive; ___, many students watched the show online instead.", "tag": "Mix U3 therefore", "why": "Vế sau là kết quả nên dùng therefore."}, {"ans": 0, "opts": ["were waiting", "wait", "waits", "waiting"], "q": "When the volunteers arrived at the village, the children ___ for them at the gate with big smiles.", "tag": "Mix U4 past continuous", "why": "Đang chờ khi tình nguyện viên đến: were waiting."}, {"ans": 2, "opts": ["hammer", "scissors", "screwdriver", "ruler"], "q": "A ___ is a tool with a flat or cross-shaped end that people use for turning screws.", "tag": "Mix U5 vocab - tool", "why": "Dụng cụ vặn ốc vít là screwdriver."}, {"ans": 3, "opts": ["learnt", "learning", "learns", "learn"], "q": "It was difficult for beginners to ___ all the notes in the fast song, so the teacher slowed it down.", "tag": "Mix U3 adjective + to", "why": "Sau to dùng động từ nguyên mẫu learn."}, {"ans": 1, "opts": ["repair", "were repairing", "repairs", "are repairing"], "q": "At 6 o'clock yesterday evening, my neighbours ___ a broken fence for an elderly couple.", "tag": "Mix U4 past continuous", "why": "Giờ cụ thể hôm qua dùng were repairing."}, {"ans": 2, "opts": ["already", "ever", "yet", "since"], "q": "I have not finished my science project ___, so I need more time to work on it tonight.", "tag": "Mix U5 yet", "why": "Yet dùng cuối câu phủ định hiện tại hoàn thành."}, {"ans": 0, "opts": ["audience", "performers", "composers", "musicians"], "q": "The people who watch or listen to a performance in a theatre are called the ___.", "tag": "Mix U3 vocab - audience", "why": "Khán giả xem biểu diễn là audience."}, {"ans": 2, "opts": ["market", "hospital", "community centre", "station"], "q": "Local people often meet at the ___ to join classes, play sports and organise community activities.", "tag": "Mix U4 vocab - community centre", "why": "Nơi sinh hoạt cộng đồng là community centre."}, {"ans": 3, "opts": ["install", "installs", "is install", "was installed"], "q": "The new library computer system ___ last week, and students can use it now.", "tag": "Mix U5 passive past", "why": "Last week nên dùng bị động quá khứ was installed."}, {"ans": 1, "opts": ["and", "nor", "so", "or"], "q": "She does not play the piano, ___ does she sing in the choir, but she loves listening to music.", "tag": "Mix U3 nor", "why": "Nối hai ý phủ định dùng nor và đảo trợ động từ."}, {"ans": 0, "opts": ["found", "find", "finds", "finding"], "q": "While we were cleaning the beach early in the morning, we ___ many plastic bags near the rocks.", "tag": "Mix U4 past simple", "why": "Hành động xen vào dùng quá khứ đơn found."}, {"ans": 0, "opts": ["for", "since", "yet", "already"], "q": "He has been interested in inventions ___ a long time and reads about new devices every week.", "tag": "Mix U5 for", "why": "For đi với khoảng thời gian a long time."}, {"ans": 2, "opts": ["take", "taking", "to take", "took"], "q": "After watching a talented singer on stage, Hoa decided ___ singing lessons every weekend.", "tag": "Mix U3 decide to", "why": "decide đi với to-infinitive: decided to take."}, {"ans": 3, "opts": ["young", "busy", "famous", "elderly"], "q": "We should speak politely and help ___ people, who are old and may find heavy bags difficult to carry.", "tag": "Mix U4 vocab - elderly", "why": "Người cao tuổi là elderly people."}, {"ans": 1, "opts": ["ancient", "modern", "wooden", "silent"], "q": "Smartphones are ___ devices because they can connect to the internet and run many useful apps.", "tag": "Mix U5 vocab - modern", "why": "Thiết bị hiện đại là modern devices."}], "cloze": [{"title": "A Concert for the Community", "text": "Last Saturday, our school held a small music concert to raise money for poor children in the village. For weeks before that day, we practised after school and sold tickets to neighbours and local shops. Students from different classes (1)___ songs, played the guitar and danced on stage. Many parents came to watch, and the hall was full of (2)___ who clapped loudly after every performance. The money from the tickets will be used (3)___ buy books and school bags for children who need help. Our music teacher, (4)___ organised the event, said music can bring people together and make them care about others. After the concert, some students stayed to clean the hall and (5)___ the chairs back in place. It was a warm evening, and everyone felt proud because they had done something (6)___ for the community.", "items": [{"q": "Question 1.", "opts": ["sing", "sang", "sung", "singing"], "ans": 1, "tag": "grammar: past simple", "why": "Việc đã xảy ra vào thứ Bảy tuần trước, dùng quá khứ đơn."}, {"q": "Question 2.", "opts": ["musicians", "teachers", "audience", "singers"], "ans": 2, "tag": "vocab: audience", "why": "Audience là khán giả xem biểu diễn."}, {"q": "Question 3.", "opts": ["to", "for", "so", "because"], "ans": 0, "tag": "grammar: to-infinitive", "why": "Dùng to + động từ để chỉ mục đích."}, {"q": "Question 4.", "opts": ["which", "where", "when", "who"], "ans": 3, "tag": "grammar: relative pronoun", "why": "Who thay cho người, ở đây là giáo viên."}, {"q": "Question 5.", "opts": ["take", "put", "make", "do"], "ans": 1, "tag": "vocab: put back", "why": "Put back nghĩa là đặt lại chỗ cũ."}, {"q": "Question 6.", "opts": ["useless", "boring", "useful", "harmful"], "ans": 2, "tag": "vocab: useful", "why": "Useful nghĩa là hữu ích, hợp với ngữ cảnh."}]}, {"title": "Inventions in Daily Life", "text": "Have you thought about how many inventions we use every day? The light bulb, for example, was (1)___ by Thomas Edison in the nineteenth century, and it changed life at home. Before that, people used candles, which were (2)___ bright than electric lights and could start fires. Today, smartphones help us learn, work and talk to friends, but they make some people spend too much time on screens. An invention should solve a problem without creating problems. For this reason, young inventors test their (3)___ many times before they share them with the public. They ask users for ideas, fix mistakes and try again. In the future, technology may help us save energy and (4)___ the environment better. However, we still need to use it (5)___ and think about its effects on our health and life. Inventions are most useful (6)___ they make life easier for everyone.", "items": [{"q": "Question 1.", "opts": ["invent", "invents", "inventing", "invented"], "ans": 3, "tag": "grammar: passive voice", "why": "Was + quá khứ phân từ trong câu bị động."}, {"q": "Question 2.", "opts": ["less", "much", "very", "most"], "ans": 0, "tag": "grammar: comparative", "why": "Less bright than nghĩa là kém sáng hơn."}, {"q": "Question 3.", "opts": ["lessons", "songs", "devices", "clothes"], "ans": 2, "tag": "vocab: device", "why": "Device là thiết bị do nhà phát minh tạo ra."}, {"q": "Question 4.", "opts": ["damage", "protect", "waste", "pollute"], "ans": 1, "tag": "vocab: protect", "why": "Protect the environment là bảo vệ môi trường."}, {"q": "Question 5.", "opts": ["careless", "care", "careful", "carefully"], "ans": 3, "tag": "vocab: carefully", "why": "Carefully nghĩa là một cách cẩn thận."}, {"q": "Question 6.", "opts": ["when", "where", "which", "who"], "ans": 0, "tag": "grammar: conjunction", "why": "When nối mệnh đề chỉ thời điểm, trường hợp."}]}], "arrange": [{"ans": 3, "items": ["a. Mai, in contrast, danced while she sang and excited the crowd.", "b. Her gentle voice suited the first song perfectly.", "c. In the end, the judges gave both girls a prize.", "d. Lan and Mai both entered the school singing contest.", "e. Lan chose a slow folk song, while Mai preferred a lively pop song."], "opts": ["d-e-a-b-c", "e-d-b-a-c", "d-b-e-a-c", "d-e-b-a-c"], "why": "The first song chỉ bài dân ca của Lan nên her là Lan, còn in contrast chuyển sang phần trình diễn sôi động của Mai."}, {"ans": 0, "items": ["a. The second project, however, was to teach English to village children.", "b. That activity suited students who loved working with kids.", "c. It needed strong students because the soil was hard.", "d. The first was to plant trees along the river.", "e. Our youth union planned two projects for March."], "opts": ["e-d-c-a-b", "e-d-a-c-b", "e-a-b-d-c", "d-e-c-a-b"], "why": "It chỉ dự án đầu tiên trồng cây vì đất cứng, however chuyển sang dự án thứ hai và that activity chỉ việc dạy trẻ em."}, {"ans": 2, "items": ["a. This invention made business communication much faster.", "b. Together, they made modern cities possible.", "c. The light bulb, on the other hand, let people work safely after dark.", "d. The telephone allowed people to talk across long distances.", "e. The light bulb and the telephone changed daily life in different ways."], "opts": ["e-c-a-d-b", "e-d-c-a-b", "e-d-a-c-b", "d-e-a-c-b"], "why": "This invention chỉ điện thoại vì nói về giao tiếp, on the other hand chuyển sang bóng đèn và they chỉ cả hai phát minh."}, {"ans": 1, "items": ["a. She wrote most of them about her home town.", "b. As a result, the album has been played thousands of times.", "c. It contains eight songs written by the lead singer.", "d. Those personal stories have touched many listeners.", "e. The young band released its first album online last week."], "opts": ["e-a-c-d-b", "e-c-a-d-b", "e-c-d-a-b", "c-e-a-d-b"], "why": "It chỉ album, them chỉ tám bài hát, those stories chỉ nội dung các bài hát và as a result nêu mức độ phổ biến."}, {"ans": 3, "items": ["a. It was then sent to families who had lost their homes.", "b. These items attracted many parents and teachers.", "c. Students organised a charity fair to help flood victims.", "d. The money from the sales was counted carefully after the fair.", "e. They sold handmade cards, cakes and second-hand books there."], "opts": ["c-e-d-b-a", "e-c-b-d-a", "c-b-e-d-a", "c-e-b-d-a"], "why": "These items chỉ các món được bán, tiền bán hàng phải được đếm trước rồi it mới chỉ số tiền được gửi đi."}, {"ans": 0, "items": ["a. It can count steps and check your heart rate.", "b. Even so, it cannot replace a phone for long messages.", "c. Unlike a phone, however, it mainly tracks health and exercise.", "d. These records help users understand their daily habits.", "e. A smartwatch looks like a small phone on your wrist."], "opts": ["e-c-a-d-b", "e-a-c-d-b", "e-c-d-a-b", "c-e-a-d-b"], "why": "However phân biệt đồng hồ với điện thoại, these records chỉ số bước và nhịp tim, even so nêu hạn chế cuối cùng."}], "rewrite": [{"q": "Lan likes music. She also plays the piano very well.", "given": "Lan", "model": "Lan likes music, and she also plays the piano very well.", "why": "Nối hai câu bằng and để tạo câu ghép."}, {"q": "Nam went to the library. He wanted to borrow a book about inventions.", "given": "Nam", "model": "Nam went to the library to borrow a book about inventions.", "why": "Dùng to + động từ để chỉ mục đích."}, {"q": "Mai started reading at 7.45 and was still reading at 8.15 yesterday evening.", "given": "Mai", "model": "Mai was reading at 8 p.m. yesterday.", "why": "Dùng quá khứ tiếp diễn cho hành động đang diễn ra tại một thời điểm."}, {"q": "We started learning English in 2022. We still learn it now.", "given": "We", "model": "We have learnt English since 2022.", "why": "Dùng hiện tại hoàn thành với since + mốc thời gian."}, {"q": "People invented the telephone in the nineteenth century.", "given": "The telephone", "model": "The telephone was invented in the nineteenth century.", "why": "Câu bị động quá khứ: was + quá khứ phân từ."}, {"q": "Students clean the school yard every Friday.", "given": "The school yard", "model": "The school yard is cleaned by students every Friday.", "why": "Câu bị động hiện tại: is + quá khứ phân từ."}, {"q": "The music was very loud. We could not hear the teacher.", "given": "The music", "model": "The music was so loud that we could not hear the teacher.", "why": "Cấu trúc so + tính từ + that chỉ kết quả."}, {"q": "It rained heavily. The volunteers still cleaned the park.", "given": "The volunteers", "model": "The volunteers still cleaned the park although it rained heavily.", "why": "Although nối hai ý trái ngược nhau."}], "reading": {"title": "A Small Library on Wheels", "text": "In a small town near the mountains, many children loved reading but lived far from the public library. The nearest library was ten kilometres away, and buses did not run every day. Mrs Lan, a retired teacher, noticed that her young neighbours often asked to borrow her old storybooks. She had an idea: turn an old van into a moving library for the whole community.\n\nWith help from local students, Mrs Lan cleaned the van, painted it bright yellow and built wooden shelves inside. People in the town donated books, and a music shop gave them a small speaker. Every Saturday, the van travels to three villages. Children can borrow two books for a week, listen to stories and join a short singing activity. Older people also come to read newspapers and chat with friends.\n\nThe project has not always been easy. Last winter, the van broke down and needed expensive repairs. Some people thought Mrs Lan should stop because she was already sixty-eight. However, students raised money by selling handmade cards and holding a small concert. Their **generous** support helped the library return to the road in spring.\n\nToday, more than two hundred children use the moving library each month. Teachers say the children read more confidently and use new words in class. Mrs Lan believes a library is not just a place with books. It is a place where people meet, share ideas and help one another. Her yellow van proves that a simple idea, with community support, can change lives.", "items": [{"q": "What is the main idea of the passage?", "opts": ["Children should travel to a big city library.", "A retired teacher sells books from a yellow van.", "A moving library helps children and brings a community together.", "Students should hold concerts every week."], "ans": 2, "tag": "main idea", "why": "Bài đọc nói về thư viện lưu động và sự gắn kết cộng đồng."}, {"q": "How often does the van travel to the villages?", "opts": ["Every day", "Every Saturday", "Once a month", "Every winter"], "ans": 1, "tag": "detail", "why": "Bài đọc nêu rõ xe đi vào mỗi thứ Bảy."}, {"q": "Which of the following is NOT true?", "opts": ["Children can borrow two books for a week.", "Older people read newspapers at the van.", "The van broke down last winter.", "Children can borrow five books for a month."], "ans": 3, "tag": "NOT true", "why": "Mỗi em chỉ mượn hai cuốn trong một tuần."}, {"q": "The word **generous** in the passage is closest in meaning to _____.", "opts": ["kind and willing to give", "rich and famous", "careful and quiet", "busy and tired"], "ans": 0, "tag": "vocab in context", "why": "Generous nghĩa là hào phóng, sẵn lòng giúp đỡ."}, {"q": "What can we infer from the passage?", "opts": ["Mrs Lan works completely alone.", "The project continues because the community supports it.", "Children prefer singing to reading.", "The town no longer needs a public library."], "ans": 1, "tag": "inference", "why": "Học sinh và người dân cùng góp sức giữ dự án hoạt động."}]}, "vocab_mcq": [{"ans": 0, "opts": ["perform", "applaud", "attend", "compose"], "q": "The school band will ___ live on stage at the festival tonight.", "tag": "Unit 3 vocab", "why": "perform: biểu diễn trực tiếp trên sân khấu."}, {"ans": 2, "opts": ["stage", "singer", "audience", "instrument"], "q": "More than five hundred people in the ___ clapped after the final song.", "tag": "Unit 3 vocab", "why": "audience: khán giả xem biểu diễn."}, {"ans": 1, "opts": ["performer", "composer", "dancer", "listener"], "q": "A person who writes music is called a ___.", "tag": "Unit 3 vocab", "why": "composer: nhà soạn nhạc, người viết nhạc."}, {"ans": 3, "opts": ["rhythm", "tune", "stage", "lyrics"], "q": "I like the melody, but I cannot remember the ___ of this song.", "tag": "Unit 3 vocab", "why": "lyrics: lời của bài hát."}, {"ans": 2, "opts": ["concert", "stage", "instrument", "audience"], "q": "The piano is a musical ___ with black and white keys.", "tag": "Unit 3 vocab", "why": "instrument: nhạc cụ."}, {"ans": 0, "opts": ["record", "applaud", "attend", "perform"], "q": "The singer plans to ___ a new album in a studio next month.", "tag": "Unit 3 vocab", "why": "record an album: thu âm một album."}, {"ans": 3, "opts": ["Pop", "Jazz", "Rock", "Folk"], "q": "___ music is the traditional music of a country or region.", "tag": "Unit 3 vocab", "why": "folk music: nhạc dân gian, nhạc truyền thống."}, {"ans": 1, "opts": ["stage", "hit", "rhythm", "concert"], "q": "Her first song became a big ___ and was played on the radio every day.", "tag": "Unit 3 vocab", "why": "a big hit: bài hát rất thành công, được yêu thích."}, {"ans": 1, "opts": ["donate", "volunteer", "raise", "support"], "q": "Many students ___ at a local charity every Sunday morning.", "tag": "Unit 4 vocab", "why": "volunteer at: làm tình nguyện tại một nơi."}, {"ans": 3, "opts": ["borrow", "receive", "keep", "donate"], "q": "Please ___ your old clothes to children who need them.", "tag": "Unit 4 vocab", "why": "donate: quyên góp, tặng cho mục đích tốt."}, {"ans": 0, "opts": ["community", "charity", "donation", "campaign"], "q": "People who live in the same area and help one another form a ___.", "tag": "Unit 4 vocab", "why": "community: cộng đồng người sống cùng khu vực."}, {"ans": 2, "opts": ["spend", "borrow", "raise", "waste"], "q": "Our class organised a fair to ___ money for poor children.", "tag": "Unit 4 vocab", "why": "raise money: gây quỹ, quyên tiền."}, {"ans": 3, "opts": ["teenage", "young", "childish", "elderly"], "q": "Volunteers often visit ___ people at a nursing home and chat with them.", "tag": "Unit 4 vocab", "why": "elderly people: người cao tuổi."}, {"ans": 1, "opts": ["selfish", "generous", "lonely", "proud"], "q": "Mr Tam is very ___; he often gives money and time to help his neighbours.", "tag": "Unit 4 vocab", "why": "generous: hào phóng, rộng lượng."}, {"ans": 2, "opts": ["business", "school", "charity", "hospital"], "q": "A ___ is an organisation that raises money to help people in need.", "tag": "Unit 4 vocab", "why": "charity: tổ chức từ thiện."}, {"ans": 0, "opts": ["meaningful", "useless", "harmful", "pointless"], "q": "Volunteering is a ___ activity because it helps others and teaches useful skills.", "tag": "Unit 4 vocab", "why": "meaningful: có ý nghĩa."}, {"ans": 0, "opts": ["inventing", "repairing", "borrowing", "selling"], "q": "Alexander Graham Bell is famous for ___ the telephone.", "tag": "Unit 5 vocab", "why": "invent: phát minh ra thứ mới."}, {"ans": 3, "opts": ["robot", "screen", "battery", "device"], "q": "A piece of equipment made for a particular purpose is called a ___.", "tag": "Unit 5 vocab", "why": "device: thiết bị, dụng cụ."}, {"ans": 2, "opts": ["powerful", "expensive", "portable", "automatic"], "q": "This small speaker is ___, so you can easily carry it in your bag.", "tag": "Unit 5 vocab", "why": "portable: dễ mang theo, xách tay."}, {"ans": 1, "opts": ["hardware", "software", "keyboard", "screen"], "q": "The programs that run on a computer are called ___.", "tag": "Unit 5 vocab", "why": "software: phần mềm, chương trình máy tính."}, {"ans": 2, "opts": ["invention", "device", "experiment", "robot"], "q": "Scientists carry out an ___ to test whether their idea is correct.", "tag": "Unit 5 vocab", "why": "carry out an experiment: tiến hành thí nghiệm."}, {"ans": 1, "opts": ["manual", "automatic", "broken", "locked"], "q": "These doors are ___; they open by themselves when someone comes near.", "tag": "Unit 5 vocab", "why": "automatic: tự động."}, {"ans": 3, "opts": ["scientist", "engineer", "designer", "inventor"], "q": "A person who creates new machines or methods is an ___.", "tag": "Unit 5 vocab", "why": "inventor: nhà phát minh."}, {"ans": 0, "opts": ["powerful", "portable", "automatic", "electronic"], "q": "This new laptop is more ___ than the old one, so it works much faster.", "tag": "Unit 5 vocab", "why": "powerful: mạnh, có hiệu năng cao."}]}};
+var LETTERS = ["A","B","C","D"];
+var LS_BASE = "tong_on_k10_v1";
+var LS_ID = "";
+try { LS_ID = sessionStorage.getItem(LS_BASE + "__id") || ""; } catch(e) {}
+var LS = LS_ID ? LS_BASE + "@" + LS_ID : LS_BASE;
+var state = { solved:{}, shown:{}, zoom:100 };
+try {
+  var saved = JSON.parse(localStorage.getItem(LS) || "null");
+  if (!saved && LS_ID && !localStorage.getItem(LS_BASE + "__migrated")) {
+    saved = JSON.parse(localStorage.getItem(LS_BASE) || "null");
+    if (saved) localStorage.setItem(LS, JSON.stringify(saved));
+    localStorage.setItem(LS_BASE + "__migrated", "1");
+  }
+  if (saved) state = { solved:saved.solved || {}, shown:saved.shown || {}, zoom:saved.zoom || 100 };
+} catch(e) {}
+function save(){ try { localStorage.setItem(LS, JSON.stringify(state)); } catch(e) {} }
+window.addEventListener("message", function(ev){
+  var d = ev.data;
+  if (!d || d.type !== "hw-hello" || !d.code) return;
+  var code = String(d.code);
+  if (code === LS_ID) return;
+  try { sessionStorage.setItem(LS_BASE + "__id", code); } catch(e) {}
+  location.reload();
+});
+var SECTIONS = [];
+var totalItems = 0;
+
+function el(tag, cls, text){ var e=document.createElement(tag); if(cls)e.className=cls; if(text!=null)e.textContent=text; return e; }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+
+function section(id, title, range, group){
+  var sec = el("section"); sec.id = id;
+  var head = el("div","sec-head");
+  head.appendChild(el("h2",null,title));
+  if (range) head.appendChild(el("span","range",range));
+  sec.appendChild(head);
+  document.getElementById("main").appendChild(sec);
+  SECTIONS.push({id:id, title:title, group:group, total:0, keys:[]});
+  return sec;
+}
+function cur(){ return SECTIONS[SECTIONS.length-1]; }
+function register(key){ cur().total++; cur().keys.push(key); totalItems++; }
+
+function mcqCard(item, key, num){
+  register(key);
+  var card = el("div","q"); card.id = "card-"+key;
+  var showBtn = el("button","show-btn","Show"); showBtn.type="button";
+  card.appendChild(showBtn);
+  var stem = el("p","stem");
+  stem.appendChild(el("span","num",String(num)));
+  stem.appendChild(document.createTextNode(item.q));
+  card.appendChild(stem);
+  var opts = el("div","opts");
+  item.opts.forEach(function(opt,i){
+    var b = el("button","opt"); b.type="button";
+    b.appendChild(el("span","letter",LETTERS[i]+"."));
+    b.appendChild(el("span",null,opt));
+    b.addEventListener("click",function(){
+      if (state.solved[key]) return;
+      if (i === item.ans){
+        state.solved[key]=true; save();
+        card.classList.add("solved"); b.classList.add("correct");
+        opts.querySelectorAll(".opt").forEach(function(o){ o.disabled=true; });
+        updateScore();
+      } else {
+        b.classList.add("wrong");
+        setTimeout(function(){ b.classList.remove("wrong"); }, 700);
+      }
+    });
+    opts.appendChild(b);
+  });
+  card.appendChild(opts);
+  if (item.tag){ var t=el("p","tag"); t.appendChild(el("span",null,item.tag)); card.appendChild(t); }
+  showBtn.addEventListener("click",function(){
+    if (state.solved[key]) return;
+    card.classList.add("shown");
+    opts.children[item.ans].classList.add("correct");
+    opts.querySelectorAll(".opt").forEach(function(o){ o.disabled=true; });
+  });
+  if (state.solved[key]){
+    card.classList.add("solved");
+    opts.children[item.ans].classList.add("correct");
+    opts.querySelectorAll(".opt").forEach(function(o){ o.disabled=true; });
+  }
+  return card;
+}
+
+function theoryCards(sec, blocks){
+  blocks.forEach(function(b){
+    var card = el("div","card theory-card");
+    card.appendChild(el("h3",null,b.title));
+    if (b.body){
+      var body = el("div","theory-body");
+      body.innerHTML = b.body;
+      card.appendChild(body);
+      sec.appendChild(card);
+      return;
+    }
+    if (b.formula) card.appendChild(el("span","formula",b.formula));
+    var ul = el("ul","points");
+    (b.points||[]).forEach(function(p){ ul.appendChild(el("li",null,p)); });
+    card.appendChild(ul);
+    if (b.examples && b.examples.length){
+      var ex = el("div","examples");
+      b.examples.forEach(function(e){ ex.appendChild(el("p",null,e)); });
+      card.appendChild(ex);
+    }
+    sec.appendChild(card);
+  });
+}
+
+function vocabCards(sec, groups){
+  groups.forEach(function(g){
+    var card = el("div","card vocab-group");
+    var h = el("h3",null,g.group);
+    h.appendChild(el("span","cnt",g.words.length+" từ"));
+    card.appendChild(h);
+    var table = el("table","vocab");
+    g.words.forEach(function(w){
+      var tr = el("tr");
+      tr.appendChild(el("td","w",w.w));
+      tr.appendChild(el("td","ipa",w.ipa));
+      tr.appendChild(el("td","pos",w.pos));
+      tr.appendChild(el("td","vn",w.vn));
+      tr.appendChild(el("td","ex",w.ex));
+      table.appendChild(tr);
+    });
+    card.appendChild(table);
+    sec.appendChild(card);
+  });
+}
+
+/* ---- Unit 3 ---- */
+var s = section("u3-theory","Kiến thức Unit 3","Music","Unit 3");
+theoryCards(s, DATA.theory.u3_theory);
+s = section("u3-vocab","Vocab Unit 3","phân nhóm","Unit 3");
+vocabCards(s, DATA.theory.u3_vocab);
+s = section("drill-u3","Drill Unit 3","15 câu","Unit 3");
+DATA.practice.drill_u3.forEach(function(it,i){ s.appendChild(mcqCard(it,"d3-"+i,i+1)); });
+
+/* ---- Unit 4 ---- */
+s = section("u4-theory","Kiến thức Unit 4","For a Better Community","Unit 4");
+theoryCards(s, DATA.theory.u4_theory);
+s = section("u4-vocab","Vocab Unit 4","phân nhóm","Unit 4");
+vocabCards(s, DATA.theory.u4_vocab);
+s = section("drill-u4","Drill Unit 4","15 câu","Unit 4");
+DATA.practice.drill_u4.forEach(function(it,i){ s.appendChild(mcqCard(it,"d4-"+i,i+1)); });
+s = section("u5-theory","Kiến thức Unit 5","Inventions","Unit 5");
+theoryCards(s, DATA.theory.u5_theory);
+s = section("u5-vocab","Vocab Unit 5","phân nhóm","Unit 5");
+vocabCards(s, DATA.theory.u5_vocab);
+s = section("drill-u5","Drill Unit 5","15 câu","Unit 5");
+DATA.practice.drill_u5.forEach(function(it,i){ s.appendChild(mcqCard(it,"d5-"+i,i+1)); });
+
+/* ---- Vocab drill (auto) ---- */
+s = section("vocab-drill","Drill từ vựng","20 câu","Practice");
+(function(){
+  var all = [];
+  DATA.theory.u3_vocab.concat(DATA.theory.u4_vocab).concat(DATA.theory.u5_vocab).forEach(function(g){
+    g.words.forEach(function(w){ all.push(w); });
+  });
+  var seed = 20261221;
+  function rnd(){ seed = (seed*1103515245 + 12345) % 2147483648; return seed/2147483648; }
+  var pool = all.slice();
+  for (var i=pool.length-1;i>0;i--){ var j=Math.floor(rnd()*(i+1)); var t=pool[i]; pool[i]=pool[j]; pool[j]=t; }
+  pool.slice(0,20).forEach(function(w,i){
+    var wrong = all.filter(function(x){ return x.vn !== w.vn; });
+    var opts = [w.vn];
+    while (opts.length < 4){
+      var c = wrong[Math.floor(rnd()*wrong.length)].vn;
+      if (opts.indexOf(c) < 0) opts.push(c);
+    }
+    for (var k=opts.length-1;k>0;k--){ var j2=Math.floor(rnd()*(k+1)); var t2=opts[k]; opts[k]=opts[j2]; opts[j2]=t2; }
+    var item = { q: w.w + "  " + w.ipa + " (" + w.pos + ") nghĩa là gì?",
+                 opts: opts, ans: opts.indexOf(w.vn), tag: w.ex };
+    s.appendChild(mcqCard(item, "vd-"+i, i+1));
+  });
+})();
+
+s = section("vocab-mcq","Ôn từ vựng quan trọng","20 câu","Practice");
+DATA.practice.vocab_mcq.forEach(function(it,i){ s.appendChild(mcqCard(it,"vm-"+i,i+1)); });
+
+/* ---- Practice theo dạng ---- */
+s = section("mcq-mix","Practice - MCQ hỗn hợp","20 câu","Practice");
+DATA.practice.mcq_mix.forEach(function(it,i){ s.appendChild(mcqCard(it,"mx-"+i,i+1)); });
+
+s = section("cloze","Practice - Cloze","2 bài, 12 câu","Practice");
+DATA.practice.cloze.forEach(function(pass,pi){
+  var head = el("div","sec-head");
+  head.appendChild(el("h2",null,pass.title));
+  s.appendChild(head);
+  var cols = el("div","cloze-cols");
+  var pcard = el("div","passage");
+  var p = el("p");
+  p.innerHTML = esc(pass.text).replace(/\((\d+)\) ______/g,'<span class="blank">($1) ______</span>');
+  pcard.appendChild(p);
+  cols.appendChild(pcard);
+  var qs = el("div");
+  pass.items.forEach(function(it,i){
+    var item = { q:"Câu "+(i+1)+".", opts:it.opts, ans:it.ans, tag:it.tag };
+    qs.appendChild(mcqCard(item,"cl"+pi+"-"+i,i+1));
+  });
+  cols.appendChild(qs);
+  s.appendChild(cols);
+});
+
+s = section("arrange","Practice - Sắp xếp câu","6 câu","Practice");
+DATA.practice.arrange.forEach(function(it,idx){
+  var key = "ar-"+idx; register(key);
+  var card = el("div","q");
+  var stem = el("p","stem");
+  stem.appendChild(el("span","num",String(idx+1)));
+  stem.appendChild(document.createTextNode("Bấm các câu theo đúng thứ tự."));
+  card.appendChild(stem);
+  var seq = el("p","arr-seq","Thứ tự: ");
+  card.appendChild(seq);
+  var box = el("div","arr-items");
+  var picked = [];
+  var btns = it.items.map(function(text,i){
+    var b = el("button","arr-item"); b.type="button";
+    b.appendChild(el("span",null,text));
+    b.addEventListener("click",function(){
+      if (state.solved[key]) return;
+      var at = picked.indexOf(i);
+      if (at >= 0) picked.splice(at,1); else if (picked.length < it.items.length) picked.push(i);
+      render();
+    });
+    box.appendChild(b);
+    return b;
+  });
+  card.appendChild(box);
+  var result = el("p","arr-result");
+  var check = el("button","btn","Kiểm tra"); check.type="button";
+  check.addEventListener("click",function(){
+    if (state.solved[key]) return;
+    var got = picked.map(function(i){ return "abcde"[i]; }).join("-");
+    if (got === it.key){
+      state.solved[key]=true; save(); updateScore();
+      result.textContent = "Đúng: " + it.key + (it.note ? " - " + it.note : "");
+      result.className = "arr-result ok";
+    } else {
+      result.textContent = picked.length < it.items.length ? "Chọn đủ " + it.items.length + " câu trước nhé." : "Chưa đúng, thử lại.";
+      result.className = "arr-result no";
+    }
+  });
+  var showA = el("button","btn ghost","Show"); showA.type="button";
+  showA.addEventListener("click",function(){
+    if (state.solved[key]) return;
+    picked = it.key.split("-").map(function(c){ return "abcde".indexOf(c); });
+    render();
+    result.textContent = "Đáp án: " + it.key + (it.note ? " - " + it.note : "");
+    result.className = "arr-result ok";
+    card.classList.add("shown");
+  });
+  var clear = el("button","btn ghost","Xoá chọn"); clear.type="button";
+  clear.addEventListener("click",function(){ if(!state.solved[key]){ picked=[]; result.textContent=""; render(); } });
+  card.appendChild(check); card.appendChild(showA); card.appendChild(clear); card.appendChild(result);
+  function render(){
+    btns.forEach(function(b,i){
+      var at = picked.indexOf(i);
+      b.classList.toggle("picked", at >= 0);
+      var old = b.querySelector(".pick-n"); if (old) old.remove();
+      if (at >= 0){ var n=el("span","pick-n",String(at+1)); b.insertBefore(n,b.firstChild); }
+    });
+    seq.textContent = "Thứ tự: " + picked.map(function(i){ return "abcde"[i]; }).join(" - ");
+  }
+  if (state.solved[key]){
+    picked = it.key.split("-").map(function(c){ return "abcde".indexOf(c); });
+    render();
+    result.textContent = "Đúng: " + it.key + (it.note ? " - " + it.note : "");
+    result.className = "arr-result ok";
+  }
+  s.appendChild(card);
+});
+
+s = section("rewrite","Practice - Rewrite","8 câu","Practice");
+DATA.practice.rewrite.forEach(function(it,i){
+  var key = "rw-"+i; register(key);
+  var card = el("div","q");
+  var stem = el("p","stem");
+  stem.appendChild(el("span","num",String(i+1)));
+  stem.appendChild(el("span","rw-task",it.task));
+  card.appendChild(stem);
+  card.appendChild(el("p","rw-from",it.from));
+  var row = el("div","rw-row");
+  row.appendChild(el("span","rw-given",it.given));
+  var input = el("input","rw-input"); input.type="text"; input.placeholder="viết phần còn lại...";
+  row.appendChild(input);
+  var show = el("button","btn","Show câu mẫu"); show.type="button";
+  show.addEventListener("click",function(){
+    card.classList.add("shown");
+    if (!state.solved[key]){ state.solved[key]=true; save(); updateScore(); }
+  });
+  row.appendChild(show);
+  card.appendChild(row);
+  card.appendChild(el("p","rw-model",it.model));
+  if (state.solved[key]) card.classList.add("shown");
+  s.appendChild(card);
+});
+
+s = section("reading","Practice - Reading","5 câu","Practice");
+(function(){
+  var r = DATA.practice.reading;
+  var head = el("div","sec-head"); head.appendChild(el("h2",null,r.title)); s.appendChild(head);
+  var cols = el("div","cloze-cols");
+  var pcard = el("div","passage");
+  r.text.split(/\n\n+/).forEach(function(par){ pcard.appendChild(el("p",null,par)); });
+  cols.appendChild(pcard);
+  var qs = el("div");
+  r.items.forEach(function(it,i){ qs.appendChild(mcqCard(it,"rd-"+i,i+1)); });
+  cols.appendChild(qs);
+  s.appendChild(cols);
+})();
+
+/* ---- Nav + score ---- */
+var nav = document.getElementById("nav");
+var lastGroup = null;
+var MATTE = ["#dfe8dd","#f0e6d6","#dbe6f0","#eadfe8","#f6e3d8","#d9ece7",
+             "#e2e0f0","#f3dde0","#e6ecd4","#f2e8cf","#d8e8e4","#e8dff0","#f0dfd3"];
+var chipIdx = 0;
+var SHORT = {"u3-theory":"KT U3","u3-vocab":"Vocab U3","drill-u3":"Drill U3",
+  "u4-theory":"KT U4","u4-vocab":"Vocab U4","drill-u4":"Drill U4","u5-theory":"KT U5","u5-vocab":"Vocab U5","drill-u5":"Drill U5",
+  "vocab-drill":"Drill vocab","vocab-mcq":"Ôn vocab","mcq-mix":"MCQ",
+  "cloze":"Cloze","arrange":"Sắp xếp","rewrite":"Rewrite","reading":"Reading"};
+SECTIONS.forEach(function(sec){
+  if (sec.group !== lastGroup){ nav.appendChild(el("div","group",sec.group)); lastGroup = sec.group; }
+  var a = el("a"); a.href = "#"+sec.id;
+  a.style.background = MATTE[chipIdx % MATTE.length]; chipIdx++;
+  a.appendChild(el("span","lbl-full",sec.title));
+  a.appendChild(el("span","lbl-short",SHORT[sec.id] || sec.title));
+  var n = el("span","n",""); n.id = "nav-"+sec.id;
+  a.appendChild(n);
+  nav.appendChild(a);
+});
+document.querySelectorAll(".nav a").forEach(function(a){
+  a.addEventListener("click",function(e){
+    e.preventDefault();
+    var target = document.querySelector(a.getAttribute("href"));
+    if (!target) return;
+    var bar = document.querySelector(".topbar");
+    var offset = (bar ? bar.offsetHeight : 100) + 12;
+    var y = target.getBoundingClientRect().top + window.pageYOffset - offset;
+    window.scrollTo({top: Math.max(0, y), behavior: "smooth"});
+    document.querySelectorAll(".nav a").forEach(function(x){ x.classList.remove("active"); });
+    a.classList.add("active");
+  });
+});
+function updateScore(){
+  var done = 0;
+  SECTIONS.forEach(function(sec){
+    var d = sec.keys.filter(function(k){ return state.solved[k]; }).length;
+    done += d;
+    var n = document.getElementById("nav-"+sec.id);
+    if (n) n.textContent = sec.total ? d+"/"+sec.total : "";
+  });
+  document.getElementById("count").textContent = done+"/"+totalItems;
+  document.getElementById("fill").style.width = (totalItems ? done/totalItems*100 : 0)+"%";
+}
+updateScore();
+
+/* ---- Zoom + reset ---- */
+function applyZoom(){ document.body.style.fontSize = (19*state.zoom/100)+"px"; }
+applyZoom();
+document.getElementById("zoomIn").addEventListener("click",function(){
+  state.zoom = Math.min(180, state.zoom+10); save(); applyZoom();
+});
+document.getElementById("zoomOut").addEventListener("click",function(){
+  state.zoom = Math.max(70, state.zoom-10); save(); applyZoom();
+});
+var resetBtn = document.getElementById("resetBtn");
+resetBtn.addEventListener("click",function(){
+  if (!resetBtn.classList.contains("armed")){
+    resetBtn.classList.add("armed"); resetBtn.textContent = "Bấm nữa";
+    setTimeout(function(){ resetBtn.classList.remove("armed"); resetBtn.textContent="Làm lại"; }, 3000);
+    return;
+  }
+  state = { solved:{}, shown:{}, zoom:state.zoom }; save();
+  location.reload();
+});
+</script>
+</body>
+</html>
