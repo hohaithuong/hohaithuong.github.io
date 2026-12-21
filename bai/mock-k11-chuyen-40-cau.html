@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Tiếng Anh 11 chuyên - Đề Mock 40 câu</title>
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background:#f2f6fb; color:#16283f; font-size:19px; line-height:1.5; }
+  .layout { max-width:1120px; margin:0 auto; padding:0 18px 56px; }
+  .topbar { position:sticky; top:0; z-index:20; background:rgba(255,255,255,.92);
+            backdrop-filter:blur(8px); border-bottom:1px solid #dce7f3;
+            margin:0 -18px; padding:8px 18px 0; }
+  .bar-row { display:flex; align-items:center; gap:12px; }
+  .topbar h1 { font-size:17px; margin:0; color:#0b2f5e; white-space:nowrap; }
+  .topbar .sub { color:#5b7ba3; font-size:12.5px; font-weight:600; margin:0; white-space:nowrap; }
+  .score { margin-left:auto; display:flex; align-items:baseline; gap:6px; white-space:nowrap; }
+  .score .label { color:#5b7ba3; font-weight:700; font-size:12.5px; }
+  .score .count { font-size:17px; font-weight:800; color:#0b2f5e; }
+  .zoom { display:flex; gap:4px; }
+  .zoom button, .reset-btn { border:1px solid #dce7f3; border-radius:999px; padding:3px 11px; font:inherit;
+           font-size:13px; font-weight:700; cursor:pointer; background:#f7fafd; color:#0b2f5e; white-space:nowrap; }
+  .zoom button:hover, .reset-btn:hover { background:#eef4fb; }
+  .reset-btn.armed { background:#e11d48; color:#fff; border-color:#e11d48; }
+  .nav { display:flex; align-items:center; flex-wrap:wrap; gap:5px; padding:8px 0 9px; }
+  .nav a { color:#3c4a3a; text-decoration:none; font-size:13.5px; font-weight:600; white-space:nowrap;
+           padding:5px 12px; border-radius:999px; display:inline-flex; gap:6px; align-items:baseline;
+           border:1px solid rgba(60,74,58,.08); transition:filter .15s; }
+  .nav a:hover { filter:brightness(.96); }
+  .nav .n { opacity:.55; font-size:11.5px; font-weight:800; }
+  .nav .group { color:#94a9c4; font-size:10.5px; font-weight:800; letter-spacing:.07em;
+                text-transform:uppercase; margin:0 1px 0 8px; white-space:nowrap; }
+  .nav .group:first-child { margin-left:0; }
+  .track { height:3px; background:#e8f1fc; overflow:hidden; margin:0 -18px; }
+  .fill { height:100%; width:0%; background:#14b8a6; transition:width .3s; }
+  main { min-width:0; padding-top:22px; }
+  section { margin-bottom:34px; scroll-margin-top:104px; }
+  .sec-head { display:flex; flex-wrap:wrap; align-items:baseline; gap:8px 14px; margin-bottom:14px; }
+  .sec-head h2 { font-size:27px; margin:0; color:#0b2f5e; }
+  .sec-head .range { color:#5b7ba3; font-weight:700; font-size:16px; }
+  .card { background:#fff; border:1px solid #dce7f3; border-radius:16px; padding:20px 22px;
+          margin-bottom:14px; box-shadow:0 2px 10px rgba(11,47,94,.05); }
+  .card h3 { margin:0 0 10px; font-size:21px; color:#0b2f5e; }
+  .formula { display:inline-block; background:#e8f1fc; color:#0b2f5e; font-weight:800;
+             border-radius:10px; padding:8px 14px; margin-bottom:12px; font-size:19px; }
+  .points { margin:0 0 10px; padding-left:22px; }
+  .points li { margin-bottom:4px; }
+  .examples { background:#f7fafd; border-left:4px solid #2dd4bf; border-radius:8px; padding:10px 16px; }
+  .examples p { margin:4px 0; }
+  .vocab-group h3 { display:flex; justify-content:space-between; align-items:baseline; }
+  .vocab-group h3 .cnt { color:#5b7ba3; font-size:15px; font-weight:700; }
+  table.vocab { width:100%; border-collapse:collapse; font-size:18px; }
+  table.vocab td { padding:8px 10px; border-top:1px solid #edf3fa; vertical-align:top; }
+  table.vocab tr:first-child td { border-top:0; }
+  td.w { font-weight:800; color:#0b2f5e; white-space:nowrap; }
+  td.ipa { color:#5b7ba3; white-space:nowrap; font-size:16px; }
+  td.pos { color:#94a9c4; font-style:italic; white-space:nowrap; font-size:16px; }
+  td.vn { font-weight:600; }
+  td.ex { color:#5b7ba3; font-size:16px; }
+  .q { background:#fff; border:1px solid #dce7f3; border-radius:16px; padding:18px 22px;
+       margin-bottom:14px; box-shadow:0 2px 10px rgba(11,47,94,.05); }
+  .q .stem { margin:0 0 12px; font-weight:600; }
+  .q .num { display:inline-flex; align-items:center; justify-content:center; min-width:34px; height:34px;
+            padding:0 8px; border-radius:10px; background:#0b2f5e; color:#fff; font-weight:800;
+            margin-right:10px; font-size:17px; }
+  .opts { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .opt { display:flex; gap:10px; align-items:center; text-align:left; font:inherit; font-size:18px;
+         background:#f7fafd; border:2px solid #dce7f3; border-radius:12px; padding:12px 14px; cursor:pointer; }
+  .opt:hover { border-color:#93b8e4; }
+  .opt .letter { font-weight:800; color:#0b2f5e; }
+  .opt.correct { background:#e2f6e9; border-color:#2ecc71; font-weight:700; }
+  .opt.wrong { background:#ffe4e6; border-color:#f43f5e; }
+  .opt:disabled { cursor:default; opacity:1; color:inherit; }
+  .show-btn { float:right; font:inherit; font-size:13.5px; font-weight:800; cursor:pointer;
+              border:1px solid #dce7f3; background:#f7fafd; color:#5b7ba3;
+              border-radius:999px; padding:4px 14px; }
+  .show-btn:hover { background:#eef4fb; color:#0b2f5e; }
+  .q.shown .show-btn { display:none; }
+  .tag { display:none; margin-top:12px; }
+  .tag span { background:#fff7e0; color:#92600a; font-weight:800; font-size:16px;
+              border-radius:999px; padding:5px 14px; }
+  .q.solved .tag, .q.shown .tag { display:block; }
+  .passage { background:#fff; border:1px solid #dce7f3; border-radius:16px; padding:20px 24px;
+             margin-bottom:14px; text-align:justify; }
+  .passage p { margin:0 0 12px; }
+  .passage p:last-child { margin-bottom:0; }
+  .blank { font-weight:800; color:#0b2f5e; background:#e8f1fc; border-radius:6px; padding:1px 7px; white-space:nowrap; }
+  .cloze-cols { display:grid; grid-template-columns:1fr 1fr; gap:18px; align-items:start; }
+  .cloze-cols .passage { position:sticky; top:104px; max-height:calc(100vh - 120px); overflow-y:auto; }
+  .arr-items { display:flex; flex-direction:column; gap:10px; margin-bottom:12px; }
+  .arr-item { font:inherit; font-size:18px; text-align:left; background:#f7fafd;
+              border:2px solid #dce7f3; border-radius:12px; padding:12px 16px; cursor:pointer; }
+  .arr-item:hover { border-color:#93b8e4; }
+  .arr-item.picked { background:#e8f1fc; border-color:#0b2f5e; font-weight:700; }
+  .arr-item .pick-n { display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px;
+              border-radius:50%; background:#0b2f5e; color:#fff; font-weight:800; font-size:15px; margin-right:10px; }
+  .arr-seq { font-weight:800; color:#0b2f5e; margin:0 0 10px; min-height:28px; }
+  .btn { font:inherit; font-size:17px; font-weight:800; border:0; border-radius:12px;
+         padding:12px 22px; cursor:pointer; background:#0b2f5e; color:#fff; margin-right:10px; }
+  .btn:hover { background:#14457f; }
+  .btn.ghost { background:#e8f1fc; color:#0b2f5e; }
+  .arr-result { font-weight:800; margin-top:10px; }
+  .arr-result.ok { color:#0b7a3e; } .arr-result.no { color:#e11d48; }
+  .rw-task { font-style:italic; color:#5b7ba3; margin:0 0 6px; }
+  .rw-from { font-weight:600; margin:0 0 12px; }
+  .rw-row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .rw-given { font-weight:800; color:#0b2f5e; }
+  .rw-input { flex:1 1 320px; font:inherit; font-size:18px; padding:12px 14px;
+              border:2px solid #dce7f3; border-radius:12px; background:#f7fafd; }
+  .rw-model { display:none; margin-top:12px; background:#e2f6e9; border-radius:12px; padding:12px 16px; font-weight:700; }
+  .q.shown .rw-model { display:block; }
+  @media (max-width: 980px) {
+    .topbar .sub { display:none; }
+    .cloze-cols { grid-template-columns:1fr; }
+    .cloze-cols .passage { position:static; max-height:none; }
+    .opts { grid-template-columns:1fr; }
+    td.ex { display:none; }
+  }
+
+  @media (max-width: 640px) {
+    body { font-size:17px; }
+    .layout { padding:0 10px 44px; }
+    .topbar { margin:0 -10px; padding:7px 10px 0; }
+    .bar-row { gap:7px; }
+    .topbar h1 { font-size:15px; }
+    .score { gap:4px; }
+    .score .label { display:none; }
+    .score .count { font-size:15px; }
+    .zoom button, .reset-btn { padding:3px 8px; font-size:12px; }
+    .nav { gap:4px; padding:7px 0 8px; }
+    .nav a { font-size:12.5px; padding:4px 9px; white-space:normal; max-width:100%; }
+    .track { margin:0 -10px; }
+    section { scroll-margin-top:190px; }
+    .sec-head h2 { font-size:23px; }
+    .q, .passage { padding:15px 14px; border-radius:13px; }
+    .opt, .arr-item { font-size:16.5px; padding:11px 12px; }
+    .rw-input { flex-basis:100%; font-size:16px; }
+    .ev-box { padding:18px; font-size:16.5px; max-width:100%; }
+  }
+  @media print {
+    body { background:#fff; font-size:16px; }
+    .layout { display:block; padding:0; }
+    .topbar, .btn { display:none; }
+    .q, .card, .passage { break-inside:avoid; box-shadow:none; }
+  }
+
+  .ev-btn { display:none; float:right; width:30px; height:30px; border-radius:50%; border:0;
+            background:#2563eb; color:#fff; font:inherit; font-weight:800; font-size:16px;
+            cursor:pointer; margin-left:8px; }
+  .q.solved .ev-btn, .q.shown .ev-btn { display:inline-block; }
+  .evhl { background:#bbf7d0; border-radius:4px; padding:1px 2px; cursor:pointer;
+          box-shadow:0 0 0 2px #86efac; }
+  .ev-modal { position:fixed; inset:0; background:rgba(11,47,94,.45); z-index:50;
+              display:flex; align-items:center; justify-content:center; padding:20px; }
+  .ev-box { background:#fff; border-radius:16px; padding:22px 24px; max-width:560px;
+            font-size:18px; line-height:1.55; box-shadow:0 18px 50px rgba(0,0,0,.25); }
+  .ev-box .ev-en { color:#0b2f5e; font-weight:600; margin:0 0 10px; }
+  .ev-box .ev-vi { margin:0 0 16px; }
+  .vocab { color:#92400e; font-weight:600; cursor:pointer; border-bottom:1px dotted #d97706; }
+  .vocab:hover { background:#fef3c7; border-radius:3px; }
+  .ev-box .v-word { font-size:24px; font-weight:800; color:#0b2f5e; margin:0 0 2px; }
+  .ev-box .v-ipa { color:#5b7ba3; margin:0 0 10px; }
+</style>
+</head>
+<body>
+<div class="layout">
+  <header class="topbar">
+    <div class="bar-row">
+      <h1>Tiếng Anh 11 chuyên</h1>
+      <p class="sub">Đề mock · 40 câu · B2-C1 · Unit 3 + Unit 4</p>
+      <div class="score"><span class="label">Đã đúng</span><span class="count" id="count">0/0</span></div>
+      <div class="zoom">
+        <button type="button" id="zoomOut">A-</button>
+        <button type="button" id="zoomIn">A+</button>
+      </div>
+      <button type="button" class="reset-btn" id="resetBtn">Làm lại</button>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="track"><div class="fill" id="fill"></div></div>
+  </header>
+  <main id="main"></main>
+</div>
+<script>
+var DATA = {"A": {"arrangement": [{"items": ["a. The result is the urban heat island effect, which can raise city temperatures several degrees above the surrounding countryside.", "b. As cities grow denser, dark roofs and asphalt trap heat during the day.", "c. Planting trees and using pale, reflective materials are among the simplest ways to cool neighbourhoods down.", "d. After sunset, this stored heat is released slowly, keeping streets warm well into the night."], "opts": ["d-a-b-c", "b-d-a-c", "b-a-d-c", "c-b-d-a"], "ans": 1, "why": "Nguyên nhân ban ngày, hệ quả ban đêm, tên hiện tượng, rồi giải pháp."}, {"items": ["a. That is a clear goal. Have you prepared all the required documents?", "b. Yes, I submitted my transcript and two reference letters last week.", "c. Good morning. Could you tell us why you applied for this ASEAN scholarship?", "d. I hope to study environmental engineering and bring that knowledge back to Viet Nam."], "opts": ["c-a-d-b", "d-c-a-b", "c-d-a-b", "c-d-b-a"], "ans": 2, "why": "Hỏi lý do, trả lời, hỏi hồ sơ, xác nhận đã nộp."}, {"items": ["a. Please let me know which dates would suit your timetable best. Yours sincerely, Nguyen Van Hai", "b. They particularly enjoyed the science lessons and the visit to the old quarter.", "c. We would now like to invite your class to visit us in March.", "d. Dear Ms Tran, thank you for welcoming our students to your school last month."], "opts": ["d-b-c-a", "b-d-c-a", "d-c-b-a", "a-d-b-c"], "ans": 0, "why": "Chào và cảm ơn, kể trải nghiệm, mời lại, hẹn ngày và ký tên."}, {"items": ["a. The leaves absorb dust and carbon dioxide while shading the flats inside.", "b. As a result, residents use less air conditioning even in the hottest months.", "c. Covering a tower with trees sounds like a publicity stunt, yet the idea has serious benefits.", "d. Maintenance, however, remains expensive, since gardeners must work at great heights."], "opts": ["a-c-b-d", "c-b-a-d", "d-c-a-b", "c-a-b-d"], "ans": 3, "why": "Giới thiệu ý tưởng, lợi ích, hệ quả, rồi mặt hạn chế."}, {"items": ["a. Excuse me, does this bus go to the central station?", "b. Every ten minutes, so you should not have to wait long.", "c. Not directly. You need to change at the market stop.", "d. I see. How often do the connecting buses run?"], "opts": ["a-d-c-b", "a-c-d-b", "c-a-d-b", "a-c-b-d"], "ans": 1, "why": "Hỏi tuyến, hướng dẫn đổi xe, hỏi tần suất, trả lời."}, {"items": ["a. Yet tourism also brings risks, from rising rents to streets crowded with souvenir shops.", "b. Across Southeast Asia, old towns are attracting growing numbers of visitors.", "c. This income helps local families restore historic houses that might otherwise collapse.", "d. Balancing preservation with profit is therefore the region's central challenge."], "opts": ["b-c-a-d", "c-b-a-d", "b-a-c-d", "d-b-c-a"], "ans": 0, "why": "Xu hướng, lợi ích, rủi ro, kết luận thách thức."}], "clozeA": {"title": "The Sponge City", "text": "When heavy rain falls on a traditional city, most of the water has nowhere to go. Concrete and asphalt (7) ______ rainwater from soaking into the ground, so drains quickly overflow and streets turn into rivers. In response, planners in several Asian cities have begun to build so-called sponge cities, (8) ______ parks, wetlands and permeable pavements absorb rainwater instead of pushing it away. (9) ______ heavy storms, these green spaces act like natural reservoirs, storing water and releasing it slowly once the rain has stopped. The stored water can later be used for watering trees or flushing toilets, which reduces (10) ______ on the city's main supply. Sponge features also bring unexpected benefits: wetlands attract birds, and tree-lined channels make neighbourhoods cooler and more pleasant to walk through. Admittedly, converting existing districts is neither cheap nor quick, and poorly maintained wetlands can become a (11) ______ ground for mosquitoes if the water is left standing for too long. Even so, early results are encouraging. In one pilot district, flooding that used to occur several times a year has almost (12) ______, and residents report that summer temperatures feel noticeably lower. The lesson seems clear: rather than fighting water with ever bigger pipes, cities of the future will need to work (13) ______ it. Those that succeed will not only be safer during storms but also greener and more (14) ______ for the people who live in them.", "items": [{"opts": ["allow", "encourage", "force", "prevent"], "ans": 3, "why": "Prevent something from V-ing: ngăn nước thấm xuống đất."}, {"opts": ["which", "whose", "where", "when"], "ans": 2, "why": "Mệnh đề quan hệ chỉ nơi chốn: thành phố nơi công viên hấp thụ nước."}, {"opts": ["Despite", "During", "Unless", "Besides"], "ans": 1, "why": "During + danh từ: trong lúc bão lớn."}, {"opts": ["pressure", "interest", "attention", "focus"], "ans": 0, "why": "Reduce pressure on: giảm áp lực lên nguồn cấp nước chính."}, {"opts": ["feeding", "hiding", "living", "breeding"], "ans": 3, "why": "Breeding ground: nơi sinh sản của muỗi."}, {"opts": ["increased", "disappeared", "returned", "spread"], "ans": 1, "why": "Lũ gần như biến mất sau khi cải tạo."}, {"opts": ["against", "beside", "with", "under"], "ans": 2, "why": "Work with water: sống chung, tận dụng nước thay vì chống lại."}, {"opts": ["liveable", "crowded", "expensive", "noisy"], "ans": 0, "why": "Liveable: đáng sống, hợp với greener và ngữ cảnh tích cực."}]}, "clozeB": {"title": "Young Founders, One Region", "text": "Starting a business used to mean renting a shop and hoping customers would walk in. For a growing number of young Southeast Asians, however, the first shop is a phone screen. (15) ______ social media and cheap mobile data, a student in Da Nang can sell handmade bags to buyers in Bangkok or Kuala Lumpur without leaving home. Regional programmes now try to (16) ______ this energy by connecting young founders with mentors and small amounts of funding. Participants learn how to price their products, deal with customers in another language and (17) ______ with delivery services across borders. Not every idea succeeds, of course. Many start-ups (18) ______ within their first year, usually because they run out of money or misjudge what customers actually want. Yet even failure can be useful, since the skills gained, such as marketing, teamwork and basic accounting, remain valuable in any job. Governments, for their part, are slowly simplifying the rules for small online businesses, although tax and customs systems still differ (19) ______ from country to country. If those barriers continue to fall, the next generation of ASEAN entrepreneurs may think regionally from the very (20) ______, treating ten countries not as foreign markets but as one shared (21) ______ for their ideas.", "items": [{"opts": ["Instead of", "In spite of", "Thanks to", "Apart from"], "ans": 2, "why": "Thanks to: nhờ mạng xã hội và dữ liệu rẻ."}, {"opts": ["waste", "ignore", "copy", "channel"], "ans": 3, "why": "Channel energy: hướng năng lượng khởi nghiệp vào kênh đúng."}, {"opts": ["work", "argue", "compete", "trade"], "ans": 0, "why": "Work with delivery services: làm việc với dịch vụ giao hàng."}, {"opts": ["expand", "fail", "merge", "succeed"], "ans": 1, "why": "Nhiều start-up thất bại trong năm đầu vì hết tiền."}, {"opts": ["nearly", "hardly", "widely", "closely"], "ans": 2, "why": "Differ widely: khác nhau rất nhiều giữa các nước."}, {"opts": ["end", "middle", "top", "start"], "ans": 3, "why": "From the very start: ngay từ đầu."}, {"opts": ["market", "home", "office", "border"], "ans": 1, "why": "One shared home: một mái nhà chung cho ý tưởng."}]}}, "B": {"readingA": {"items": [{"ans": 1, "opts": ["Tourist rentals are the single biggest cause of high rents and housing shortages in large cities.", "Affordable housing is a shared urban problem that cities can ease by combining several sustained policies.", "Young professionals should accept long daily commutes as a normal and unavoidable part of city life.", "Developers alone are responsible for solving the housing crisis in major cities."], "q": "What is the main idea of the passage?", "why": "Ý chính: nhà ở giá rẻ là vấn đề chung, cần kết hợp nhiều chính sách lâu dài. Bằng chứng: 'cities which combine several approaches... can slow the rise in rents'.", "evidence": "Yet the evidence suggests that cities which combine several approaches, and sustain them over many years, can slow the rise in rents and keep a broader mix of residents.", "evVi": "Tuy nhiên, bằng chứng cho thấy những thành phố kết hợp nhiều giải pháp và duy trì chúng trong nhiều năm có thể làm chậm đà tăng tiền thuê và giữ được sự đa dạng cư dân hơn."}, {"ans": 3, "opts": ["It forces wealthy residents to leave formerly mixed neighbourhoods and move out to the suburbs.", "It makes public transport noticeably slower during the morning rush hour.", "It reduces the income that landlords can earn from renting out their flats.", "It affects employers' ability to recruit and changes who can participate in city life."], "q": "According to paragraph 1, why does expensive housing matter beyond individual families?", "why": "Đoạn 1: 'Employers complain that they cannot recruit staff' và nhà ở 'shapes who can take part in city life'.", "evidence": "Employers complain that they cannot recruit staff, while neighbourhoods that were once mixed and lively become the preserve of the wealthy. Housing, in other words, is no longer only a private concern; it shapes who can take part in city life at all.", "evVi": "Các nhà tuyển dụng than phiền rằng họ không tuyển được nhân viên, trong khi những khu dân cư từng đa dạng và sôi động trở thành nơi dành riêng cho người giàu. Nói cách khác, nhà ở không còn chỉ là chuyện riêng tư; nó quyết định ai có thể tham gia vào đời sống thành phố."}, {"ans": 0, "opts": ["A shortage of skilled construction workers in most large cities.", "Planning rules that limit the height and density of new buildings.", "Investors buying flats and leaving them empty or letting them to tourists.", "Demand from residents and investors rising faster than the supply of homes."], "q": "Which of the following is NOT mentioned as a cause of high housing prices?", "why": "Bài nhắc đất hiếm, quy hoạch, chi phí xây dựng, đầu tư và cầu vượt cung; không nhắc thiếu thợ xây dựng.", "evidence": "Land in central districts is scarce, planning rules often limit the height and density of new buildings, and construction itself has become more expensive.", "evVi": "Đất ở các quận trung tâm khan hiếm, quy định quy hoạch thường giới hạn chiều cao và mật độ của các toà nhà mới, và bản thân việc xây dựng cũng trở nên đắt đỏ hơn."}, {"ans": 2, "opts": ["It is now by far the most popular housing policy adopted in almost every large city in the world.", "It guarantees that the resulting flats will be affordable for local families.", "It is a useful option, but the design of office buildings creates practical obstacles.", "It has been abandoned because working patterns have returned to normal."], "q": "What can be inferred about converting empty offices into flats?", "why": "Suy luận từ 'deep floor plans and limited daylight make conversion harder than it first appears'.", "evidence": "Empty offices, left behind as working patterns change, are being converted into flats, although their deep floor plans and limited daylight make conversion harder than it first appears.", "evVi": "Các văn phòng trống, bị bỏ lại khi cách làm việc thay đổi, đang được cải tạo thành căn hộ, mặc dù mặt bằng sâu và thiếu ánh sáng tự nhiên khiến việc cải tạo khó hơn vẻ ngoài ban đầu."}, {"ans": 1, "opts": ["extremely expensive to buy and maintain", "available only in very small amounts", "protected by strict planning laws and regulations", "unsuitable for building new homes"], "q": "The word \"scarce\" in paragraph 2 is closest in meaning to ______.", "why": "Scarce = khan hiếm, có rất ít. Bằng chứng: 'Land in central districts is scarce'.", "evidence": "Land in central districts is scarce", "evVi": "Đất ở các quận trung tâm khan hiếm"}, {"ans": 0, "opts": ["the land bought by the community land trust", "the open market for buying and renting homes", "the price of homes linked to local incomes", "the model of community land trusts"], "q": "The word \"it\" in paragraph 3 refers to ______.", "why": "'buys land and holds it permanently' - it thay cho land.", "evidence": "A further model is the community land trust, which buys land and holds it permanently, selling or renting the homes above at prices linked to local incomes rather than to the open market.", "evVi": "Một mô hình khác là quỹ đất cộng đồng, nơi mua đất và giữ nó vĩnh viễn, bán hoặc cho thuê những ngôi nhà trên đó với giá gắn với thu nhập địa phương thay vì theo thị trường tự do."}, {"ans": 3, "opts": ["Deeply pessimistic, believing that no policy can make any real difference.", "Neutral and detached, presenting statistics without offering any judgement.", "Angry at developers, whom the author blames for the whole crisis.", "Cautiously optimistic, arguing that combined long-term action can work."], "q": "What is the author's attitude towards the housing problem?", "why": "Thái độ lạc quan thận trọng: 'the challenge is considerable, but it is not insoluble'.", "evidence": "The challenge is considerable, but it is not insoluble: where housing is treated as essential infrastructure, like transport or water, a roof within reach becomes a realistic goal rather than a slogan.", "evVi": "Thách thức là đáng kể, nhưng không phải không giải quyết được: nơi nào nhà ở được coi là hạ tầng thiết yếu, như giao thông hay nước, thì một mái nhà trong tầm với trở thành mục tiêu thực tế chứ không chỉ là khẩu hiệu."}], "text": "In many large cities, the price of a modest flat has risen far faster than ordinary wages. Young teachers, nurses and bus drivers increasingly live an hour or more from work, spending a growing share of their income simply to reach their jobs. Employers complain that they cannot recruit staff, while neighbourhoods that were once mixed and lively become the preserve of the wealthy. Housing, in other words, is no longer only a private concern; it shapes who can take part in city life at all.\n\nThe causes are tangled. Land in central districts is **scarce**, planning rules often limit the height and density of new buildings, and construction itself has become more expensive. At the same time, homes are treated as investments: flats may be bought and left empty, or let to tourists for a few nights at a time rather than to local families. When supply grows slowly while demand keeps rising, prices move beyond the reach of people on average salaries.\n\nCities have responded in different ways. Some require developers of large projects to include a proportion of homes at below-market rents, a policy known as inclusionary zoning. Others lease public land cheaply on condition that the homes built on it stay affordable for decades. Empty offices, left behind as working patterns change, are being converted into flats, although their deep floor plans and limited daylight make conversion harder than it first appears. A further model is the community land trust, which buys land and holds *it* permanently, selling or renting the homes above at prices linked to local incomes rather than to the open market.\n\nNone of these measures is a cure on its own, and each involves trade-offs. Strict requirements on developers may discourage building altogether, while cheap public land means less money for other services. Yet the evidence suggests that cities which combine several approaches, and sustain them over many years, can slow the rise in rents and keep a broader mix of residents. The challenge is considerable, but it is not insoluble: where housing is treated as essential infrastructure, like transport or water, a roof within reach becomes a realistic goal rather than a slogan.", "title": "A Roof Within Reach"}, "readingB": {"title": "Keeping Heritage Alive in a Changing Region", "text": "Across Southeast Asia, traditional crafts such as weaving, pottery and wood carving have been passed down through families for generations. Today, however, many of these skills are at risk. Young people increasingly leave villages for office jobs in the cities, and cheap factory-made goods often undercut the price of handmade products. When the last skilled maker in a community retires, a technique that took centuries to develop can disappear within a single generation.\n\nGovernments and community groups in several ASEAN countries are responding with programmes that treat heritage as **a living resource** rather than a museum piece. In some places, master artisans are paid to teach apprentices, so that traditional knowledge is formally recognised and rewarded. Elsewhere, digital archives record patterns, songs and oral histories before they are lost, making them available to students and designers anywhere in the region. Festivals, too, play a role: when a craft is celebrated publicly, younger residents are more likely to see *it* as something valuable rather than old-fashioned.\n\nTourism brings both opportunities and risks. Visitors willing to pay for authentic products can provide makers with a stable income, and cultural tourism is now an important part of the region's creative economy. Yet if products are simplified merely to suit tourist tastes, their original meaning may be lost. There are also concerns about who benefits: outside companies sometimes copy traditional designs without permission or payment, leaving the communities that created them with little reward.\n\nThe challenge, therefore, is not simply to preserve the past unchanged. Heritage survives best when it can adapt - when a woven pattern appears on a modern bag, or a folk melody is sampled in a new song - while the communities behind it retain control over how it is used. If that balance can be struck, cultural heritage may do more than remind the region of where it came from; it may also help shape where it goes next.", "items": [{"q": "What is the main idea of the passage?", "opts": ["Traditional crafts should be kept in museums to protect them from change and outside influence.", "Tourism is the main cause of the decline of traditional skills in the region today.", "ASEAN heritage is threatened, but it can survive if communities adapt and keep control.", "Young people in Southeast Asia have lost all interest in their cultural roots and traditions."], "ans": 2, "why": "Ý chính: di sản bị đe doạ nhưng sống được nếu thích ứng và cộng đồng giữ quyền kiểm soát, đoạn cuối.", "evidence": "Heritage survives best when it can adapt - when a woven pattern appears on a modern bag, or a folk melody is sampled in a new song - while the communities behind it retain control over how it is used.", "evVi": "Di sản tồn tại tốt nhất khi nó có thể thích ứng - khi một hoạ tiết dệt xuất hiện trên chiếc túi hiện đại, hay một giai điệu dân ca được phối vào bài hát mới - trong khi cộng đồng đứng sau nó vẫn giữ quyền kiểm soát cách nó được sử dụng."}, {"q": "According to paragraph 1, traditional skills are at risk mainly because", "opts": ["fewer young people are learning them and handmade goods struggle to compete on price", "governments have banned the sale of handmade products in cities and large towns across the region", "factory goods are of higher quality and more durable than handmade alternatives on the market", "master artisans refuse to teach anyone outside their own families or local communities"], "ans": 0, "why": "Đoạn 1: người trẻ bỏ làng lên thành phố, hàng nhà máy rẻ 'undercut the price of handmade products'.", "evidence": "Young people increasingly leave villages for office jobs in the cities, and cheap factory-made goods often undercut the price of handmade products.", "evVi": "Người trẻ ngày càng rời làng để làm công việc văn phòng ở thành phố, và hàng hoá sản xuất tại nhà máy giá rẻ thường bán rẻ hơn sản phẩm thủ công."}, {"q": "It can be inferred from paragraph 3 that the author believes tourism", "opts": ["should be discouraged in areas with traditional crafts until stronger protections are in place", "has already destroyed the meaning of most traditional designs sold to visitors in the region", "matters less to the creative economy than digital archives and online exhibitions do today", "is beneficial only when local communities share fairly in its rewards"], "ans": 3, "why": "Suy luận đoạn 3: du lịch tốt khi thợ có thu nhập ổn định, xấu khi công ty ngoài sao chép không trả tiền.", "evidence": "There are also concerns about who benefits: outside companies sometimes copy traditional designs without permission or payment, leaving the communities that created them with little reward.", "evVi": "Cũng có những lo ngại về việc ai được hưởng lợi: các công ty bên ngoài đôi khi sao chép thiết kế truyền thống mà không xin phép hay trả tiền, khiến cộng đồng tạo ra chúng nhận được rất ít lợi ích."}, {"q": "The phrase \"a living resource rather than a museum piece\" in paragraph 2 suggests that heritage should be", "opts": ["stored safely where visitors can look at it but not touch it", "kept in use and developed, not simply preserved unchanged", "sold to museums in other countries for a fair price", "recorded digitally and then allowed to disappear naturally"], "ans": 1, "why": "'Living resource' đối lập 'museum piece': di sản cần được dùng và phát triển tiếp.", "evidence": "Governments and community groups in several ASEAN countries are responding with programmes that treat heritage as a living resource rather than a museum piece.", "evVi": "Chính phủ và các nhóm cộng đồng ở một số nước ASEAN đang ứng phó bằng các chương trình coi di sản là một nguồn tài nguyên sống chứ không phải vật trưng bày trong bảo tàng."}, {"q": "The word *it* in paragraph 2 refers to", "opts": ["a festival", "a digital archive", "a craft", "traditional knowledge"], "ans": 2, "why": "'see it as something valuable' - it chỉ nghề thủ công (a craft) được tôn vinh ở lễ hội.", "evidence": "Festivals, too, play a role: when a craft is celebrated publicly, younger residents are more likely to see it as something valuable rather than old-fashioned.", "evVi": "Lễ hội cũng đóng một vai trò: khi một nghề thủ công được tôn vinh công khai, cư dân trẻ có xu hướng nhìn nhận nó là điều đáng quý thay vì lỗi thời."}, {"q": "Which of the following is NOT mentioned as a way of protecting heritage?", "opts": ["Paying master artisans to train apprentices in traditional techniques", "Recording patterns and oral histories in digital archives for students", "Celebrating crafts and traditional skills at public festivals", "Requiring tourists to buy only certified handmade products"], "ans": 3, "why": "Đoạn 2 nhắc đào tạo, lưu trữ số, lễ hội; không nhắc bắt khách mua hàng chứng nhận.", "evidence": "In some places, master artisans are paid to teach apprentices, so that traditional knowledge is formally recognised and rewarded. Elsewhere, digital archives record patterns, songs and oral histories before they are lost, making them available to students and designers anywhere in the region. Festivals, too, play a role: when a craft is celebrated publicly, younger residents are more likely to see it as something valuable rather than old-fashioned.", "evVi": "Ở một số nơi, các nghệ nhân bậc thầy được trả tiền để dạy học trò, để kiến thức truyền thống được công nhận và tưởng thưởng chính thức. Ở nơi khác, kho lưu trữ số ghi lại hoạ tiết, bài hát và lịch sử truyền miệng trước khi chúng biến mất, giúp học sinh và nhà thiết kế khắp khu vực tiếp cận được. Lễ hội cũng đóng một vai trò: khi một nghề thủ công được tôn vinh công khai, cư dân trẻ có xu hướng nhìn nhận nó là điều đáng quý thay vì lỗi thời."}]}, "transformation": [{"from": "The city had rarely experienced such a severe heatwave before that summer.", "given": "Rarely", "keyword": null, "model": "Rarely had the city experienced such a severe heatwave before that summer.", "why": "Đảo ngữ với trạng từ phủ định Rarely + had + S + V3."}, {"from": "Because she had lived in the old quarter for decades, she knew every alley by heart.", "given": "Having", "keyword": null, "model": "Having lived in the old quarter for decades, she knew every alley by heart.", "why": "Mệnh đề phân từ hoàn thành Having + V3 chỉ hành động trước."}, {"from": "The new metro line, not the bus network, transformed commuting in the capital.", "given": "It was", "keyword": null, "model": "It was the new metro line, not the bus network, that transformed commuting in the capital.", "why": "Câu chẻ It was + thành phần nhấn mạnh + that + phần còn lại."}, {"from": "People expect the heritage centre to be completed before the ASEAN summit.", "given": "The heritage centre", "keyword": "EXPECTED", "model": "The heritage centre is expected to be completed before the ASEAN summit.", "why": "Bị động với động từ tường thuật: be expected + to be + V3."}, {"from": "\"The council should plant more trees along the river,\" the residents said.", "given": "The residents suggested", "keyword": null, "model": "The residents suggested that the council (should) plant more trees along the river.", "why": "Suggest that + S + (should) + V nguyên mẫu (subjunctive)."}, {"from": "If it had not been for the volunteers, the festival would have been cancelled.", "given": "Had it", "keyword": null, "model": "Had it not been for the volunteers, the festival would have been cancelled.", "why": "Đảo ngữ điều kiện loại 3: Had + S + V3 thay cho If."}]}, "VOCAB": {"concrete": {"ipa": "/ˈkɒŋkriːt/", "en": "hard building material of cement and stones", "vn": "bê tông"}, "asphalt": {"ipa": "/ˈæsfælt/", "en": "black material used for road surfaces", "vn": "nhựa đường"}, "soaking into": {"ipa": "/ˈsəʊkɪŋ ˈɪntuː/", "en": "being absorbed slowly into something", "vn": "thấm vào"}, "drains": {"ipa": "/dreɪnz/", "en": "pipes or channels carrying away water", "vn": "cống thoát nước"}, "overflow": {"ipa": "/ˌəʊvəˈfləʊ/", "en": "flow over the edge of something", "vn": "tràn"}, "so-called": {"ipa": "/ˌsəʊ ˈkɔːld/", "en": "named in this way, perhaps wrongly", "vn": "cái gọi là"}, "sponge cities": {"ipa": "/spʌndʒ ˈsɪtiz/", "en": "cities designed to absorb rainwater naturally", "vn": "thành phố bọt biển"}, "wetlands": {"ipa": "/ˈwetlændz/", "en": "land areas covered with shallow water", "vn": "vùng đất ngập nước"}, "permeable": {"ipa": "/ˈpɜːmiəbl/", "en": "allowing water to pass through", "vn": "thấm nước được"}, "pavements": {"ipa": "/ˈpeɪvmənts/", "en": "paths at the side of roads", "vn": "vỉa hè"}, "absorb": {"ipa": "/əbˈzɔːb/", "en": "take in liquid or energy", "vn": "hấp thụ"}, "reservoirs": {"ipa": "/ˈrezəvwɑːz/", "en": "places where water is stored", "vn": "hồ chứa, bể chứa"}, "releasing": {"ipa": "/rɪˈliːsɪŋ/", "en": "letting something out gradually", "vn": "xả ra, giải phóng"}, "flushing": {"ipa": "/ˈflʌʃɪŋ/", "en": "cleaning with a flow of water", "vn": "xả nước"}, "tree-lined": {"ipa": "/ˈtriː laɪnd/", "en": "with trees along both sides", "vn": "có cây hai bên"}, "channels": {"ipa": "/ˈtʃænlz/", "en": "narrow passages for water to flow", "vn": "kênh, rãnh nước"}, "admittedly": {"ipa": "/ədˈmɪtɪdli/", "en": "used to accept something is true", "vn": "phải thừa nhận rằng"}, "converting": {"ipa": "/kənˈvɜːtɪŋ/", "en": "changing something into another form", "vn": "chuyển đổi"}, "maintained": {"ipa": "/meɪnˈteɪnd/", "en": "kept in good condition", "vn": "được bảo trì"}, "pilot district": {"ipa": "/ˈpaɪlət ˈdɪstrɪkt/", "en": "test area for a new scheme", "vn": "khu vực thí điểm"}, "noticeably": {"ipa": "/ˈnəʊtɪsəbli/", "en": "in a way that is easily seen", "vn": "rõ rệt"}, "encouraging": {"ipa": "/ɪnˈkʌrɪdʒɪŋ/", "en": "giving hope that things will improve", "vn": "đáng khích lệ"}, "founders": {"ipa": "/ˈfaʊndəz/", "en": "people who start a business", "vn": "nhà sáng lập"}, "mentors": {"ipa": "/ˈmentɔːz/", "en": "experienced people who advise others", "vn": "người cố vấn"}, "funding": {"ipa": "/ˈfʌndɪŋ/", "en": "money provided for a purpose", "vn": "nguồn vốn, tài trợ"}, "start-ups": {"ipa": "/ˈstɑːt ʌps/", "en": "new small businesses", "vn": "công ty khởi nghiệp"}, "misjudge": {"ipa": "/ˌmɪsˈdʒʌdʒ/", "en": "judge something wrongly", "vn": "đánh giá sai"}, "accounting": {"ipa": "/əˈkaʊntɪŋ/", "en": "recording and managing money in business", "vn": "kế toán"}, "simplifying": {"ipa": "/ˈsɪmplɪfaɪɪŋ/", "en": "making something easier to understand or do", "vn": "đơn giản hoá"}, "customs": {"ipa": "/ˈkʌstəmz/", "en": "taxes and checks on imported goods", "vn": "hải quan"}, "barriers": {"ipa": "/ˈbæriəz/", "en": "things that prevent progress or movement", "vn": "rào cản"}, "entrepreneurs": {"ipa": "/ˌɒntrəprəˈnɜːz/", "en": "people who start businesses and take risks", "vn": "doanh nhân khởi nghiệp"}, "regionally": {"ipa": "/ˈriːdʒənəli/", "en": "across a whole region", "vn": "theo quy mô khu vực"}, "handmade": {"ipa": "/ˌhændˈmeɪd/", "en": "made by hand, not by machine", "vn": "làm thủ công"}, "delivery services": {"ipa": "/dɪˈlɪvəri ˈsɜːvɪsɪz/", "en": "companies that transport goods to buyers", "vn": "dịch vụ giao hàng"}, "run out of": {"ipa": "/rʌn aʊt ɒv/", "en": "use all of something, have none left", "vn": "cạn, hết"}, "modest": {"ipa": "/ˈmɒdɪst/", "en": "not large or expensive", "vn": "khiêm tốn, vừa phải"}, "wages": {"ipa": "/ˈweɪdʒɪz/", "en": "money paid regularly for work", "vn": "tiền lương"}, "income": {"ipa": "/ˈɪnkʌm/", "en": "money received regularly", "vn": "thu nhập"}, "recruit": {"ipa": "/rɪˈkruːt/", "en": "find and hire new employees", "vn": "tuyển dụng"}, "preserve of the wealthy": {"ipa": "/prɪˈzɜːv ɒv ðə ˈwelθi/", "en": "place only rich people can enjoy", "vn": "nơi chỉ dành cho người giàu"}, "tangled": {"ipa": "/ˈtæŋɡld/", "en": "complicated and difficult to separate", "vn": "rối rắm, phức tạp"}, "density": {"ipa": "/ˈdensəti/", "en": "how many people live in an area", "vn": "mật độ"}, "investments": {"ipa": "/ɪnˈvestmənts/", "en": "things bought to make profit later", "vn": "khoản đầu tư"}, "let": {"ipa": "/let/", "en": "rent out a property to someone", "vn": "cho thuê"}, "supply": {"ipa": "/səˈplaɪ/", "en": "amount of something available", "vn": "nguồn cung"}, "demand": {"ipa": "/dɪˈmɑːnd/", "en": "desire or need for something", "vn": "nhu cầu, cầu"}, "developers": {"ipa": "/dɪˈveləpəz/", "en": "companies that build houses or buildings", "vn": "chủ đầu tư xây dựng"}, "proportion": {"ipa": "/prəˈpɔːʃn/", "en": "part or share of a whole", "vn": "tỷ lệ, phần"}, "below-market rents": {"ipa": "/bɪˌləʊ ˈmɑːkɪt rents/", "en": "rents cheaper than normal market price", "vn": "giá thuê dưới giá thị trường"}, "inclusionary zoning": {"ipa": "/ɪnˈkluːʒənəri ˈzəʊnɪŋ/", "en": "rules requiring affordable homes in developments", "vn": "quy hoạch bắt buộc nhà giá rẻ"}, "lease": {"ipa": "/liːs/", "en": "rent land or property for a period", "vn": "cho thuê dài hạn"}, "affordable": {"ipa": "/əˈfɔːdəbl/", "en": "cheap enough for ordinary people", "vn": "vừa túi tiền"}, "converted into": {"ipa": "/kənˈvɜːtɪd ˈɪntuː/", "en": "changed into a different form or use", "vn": "được chuyển đổi thành"}, "floor plans": {"ipa": "/flɔː plænz/", "en": "designs showing room layout inside", "vn": "mặt bằng, sơ đồ phòng"}, "community land trust": {"ipa": "/kəˈmjuːnəti lænd trʌst/", "en": "organisation holding land for community benefit", "vn": "quỹ đất cộng đồng"}, "permanently": {"ipa": "/ˈpɜːmənəntli/", "en": "for all time, without ending", "vn": "vĩnh viễn, lâu dài"}, "open market": {"ipa": "/ˈəʊpən ˈmɑːkɪt/", "en": "free market without price controls", "vn": "thị trường tự do"}, "trade-offs": {"ipa": "/ˈtreɪd ɒfs/", "en": "balances between opposing advantages", "vn": "sự đánh đổi"}, "strict": {"ipa": "/strɪkt/", "en": "demanding exact obedience to rules", "vn": "nghiêm ngặt"}, "discourage": {"ipa": "/dɪsˈkʌrɪdʒ/", "en": "make someone less willing to do something", "vn": "làm nản, ngăn cản"}, "altogether": {"ipa": "/ˌɔːltəˈɡeðə/", "en": "completely, in total", "vn": "hoàn toàn"}, "sustain": {"ipa": "/səˈsteɪn/", "en": "keep something going over time", "vn": "duy trì"}, "broader mix": {"ipa": "/ˈbrɔːdə mɪks/", "en": "wider variety of different people", "vn": "sự đa dạng hơn"}, "considerable": {"ipa": "/kənˈsɪdərəbl/", "en": "large in size or importance", "vn": "đáng kể"}, "insoluble": {"ipa": "/ɪnˈsɒljəbl/", "en": "impossible to solve", "vn": "không thể giải quyết"}, "essential infrastructure": {"ipa": "/ɪˈsenʃl ˈɪnfrəstrʌktʃə/", "en": "basic systems a city needs", "vn": "hạ tầng thiết yếu"}, "slogan": {"ipa": "/ˈsləʊɡən/", "en": "short phrase used for publicity", "vn": "khẩu hiệu"}, "weaving": {"ipa": "/ˈwiːvɪŋ/", "en": "making cloth by crossing threads", "vn": "dệt"}, "pottery": {"ipa": "/ˈpɒtəri/", "en": "objects made from baked clay", "vn": "đồ gốm"}, "wood carving": {"ipa": "/wʊd ˈkɑːvɪŋ/", "en": "cutting designs into wood", "vn": "chạm khắc gỗ"}, "passed down": {"ipa": "/pɑːst daʊn/", "en": "given from older to younger generations", "vn": "truyền lại"}, "generations": {"ipa": "/ˌdʒenəˈreɪʃnz/", "en": "groups of people born around same time", "vn": "thế hệ"}, "at risk": {"ipa": "/ət rɪsk/", "en": "in danger of being lost", "vn": "có nguy cơ biến mất"}, "factory-made": {"ipa": "/ˈfæktəri meɪd/", "en": "produced in factories, not by hand", "vn": "sản xuất công nghiệp"}, "undercut": {"ipa": "/ˌʌndəˈkʌt/", "en": "sell cheaper than competitors", "vn": "bán rẻ hơn để cạnh tranh"}, "skilled": {"ipa": "/skɪld/", "en": "having special training or ability", "vn": "lành nghề, có tay nghề"}, "technique": {"ipa": "/tekˈniːk/", "en": "special method of doing something", "vn": "kỹ thuật"}, "centuries": {"ipa": "/ˈsentʃəriz/", "en": "periods of one hundred years", "vn": "nhiều thế kỷ"}, "heritage": {"ipa": "/ˈherɪtɪdʒ/", "en": "traditions and culture from the past", "vn": "di sản"}, "museum piece": {"ipa": "/mjuˈziːəm piːs/", "en": "object kept only for display", "vn": "hiện vật bảo tàng"}, "master artisans": {"ipa": "/ˈmɑːstə ˌɑːtɪˈzænz/", "en": "highly skilled traditional craftspeople", "vn": "nghệ nhân bậc thầy"}, "apprentices": {"ipa": "/əˈprentɪsɪz/", "en": "people learning a skill from experts", "vn": "học nghề, đệ tử"}, "formally recognised": {"ipa": "/ˈfɔːməli ˈrekəɡnaɪzd/", "en": "officially accepted and valued", "vn": "được công nhận chính thức"}, "digital archives": {"ipa": "/ˈdɪdʒɪtl ˈɑːkaɪvz/", "en": "electronic collections of records", "vn": "kho lưu trữ số"}, "oral histories": {"ipa": "/ˈɔːrəl ˈhɪstriz/", "en": "spoken accounts of past events", "vn": "lịch sử truyền miệng"}, "authentic": {"ipa": "/ɔːˈθentɪk/", "en": "real and original, not copied", "vn": "chính gốc, đích thực"}, "stable income": {"ipa": "/ˈsteɪbl ˈɪnkʌm/", "en": "regular reliable money earned", "vn": "thu nhập ổn định"}, "cultural tourism": {"ipa": "/ˈkʌltʃərəl ˈtʊərɪzəm/", "en": "travel to experience local culture", "vn": "du lịch văn hoá"}, "creative economy": {"ipa": "/kriˈeɪtɪv ɪˈkɒnəmi/", "en": "industries based on culture and creativity", "vn": "kinh tế sáng tạo"}, "simplified": {"ipa": "/ˈsɪmplɪfaɪd/", "en": "made simpler, with details removed", "vn": "bị đơn giản hoá"}, "merely": {"ipa": "/ˈmɪəli/", "en": "only, and nothing more", "vn": "chỉ đơn thuần"}, "preserve": {"ipa": "/prɪˈzɜːv/", "en": "keep something safe from harm", "vn": "bảo tồn"}, "unchanged": {"ipa": "/ʌnˈtʃeɪndʒd/", "en": "staying exactly the same", "vn": "không thay đổi"}, "adapt": {"ipa": "/əˈdæpt/", "en": "change to suit new conditions", "vn": "thích ứng"}, "woven": {"ipa": "/ˈwəʊvn/", "en": "made by crossing threads together", "vn": "được dệt"}, "folk melody": {"ipa": "/fəʊk ˈmelədi/", "en": "traditional tune of a community", "vn": "giai điệu dân gian"}, "sampled": {"ipa": "/ˈsɑːmpld/", "en": "reused part of a recording in new music", "vn": "được lấy mẫu nhạc"}, "retain control": {"ipa": "/rɪˈteɪn kənˈtrəʊl/", "en": "keep power over something", "vn": "giữ quyền kiểm soát"}, "balance can be struck": {"ipa": "/ˈbæləns kən bi strʌk/", "en": "a fair compromise can be reached", "vn": "đạt được sự cân bằng"}, "left standing": {"ipa": "/ˈstændɪŋ ˈwɔːtə/", "en": "left without flowing or moving", "vn": "bị để đọng lại"}}};
+var LETTERS = ["A","B","C","D"];
+var LS_BASE = "mock_k11chuyen_v1";
+var LS_ID = "";
+try { LS_ID = sessionStorage.getItem(LS_BASE + "__id") || ""; } catch(e) {}
+var LS = LS_ID ? LS_BASE + "@" + LS_ID : LS_BASE;
+var state = { solved:{}, zoom:100 };
+try {
+  var saved = JSON.parse(localStorage.getItem(LS) || "null");
+  if (!saved && LS_ID && !localStorage.getItem(LS_BASE + "__migrated")) {
+    saved = JSON.parse(localStorage.getItem(LS_BASE) || "null");
+    if (saved) localStorage.setItem(LS, JSON.stringify(saved));
+    localStorage.setItem(LS_BASE + "__migrated", "1");
+  }
+  if (saved) state = { solved:saved.solved || {}, zoom:saved.zoom || 100 };
+} catch(e) {}
+function save(){ try { localStorage.setItem(LS, JSON.stringify(state)); } catch(e) {} }
+window.addEventListener("message", function(ev){
+  var d = ev.data;
+  if (!d || d.type !== "hw-hello" || !d.code) return;
+  var code = String(d.code);
+  if (code === LS_ID) return;
+  try { sessionStorage.setItem(LS_BASE + "__id", code); } catch(e) {}
+  location.reload();
+});
+var SECTIONS = []; var totalItems = 0;
+function el(tag, cls, text){ var e=document.createElement(tag); if(cls)e.className=cls; if(text!=null)e.textContent=text; return e; }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+function section(id, title, range){
+  var sec = el("section"); sec.id = id;
+  var head = el("div","sec-head");
+  head.appendChild(el("h2",null,title));
+  if (range) head.appendChild(el("span","range",range));
+  sec.appendChild(head);
+  document.getElementById("main").appendChild(sec);
+  SECTIONS.push({id:id, title:title, total:0, keys:[]});
+  return sec;
+}
+function register(key){ var c=SECTIONS[SECTIONS.length-1]; c.total++; c.keys.push(key); totalItems++; }
+function mcqCard(item, key, num, stemText, passageEl){
+  register(key);
+  var card = el("div","q");
+  var showBtn = el("button","show-btn","Show"); showBtn.type="button";
+  card.appendChild(showBtn);
+  if (item.evidence && passageEl){
+    var evBtn = el("button","ev-btn","?"); evBtn.type="button";
+    evBtn.title = "Highlight câu chứa đáp án";
+    evBtn.addEventListener("click",function(){ highlightEvidence(passageEl, item); });
+    card.appendChild(evBtn);
+  }
+  var stem = el("p","stem");
+  stem.appendChild(el("span","num",String(num)));
+  stem.appendChild(document.createTextNode(stemText));
+  card.appendChild(stem);
+  if (item.items){
+    item.items.forEach(function(t){ var p=el("p",null,t); p.style.margin="2px 0 2px 44px"; card.appendChild(p); });
+  }
+  var opts = el("div","opts"); opts.style.marginTop = "12px";
+  item.opts.forEach(function(opt,i){
+    var b = el("button","opt"); b.type="button";
+    b.appendChild(el("span","letter",LETTERS[i]+"."));
+    b.appendChild(el("span",null,opt));
+    b.addEventListener("click",function(){
+      if (state.solved[key] || card.classList.contains("shown")) return;
+      if (i === item.ans){
+        state.solved[key]=true; save();
+        card.classList.add("solved"); b.classList.add("correct");
+        opts.querySelectorAll(".opt").forEach(function(o){ o.disabled=true; });
+        updateScore();
+      } else {
+        b.classList.add("wrong");
+        setTimeout(function(){ b.classList.remove("wrong"); }, 700);
+      }
+    });
+    opts.appendChild(b);
+  });
+  card.appendChild(opts);
+  if (item.why){ var t=el("p","tag"); t.appendChild(el("span",null,item.why)); card.appendChild(t); }
+  showBtn.addEventListener("click",function(){
+    if (state.solved[key]) return;
+    card.classList.add("shown");
+    opts.children[item.ans].classList.add("correct");
+    opts.querySelectorAll(".opt").forEach(function(o){ o.disabled=true; });
+  });
+  if (state.solved[key]){
+    card.classList.add("solved");
+    opts.children[item.ans].classList.add("correct");
+    opts.querySelectorAll(".opt").forEach(function(o){ o.disabled=true; });
+  }
+  return card;
+}
+var VOCAB_KEYS = Object.keys(DATA.VOCAB).sort(function(a,b){ return b.length-a.length; });
+var VOCAB_RE = new RegExp("\\b(" + VOCAB_KEYS.map(function(k){
+  return k.split("").map(function(c){ return ".*+?^${}()|[]".indexOf(c) >= 0 ? String.fromCharCode(92) + c : c; }).join("");
+}).join("|") + ")\\b", "gi");
+function markVocab(root){
+  var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  var nodes = [];
+  while (walker.nextNode()){
+    var n = walker.currentNode;
+    if (n.parentElement.closest(".blank")) continue;
+    nodes.push(n);
+  }
+  nodes.forEach(function(node){
+    var text = node.textContent, m, last = 0, frag = null;
+    VOCAB_RE.lastIndex = 0;
+    while ((m = VOCAB_RE.exec(text)) !== null){
+      if (!frag) frag = document.createDocumentFragment();
+      if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+      var span = el("span","vocab",m[0]);
+      span.dataset.word = m[0].toLowerCase();
+      span.addEventListener("click",function(){ showVocab(this.dataset.word, this.textContent); });
+      frag.appendChild(span);
+      last = m.index + m[0].length;
+    }
+    if (frag){
+      if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+      node.replaceWith(frag);
+    }
+  });
+}
+function showVocab(key, surface){
+  var v = DATA.VOCAB[key]; if (!v) return;
+  var modal = el("div","ev-modal");
+  var box = el("div","ev-box");
+  box.appendChild(el("p","v-word",surface));
+  box.appendChild(el("p","v-ipa",v.ipa));
+  box.appendChild(el("p","ev-en",v.en));
+  box.appendChild(el("p","ev-vi",v.vn));
+  var close = el("button","btn","Đóng"); close.type="button";
+  close.addEventListener("click",function(){ modal.remove(); });
+  box.appendChild(close);
+  modal.appendChild(box);
+  modal.addEventListener("click",function(e){ if (e.target === modal) modal.remove(); });
+  document.body.appendChild(modal);
+}
+function passageCard(text){
+  var card = el("div","passage");
+  text.split(/\n\n+/).forEach(function(par){
+    var p = el("p");
+    p.innerHTML = esc(par)
+      .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+      .replace(/\*([^*]+)\*/g, "<i>$1</i>")
+      .replace(/\((\d+)\) ______/g, '<span class="blank">($1) ______</span>');
+    card.appendChild(p);
+  });
+  markVocab(card);
+  return card;
+}
+var s = section("arrangement","A. Arrangement","Questions 1-6");
+DATA.A.arrangement.forEach(function(it,i){ s.appendChild(mcqCard(it,"ar-"+i,i+1,"Choose the best arrangement.")); });
+[["clozeA","B. Cloze A",DATA.A.clozeA,7],["clozeB","C. Cloze B",DATA.A.clozeB,15]].forEach(function(cfg){
+  var sec = section(cfg[0], cfg[1]+" - "+cfg[2].title, "Questions "+cfg[3]+"-"+(cfg[3]+cfg[2].items.length-1));
+  var cols = el("div","cloze-cols");
+  cols.appendChild(passageCard(cfg[2].text));
+  var qs = el("div");
+  cfg[2].items.forEach(function(it,i){ qs.appendChild(mcqCard(it,cfg[0]+"-"+i,cfg[3]+i,"Question "+(cfg[3]+i)+".")); });
+  cols.appendChild(qs); sec.appendChild(cols);
+});
+[["readingA","D. Reading A",DATA.B.readingA,22],["readingB","E. Reading B",DATA.B.readingB,29]].forEach(function(cfg){
+  var sec = section(cfg[0], cfg[1]+" - "+cfg[2].title, "Questions "+cfg[3]+"-"+(cfg[3]+cfg[2].items.length-1));
+  var cols = el("div","cloze-cols");
+  var pc = passageCard(cfg[2].text);
+  cols.appendChild(pc);
+  var qs = el("div");
+  cfg[2].items.forEach(function(it,i){ qs.appendChild(mcqCard(it,cfg[0]+"-"+i,cfg[3]+i,it.q,pc)); });
+  cols.appendChild(qs); sec.appendChild(cols);
+});
+s = section("transformation","F. Transformation","Questions 35-40");
+DATA.B.transformation.forEach(function(it,i){
+  var key = "tr-"+i; register(key);
+  var card = el("div","q");
+  var stem = el("p","stem");
+  stem.appendChild(el("span","num",String(35+i)));
+  stem.appendChild(document.createTextNode(it.from + (it.keyword ? "  ("+it.keyword+")" : "")));
+  card.appendChild(stem);
+  var row = el("div","rw-row");
+  row.appendChild(el("span","rw-given",it.given));
+  var input = el("input","rw-input"); input.type="text"; input.placeholder="viết phần còn lại...";
+  row.appendChild(input);
+  var show = el("button","btn","Show câu mẫu"); show.type="button";
+  show.addEventListener("click",function(){
+    card.classList.add("shown");
+    if (!state.solved[key]){ state.solved[key]=true; save(); updateScore(); }
+  });
+  row.appendChild(show);
+  card.appendChild(row);
+  card.appendChild(el("p","rw-model",it.model + "  -  " + it.why));
+  if (state.solved[key]) card.classList.add("shown");
+  s.appendChild(card);
+});
+function clearEvidence(){
+  document.querySelectorAll(".evhl").forEach(function(s){
+    s.replaceWith(document.createTextNode(s.textContent));
+  });
+}
+function highlightEvidence(passageEl, item){
+  clearEvidence();
+  var walker = document.createTreeWalker(passageEl, NodeFilter.SHOW_TEXT);
+  var nodes = [], full = "";
+  while (walker.nextNode()){ nodes.push(walker.currentNode); full += walker.currentNode.textContent; }
+  var at = full.indexOf(item.evidence);
+  if (at < 0) return;
+  var end = at + item.evidence.length, pos = 0, first = null;
+  nodes.forEach(function(node){
+    var start = pos, stop = pos + node.textContent.length; pos = stop;
+    if (stop <= at || start >= end) return;
+    var s = Math.max(at, start) - start, e = Math.min(end, stop) - start;
+    var range = document.createRange();
+    range.setStart(node, s); range.setEnd(node, e);
+    var span = el("span","evhl");
+    try { range.surroundContents(span); } catch(err){ return; }
+    if (!first) first = span;
+    span.addEventListener("click",function(){ showEvModal(item); });
+  });
+  if (first){
+    var pane = passageEl;
+    pane.scrollTop = Math.max(0, first.offsetTop - pane.offsetTop - 60);
+    if (first.scrollIntoView) first.scrollIntoView({block:"nearest", behavior:"smooth"});
+  }
+}
+function showEvModal(item){
+  var modal = el("div","ev-modal");
+  var box = el("div","ev-box");
+  box.appendChild(el("p","ev-en",item.evidence));
+  box.appendChild(el("p","ev-vi",item.evVi));
+  var close = el("button","btn","Đóng"); close.type="button";
+  close.addEventListener("click",function(){ modal.remove(); });
+  box.appendChild(close);
+  modal.appendChild(box);
+  modal.addEventListener("click",function(e){ if (e.target === modal) modal.remove(); });
+  document.body.appendChild(modal);
+}
+var nav = document.getElementById("nav");
+var MATTE = ["#dfe8dd","#f0e6d6","#dbe6f0","#eadfe8","#f6e3d8","#d9ece7"];
+SECTIONS.forEach(function(sec,i){
+  var a = el("a"); a.href = "#"+sec.id;
+  a.style.background = MATTE[i % MATTE.length];
+  a.appendChild(el("span",null,sec.title));
+  var n = el("span","n",""); n.id = "nav-"+sec.id;
+  a.appendChild(n);
+  nav.appendChild(a);
+});
+function updateScore(){
+  var done = 0;
+  SECTIONS.forEach(function(sec){
+    var d = sec.keys.filter(function(k){ return state.solved[k]; }).length;
+    done += d;
+    var n = document.getElementById("nav-"+sec.id);
+    if (n) n.textContent = d+"/"+sec.total;
+  });
+  document.getElementById("count").textContent = done+"/"+totalItems;
+  document.getElementById("fill").style.width = (totalItems ? done/totalItems*100 : 0)+"%";
+}
+updateScore();
+function applyZoom(){ document.body.style.fontSize = (19*state.zoom/100)+"px"; }
+applyZoom();
+document.getElementById("zoomIn").addEventListener("click",function(){ state.zoom=Math.min(180,state.zoom+10); save(); applyZoom(); });
+document.getElementById("zoomOut").addEventListener("click",function(){ state.zoom=Math.max(70,state.zoom-10); save(); applyZoom(); });
+var resetBtn = document.getElementById("resetBtn");
+resetBtn.addEventListener("click",function(){
+  if (!resetBtn.classList.contains("armed")){
+    resetBtn.classList.add("armed"); resetBtn.textContent = "Bấm nữa để xoá";
+    setTimeout(function(){ resetBtn.classList.remove("armed"); resetBtn.textContent="Làm lại"; }, 3000);
+    return;
+  }
+  state = { solved:{}, zoom:state.zoom }; save();
+  location.reload();
+});
+</script>
+</body>
+</html>
