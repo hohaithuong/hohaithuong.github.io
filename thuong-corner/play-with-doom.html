@@ -1490,6 +1490,7 @@ function askedQuestionTexts(st){
 }
 function questionBlocked(st, key, seenTexts){
   if(st.asked[key]) return true;
+  if(geoBlocked(st, key)) return true;
   var q = QMAP[key];
   if(q && seenTexts && seenTexts[normQuestionText(q.text)]) return true;
   for(var i = 0; i < QUESTION_SYNONYMS.length; i++){
@@ -1498,6 +1499,92 @@ function questionBlocked(st, key, seenTexts){
       for(var j = 0; j < group.length; j++){
         if(st.asked[group[j]]) return true;
       }
+    }
+  }
+  return false;
+}
+
+/* Logical geography: once the player firmly confirms a place, Doom
+   must not ask about places that contradict it or repeat what it
+   already implies. Yes Asia -> no Europe/Africa/America questions.
+   Yes Japan -> no other country, no continent question at all.
+   No Asia -> no Japan/China/Vietnam questions. Only firm Yes/No
+   answers (not Probably) lock the map, so a shaky answer can still
+   be corrected by later questions. */
+var GEO_CONTINENTS = ["asia","europe","africa","namerica","samerica","oceania","america"];
+var GEO_COUNTRY = {
+  cambodia:"asia", china:"asia", india:"asia", indonesia:"asia", japan:"asia",
+  korea:"asia", malaysia:"asia", myanmar:"asia", nepal:"asia", pakistan:"asia",
+  singapore:"asia", taiwan:"asia", thai:"asia", thailand:"asia", viet:"asia",
+  israel:"asia", dubai:"asia",
+  austria:"europe", belgium:"europe", croatia:"europe", czech:"europe",
+  denmark:"europe", france:"europe", germany:"europe", greece:"europe",
+  iceland:"europe", ireland:"europe", italy:"europe", norway:"europe",
+  poland:"europe", portugal:"europe", spain:"europe", sweden:"europe",
+  switzerland:"europe", ukraine:"europe",
+  egypt:"africa", kenya:"africa", madagascar:"africa", morocco:"africa",
+  nigeria:"africa", tanzania:"africa",
+  canada:"namerica", mexico:"namerica", usa:"namerica",
+  argentina:"samerica", brazil:"samerica", chile:"samerica",
+  colombia:"samerica", peru:"samerica",
+  australia:"oceania", zealand:"oceania"
+};
+var GEO_CITY = {
+  hanoi:"viet", hue:"viet", lat:"viet", ninh:"viet", sichuan:"china",
+  hongkong:"china", barcelona:"spain", paris:"france", moscow:"russia",
+  california:"usa", utah:"usa"
+};
+function geoContinentOf(key){
+  if(GEO_COUNTRY[key]) return GEO_COUNTRY[key];
+  if(GEO_CITY[key]) return GEO_COUNTRY[GEO_CITY[key]] || null;
+  return null;
+}
+function geoCompatible(a, b){
+  if(a === b) return true;
+  if(a === "america" && (b === "namerica" || b === "samerica")) return true;
+  if(b === "america" && (a === "namerica" || a === "samerica")) return true;
+  return false;
+}
+function geoBlocked(st, key){
+  var isCont = GEO_CONTINENTS.indexOf(key) !== -1;
+  var cont = geoContinentOf(key);
+  if(!isCont && !cont) return false;
+  var yes = [], no = [];
+  Object.keys(st.answers).forEach(function(k){
+    if(st.answers[k] >= 1) yes.push(k);
+    else if(st.answers[k] <= -1) no.push(k);
+  });
+  var i, k;
+  for(i = 0; i < yes.length; i++){
+    k = yes[i];
+    if(k === key) continue;
+    var kCont = geoContinentOf(k);
+    var kIsCont = GEO_CONTINENTS.indexOf(k) !== -1;
+    if(isCont){
+      if(kCont) return true; /* a confirmed country/city settles every continent question */
+      if(kIsCont && !geoCompatible(k, key)) return true;
+      if((k === "namerica" || k === "samerica") && key === "america") return true;
+    } else if(GEO_CITY[key]){
+      if(GEO_CITY[k]) return true; /* another confirmed city */
+      if(GEO_COUNTRY[k] && k !== GEO_CITY[key]) return true;
+      if(kIsCont && !geoCompatible(k, cont)) return true;
+    } else { /* country */
+      if(GEO_COUNTRY[k]) return true; /* another confirmed country */
+      if(GEO_CITY[k]) return true; /* a confirmed city settles the country question */
+      if(kIsCont && !geoCompatible(k, cont)) return true;
+    }
+  }
+  for(i = 0; i < no.length; i++){
+    k = no[i];
+    if(GEO_CONTINENTS.indexOf(k) === -1) {
+      if(GEO_CITY[key] && GEO_CITY[key] === k) return true; /* No Vietnam -> no Hanoi */
+      continue;
+    }
+    if(isCont){
+      if(k === "america" && (key === "namerica" || key === "samerica")) return true;
+    } else {
+      if(k === cont) return true; /* No Asia -> no Japan */
+      if(k === "america" && (cont === "namerica" || cont === "samerica")) return true;
     }
   }
   return false;
@@ -1525,8 +1612,8 @@ function pickQuestion(st){
     for(var j = 0; j < idx.yes.length; j++){ S[0] += probs[idx.yes[j]]; E[0] += plogp[idx.yes[j]]; }
     for(j = 0; j < idx.unknown.length; j++){ S[2] += probs[idx.unknown[j]]; E[2] += plogp[idx.unknown[j]]; }
     S[1] = Math.max(0, 1 - S[0] - S[2]); E[1] = totalE - E[0] - E[2];
-    if(S[0] < 0.0004 && S[2] < 0.02) return;
-    if(S[1] < 0.0004 && S[2] < 0.02) return;
+    if(S[0] < 0.005 && S[2] < 0.05) return;
+    if(S[1] < 0.005 && S[2] < 0.05) return;
     var after = 0;
     for(a = 0; a < idx.L[0].length; a++){
       var pa = 0;
