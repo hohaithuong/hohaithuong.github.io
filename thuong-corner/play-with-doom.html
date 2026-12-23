@@ -1420,7 +1420,7 @@ function runeTraits(name){
   return out;
 }
 var QUESTIONS = [], DB = [], QMAP = {};
-var MAX_QUESTIONS = 25;
+var MAX_QUESTIONS = 35;
 
 function newState(){
   return {
@@ -1470,6 +1470,38 @@ function buildQIndex(){
 /* The question that teaches most: expected information gain over
    all four answers, computed from the three groups (has it, has
    it not, unknown) so a whole book costs almost nothing. */
+/* Never ask the same question twice in one game. Some traits exist
+   under two keys with identical or near-identical wording (film/movie,
+   hair/longhair...), so dedupe by key, by normalized question text,
+   and by synonym group. */
+var QUESTION_SYNONYMS = [
+  ["eye","eyes"],["longhair","hair"],["thailand","thai"],
+  ["dog","dogfam"],["film","movie"],["gold","golden"]
+];
+function normQuestionText(s){
+  return String(s || "").toLowerCase().replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim();
+}
+function askedQuestionTexts(st){
+  var seen = {};
+  Object.keys(st.asked).forEach(function(k){
+    if(QMAP[k]) seen[normQuestionText(QMAP[k].text)] = true;
+  });
+  return seen;
+}
+function questionBlocked(st, key, seenTexts){
+  if(st.asked[key]) return true;
+  var q = QMAP[key];
+  if(q && seenTexts && seenTexts[normQuestionText(q.text)]) return true;
+  for(var i = 0; i < QUESTION_SYNONYMS.length; i++){
+    var group = QUESTION_SYNONYMS[i];
+    if(group.indexOf(key) !== -1){
+      for(var j = 0; j < group.length; j++){
+        if(st.asked[group[j]]) return true;
+      }
+    }
+  }
+  return false;
+}
 function pickQuestion(st){
   var probs = probabilities(st), i, a, g;
   var totalE = 0, sq = 0, plogp = new Array(DB.length);
@@ -1483,9 +1515,10 @@ function pickQuestion(st){
   var runeCost = eff <= 4 ? DOOM_TUNE.runeLate
                : eff <= 10 ? DOOM_TUNE.runeMid : DOOM_TUNE.runeEarly;
   var best = null, bestScore = -9, bestGain = 0, vague = vagueRate(st);
+  var seenTexts = askedQuestionTexts(st);
   QUESTIONS.forEach(function(q){
     var key = q[0];
-    if(st.asked[key]) return;
+    if(questionBlocked(st, key, seenTexts)) return;
     var idx = QINDEX[key];
     if(!idx) return;
     var S = [0, 0, 0], E = [0, 0, 0];
@@ -1521,6 +1554,13 @@ function answerIndex(value){
 }
 function applyAnswer(st, key, value){
   st.asked[key] = true;
+  var answeredText = QMAP[key] ? normQuestionText(QMAP[key].text) : "";
+  QUESTIONS.forEach(function(q){
+    if(answeredText && normQuestionText(q[1]) === answeredText) st.asked[q[0]] = true;
+  });
+  QUESTION_SYNONYMS.forEach(function(group){
+    if(group.indexOf(key) !== -1) group.forEach(function(k){ st.asked[k] = true; });
+  });
   st.answers[key] = value;
   st.count++;
   var idx = QINDEX[key];
@@ -1570,17 +1610,17 @@ function shouldGuess(st, hasQuestion){
     if(p > top){ second = top; top = p; } else if(p > second) second = p;
   });
   if(st.count < 5) return top >= 0.96;
-  var bars = [[5,.92],[7,.88],[10,.82],[13,.75],[16,.68],[19,.60],[22,.52],[24,.45]];
-  var bar = .45;
+  var bars = [[5,.92],[7,.88],[10,.82],[13,.75],[16,.68],[19,.60],[22,.52],[25,.45],[28,.40],[31,.35],[34,.30]];
+  var bar = .30;
   bars.forEach(function(b){ if(st.count >= b[0]) bar = b[1]; });
   bar += DOOM_TUNE.stopShift + (vagueRate(st) > 0.34 ? 0.07 : 0);
   /* The last guess is precious: spend the questions that are left
      while they still teach something. */
   if(st.guesses >= 2 && top < 0.86 && (st.bestGain || 0) > 0.10) return false;
-  if(st.guesses >= 1 && st.count < 21 && top < 0.70 && (st.bestGain || 0) > 0.22) return false;
+  if(st.guesses >= 1 && st.count < 30 && top < 0.70 && (st.bestGain || 0) > 0.22) return false;
   var sure = top >= bar || (st.count >= 9 && top >= 0.55 + DOOM_TUNE.stopShift && top > second * 7);
   if(!sure) return false;
-  if(top < 0.93 && st.count < 20 && (st.bestGain || 0) >= DOOM_TUNE.voi) return false;
+  if(top < 0.93 && st.count < 32 && (st.bestGain || 0) >= DOOM_TUNE.voi) return false;
   return true;
 }
 /* A confident guess, wrong: an answer was tricky, or the book is
@@ -1802,7 +1842,7 @@ var QUIPS = [
   "The candles burn. The magic works. Go on.",
   "Latveria has no room for lies.",
   "Doom sees a shadow in the crystal ball...",
-  "Take your time. Doom has forever. Well, 25 questions."
+  "Take your time. Doom has forever. Well, 35 questions."
 ];
 
 function esc(s){
@@ -1963,6 +2003,11 @@ function nextTurn(){
   renderQuestion(q);
 }
 function renderQuestion(key){
+  if(questionBlocked(st, key, askedQuestionTexts(st))){
+    var alt = pickQuestion(st);
+    if(alt && alt !== key){ renderQuestion(alt); return; }
+    if(!alt){ renderGuess(); return; }
+  }
   screen = "question"; currentQ = key;
   var q = QMAP[key];
   var r = ranking(st);
@@ -2064,7 +2109,7 @@ function onWrong(){
   st.excluded[currentGuess] = true;
   softenAfterWrong(st, wasSure);
   st.guesses++;
-  if(st.guesses >= 3){ renderLearn(); return; }
+  if(st.count >= MAX_QUESTIONS || st.guesses >= 3){ renderLearn(); return; }
   svg.setAttribute("data-mood", "shock");
   forceAsk = st.count < MAX_QUESTIONS ? 3 : 0;
   setTimeout(function(){
