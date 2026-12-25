@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bảng công thức viết lại câu</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f4f6f9;color:#16283f;font-size:17px;line-height:1.55}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 14px 48px}
+h1{text-align:center;font-size:28px;margin:10px 0 6px;color:#1e3a5f}
+.top{display:flex;justify-content:flex-end;margin:6px 0 2px}
+#reset{border:1px solid #cbd9eb;background:#fff;color:#1e3a5f;border-radius:10px;padding:8px 16px;font-size:15px;font-weight:700;cursor:pointer}
+#reset.arm{background:#e11d48;border-color:#e11d48;color:#fff}
+section{margin-top:30px}
+h2{font-size:21px;color:#1e3a5f;margin:0 0 8px}
+.formula{background:#eef4fb;border-left:4px solid #2563eb;border-radius:8px;padding:10px 14px;margin:0 0 12px}
+.row{display:grid;grid-template-columns:44px 1fr 1fr 1.25fr;background:#fff;border:1px solid #d7e1ee;border-top:none}
+.row.head{background:#d9e2f3;font-weight:800;border-top:1px solid #d7e1ee;border-radius:10px 10px 0 0}
+.cell{padding:11px 13px;border-left:1px solid #e3ebf5;overflow-wrap:anywhere}
+.cell:first-child{border-left:none}
+.num{text-align:center;font-weight:700}
+.lab{display:none}
+.pq{margin:0 0 8px}
+textarea{width:100%;font:inherit;font-size:16px;border:1px solid #cbd9eb;border-radius:10px;padding:9px 11px;resize:vertical;background:#fbfcfe}
+textarea:focus{outline:2px solid #2563eb;border-color:#2563eb}
+.show{margin-top:8px;border:none;background:#2563eb;color:#fff;border-radius:10px;padding:9px 18px;font-size:15px;font-weight:700;cursor:pointer}
+.show:active{background:#1d4ed8}
+.ans{margin:10px 0 2px;background:#f2f7f2;border:1px solid #bcd8c2;border-radius:10px;padding:9px 12px;font-weight:600}
+@media (max-width:760px){
+  body{font-size:16px}
+  .row.head{display:none}
+  .row{grid-template-columns:1fr;border-top:1px solid #d7e1ee;border-radius:12px;margin-bottom:14px;overflow:hidden}
+  .cell{border-left:none;border-top:1px solid #eef2f8}
+  .cell.num{text-align:left;background:#d9e2f3;border-top:none;padding:6px 13px}
+  .lab{display:block;font-size:12.5px;font-weight:800;letter-spacing:.03em;color:#5a6e87;text-transform:uppercase;margin-bottom:3px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>BẢNG CÔNG THỨC VIẾT LẠI CÂU</h1>
+  <div class="top"><button type="button" id="reset">Reset</button></div>
+  
+  <section>
+    <h2>Dạng 1. spend - take</h2>
+    <p class="formula"><b>Công thức:</b> S + spend/spent + thời gian + V-ing<br>It + takes/took + O + thời gian + to V (nguyên mẫu)<br>V-ing + takes/took + O + thời gian</p>
+    <div class="head row">
+      <div class="cell num">STT</div><div class="cell">Câu gốc</div>
+      <div class="cell">Câu viết lại</div><div class="cell">Câu tương tự - tự viết lại</div>
+    </div>
+    
+      <div class="row">
+        <div class="cell num">1</div>
+        <div class="cell"><span class="lab">Câu gốc</span>We spent two hours visiting the smart city exhibition. (TOOK)</div>
+        <div class="cell"><span class="lab">Câu viết lại</span>It took us two hours to visit the smart city exhibition.</div>
+        <div class="cell prac"><span class="lab">Câu tương tự - tự viết lại</span>
+          <p class="pq">They spent an hour visiting the science museum. (TOOK)</p>
+          <textarea id="d1q1" rows="2" placeholder="Viết câu của em vào đây..."></textarea>
+          <button type="button" class="show" data-target="d1q1-ans">Show answer</button>
+          <p class="ans" id="d1q1-ans" hidden>It took them an hour to visit the science museum.</p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="cell num">2</div>
+        <div class="cell"><span class="lab">Câu gốc</span>It took us two hours to visit the smart city exhibition. (SPENT)</div>
+        <div class="cell"><span class="lab">Câu viết lại</span>We spent two hours visiting the smart city exhibition.</div>
+        <div class="cell prac"><span class="lab">Câu tương tự - tự viết lại</span>
+          <p class="pq">It took me two days to finish the project. (SPENT)</p>
+          <textarea id="d1q2" rows="2" placeholder="Viết câu của em vào đây..."></textarea>
+          <button type="button" class="show" data-target="d1q2-ans">Show answer</button>
+          <p class="ans" id="d1q2-ans" hidden>I spent two days finishing the project.</p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="cell num">3</div>
+        <div class="cell"><span class="lab">Câu gốc</span>They spent three days exploring the old town. (TOOK)</div>
+        <div class="cell"><span class="lab">Câu viết lại</span>It took them three days to explore the old town.</div>
+        <div class="cell prac"><span class="lab">Câu tương tự - tự viết lại</span>
+          <p class="pq">She spent a week preparing for the speaking contest. (TOOK)</p>
+          <textarea id="d1q3" rows="2" placeholder="Viết câu của em vào đây..."></textarea>
+          <button type="button" class="show" data-target="d1q3-ans">Show answer</button>
+          <p class="ans" id="d1q3-ans" hidden>It took her a week to prepare for the speaking contest.</p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="cell num">4</div>
+        <div class="cell"><span class="lab">Câu gốc</span>It took her 30 minutes to walk to school. (SPENT)</div>
+        <div class="cell"><span class="lab">Câu viết lại</span>She spent 30 minutes walking to school.</div>
+        <div class="cell prac"><span class="lab">Câu tương tự - tự viết lại</span>
+          <p class="pq">It took him 20 minutes to cycle to the station. (SPENT)</p>
+          <textarea id="d1q4" rows="2" placeholder="Viết câu của em vào đây..."></textarea>
+          <button type="button" class="show" data-target="d1q4-ans">Show answer</button>
+          <p class="ans" id="d1q4-ans" hidden>He spent 20 minutes cycling to the station.</p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="cell num">5</div>
+        <div class="cell"><span class="lab">Câu gốc</span>We spent the whole morning visiting museums in Singapore. (TOOK)</div>
+        <div class="cell"><span class="lab">Câu viết lại</span>It took us the whole morning to visit museums in Singapore.</div>
+        <div class="cell prac"><span class="lab">Câu tương tự - tự viết lại</span>
+          <p class="pq">We spent the whole afternoon exploring the old quarter. (TOOK)</p>
+          <textarea id="d1q5" rows="2" placeholder="Viết câu của em vào đây..."></textarea>
+          <button type="button" class="show" data-target="d1q5-ans">Show answer</button>
+          <p class="ans" id="d1q5-ans" hidden>It took us the whole afternoon to explore the old quarter.</p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="cell num">6</div>
+        <div class="cell"><span class="lab">Câu gốc</span>Visiting the exhibition took them an hour. (SPENT)</div>
+        <div class="cell"><span class="lab">Câu viết lại</span>They spent an hour visiting the exhibition.</div>
+        <div class="cell prac"><span class="lab">Câu tương tự - tự viết lại</span>
+          <p class="pq">Reading the report took her an hour. (SPENT)</p>
+          <textarea id="d1q6" rows="2" placeholder="Viết câu của em vào đây..."></textarea>
+          <button type="button" class="show" data-target="d1q6-ans">Show answer</button>
+          <p class="ans" id="d1q6-ans" hidden>She spent an hour reading the report.</p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="cell num">7</div>
+        <div class="cell"><span class="lab">Câu gốc</span>She spends two hours a day learning English. (TAKES)</div>
+        <div class="cell"><span class="lab">Câu viết lại</span>It takes her two hours a day to learn English.</div>
+        <div class="cell prac"><span class="lab">Câu tương tự - tự viết lại</span>
+          <p class="pq">He spends an hour a day doing exercise. (TAKES)</p>
+          <textarea id="d1q7" rows="2" placeholder="Viết câu của em vào đây..."></textarea>
+          <button type="button" class="show" data-target="d1q7-ans">Show answer</button>
+          <p class="ans" id="d1q7-ans" hidden>It takes him an hour a day to do exercise.</p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="cell num">8</div>
+        <div class="cell"><span class="lab">Câu gốc</span>It takes me 15 minutes to cycle to school. (SPEND)</div>
+        <div class="cell"><span class="lab">Câu viết lại</span>I spend 15 minutes cycling to school.</div>
+        <div class="cell prac"><span class="lab">Câu tương tự - tự viết lại</span>
+          <p class="pq">It takes them 10 minutes to walk to the market. (SPEND)</p>
+          <textarea id="d1q8" rows="2" placeholder="Viết câu của em vào đây..."></textarea>
+          <button type="button" class="show" data-target="d1q8-ans">Show answer</button>
+          <p class="ans" id="d1q8-ans" hidden>They spend 10 minutes walking to the market.</p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="cell num">9</div>
+        <div class="cell"><span class="lab">Câu gốc</span>He spent five years studying architecture in Singapore. (TOOK)</div>
+        <div class="cell"><span class="lab">Câu viết lại</span>It took him five years to study architecture in Singapore.</div>
+        <div class="cell prac"><span class="lab">Câu tương tự - tự viết lại</span>
+          <p class="pq">My sister spent three years learning Japanese. (TOOK)</p>
+          <textarea id="d1q9" rows="2" placeholder="Viết câu của em vào đây..."></textarea>
+          <button type="button" class="show" data-target="d1q9-ans">Show answer</button>
+          <p class="ans" id="d1q9-ans" hidden>It took my sister three years to learn Japanese.</p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="cell num">10</div>
+        <div class="cell"><span class="lab">Câu gốc</span>It took the workers two years to build the new bridge. (SPENT)</div>
+        <div class="cell"><span class="lab">Câu viết lại</span>The workers spent two years building the new bridge.</div>
+        <div class="cell prac"><span class="lab">Câu tương tự - tự viết lại</span>
+          <p class="pq">It took the students a month to build the model city. (SPENT)</p>
+          <textarea id="d1q10" rows="2" placeholder="Viết câu của em vào đây..."></textarea>
+          <button type="button" class="show" data-target="d1q10-ans">Show answer</button>
+          <p class="ans" id="d1q10-ans" hidden>The students spent a month building the model city.</p>
+        </div>
+      </div>
+  </section>
+  <section>
+    <h2>Dạng 2. advise + tân ngữ + to V</h2>
+    <p class="formula"><b>Công thức:</b> &quot;You should + V (nguyên mẫu)...,&quot; said S.  -&gt;  S + advised + O + to V (nguyên mẫu)<br>&quot;You should not + V (nguyên mẫu)...,&quot; said S.  -&gt;  S + advised + O + not + to V (nguyên mẫu)<br>Cùng mẫu: tell / ask / remind / warn + O + (not) + to V (nguyên mẫu)</p>
+    <div class="head row">
+      <div class="cell num">STT</div><div class="cell">Câu gốc</div>
+      <div class="cell">Câu viết lại</div><div class="cell">Câu tương tự - tự viết lại</div>
+    </div>
+    
+      <div class="row">
+        <div class="cell num">1</div>
+        <div class="cell"><span class="lab">Câu gốc</span>&quot;You should not smoke anymore, David,&quot; said the doctor. (ADVISED)</div>
+        <div class="cell"><span class="lab">Câu viết lại</span>The doctor advised David not to smoke anymore.</div>
+        <div class="cell prac"><span class="lab">Câu tương tự - tự viết lại</span>
+          <p class="pq">&quot;You should not drink coffee at night, Nam,&quot; said the doctor. (ADVISED)</p>
+          <textarea id="d2q1" rows="2" placeholder="Viết câu của em vào đây..."></textarea>
+          <button type="button" class="show" data-target="d2q1-ans">Show answer</button>
+          <p class="ans" id="d2q1-ans" hidden>The doctor advised Nam not to drink coffee at night.</p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="cell num">2</div>
+        <div class="cell"><span class="lab">Câu gốc</span>&quot;You should drink more water, Lan,&quot; said the doctor. (ADVISED)</div>
+        <div class="cell"><span class="lab">Câu viết lại</span>The doctor advised Lan to drink more water.</div>
+        <div class="cell prac"><span class="lab">Câu tương tự - tự viết lại</span>
+          <p class="pq">&quot;You should eat more vegetables, Hoa,&quot; said the doctor. (ADVISED)</p>
+          <textarea id="d2q2" rows="2" placeholder="Viết câu của em vào đây..."></textarea>
+          <button type="button" class="show" data-target="d2q2-ans">Show answer</button>
+          <p class="ans" id="d2q2-ans" hidden>The doctor advised Hoa to eat more vegetables.</p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="cell num">3</div>
+        <div class="cell"><span class="lab">Câu gốc</span>&quot;You should not stay up late,&quot; my mother said to me. (ADVISED)</div>
+        <div class="cell"><span class="lab">Câu viết lại</span>My mother advised me not to stay up late.</div>
+        <div class="cell prac"><span class="lab">Câu tương tự - tự viết lại</span>
+          <p class="pq">&quot;You should not use your phone in class,&quot; my father said to me. (ADVISED)</p>
+          <textarea id="d2q3" rows="2" placeholder="Viết câu của em vào đây..."></textarea>
+          <button type="button" class="show" data-target="d2q3-ans">Show answer</button>
+          <p class="ans" id="d2q3-ans" hidden>My father advised me not to use my phone in class.</p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="cell num">4</div>
+        <div class="cell"><span class="lab">Câu gốc</span>&quot;You should review your lessons every day,&quot; the teacher said to us. (ADVISED)</div>
+        <div class="cell"><span class="lab">Câu viết lại</span>The teacher advised us to review our lessons every day.</div>
+        <div class="cell prac"><span class="lab">Câu tương tự - tự viết lại</span>
+          <p class="pq">&quot;You should practise speaking English every day,&quot; the teacher said to us. (ADVISED)</p>
+          <textarea id="d2q4" rows="2" placeholder="Viết câu của em vào đây..."></textarea>
+          <button type="button" class="show" data-target="d2q4-ans">Show answer</button>
+          <p class="ans" id="d2q4-ans" hidden>The teacher advised us to practise speaking English every day.</p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="cell num">5</div>
+        <div class="cell"><span class="lab">Câu gốc</span>&quot;You should not eat too much fast food,&quot; the doctor said to the students. (ADVISED)</div>
+        <div class="cell"><span class="lab">Câu viết lại</span>The doctor advised the students not to eat too much fast food.</div>
+        <div class="cell prac"><span class="lab">Câu tương tự - tự viết lại</span>
+          <p class="pq">&quot;You should not go to bed too late,&quot; the doctor said to the students. (ADVISED)</p>
+          <textarea id="d2q5" rows="2" placeholder="Viết câu của em vào đây..."></textarea>
+          <button type="button" class="show" data-target="d2q5-ans">Show answer</button>
+          <p class="ans" id="d2q5-ans" hidden>The doctor advised the students not to go to bed too late.</p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="cell num">6</div>
+        <div class="cell"><span class="lab">Câu gốc</span>&quot;You should take the metro to avoid traffic jams,&quot; Lan said to me. (ADVISED)</div>
+        <div class="cell"><span class="lab">Câu viết lại</span>Lan advised me to take the metro to avoid traffic jams.</div>
+        <div class="cell prac"><span class="lab">Câu tương tự - tự viết lại</span>
+          <p class="pq">&quot;You should book the tickets early,&quot; Mai said to me. (ADVISED)</p>
+          <textarea id="d2q6" rows="2" placeholder="Viết câu của em vào đây..."></textarea>
+          <button type="button" class="show" data-target="d2q6-ans">Show answer</button>
+          <p class="ans" id="d2q6-ans" hidden>Mai advised me to book the tickets early.</p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="cell num">7</div>
+        <div class="cell"><span class="lab">Câu gốc</span>&quot;You should join the ASEAN youth camp,&quot; our teacher said to us. (ADVISED)</div>
+        <div class="cell"><span class="lab">Câu viết lại</span>Our teacher advised us to join the ASEAN youth camp.</div>
+        <div class="cell prac"><span class="lab">Câu tương tự - tự viết lại</span>
+          <p class="pq">&quot;You should visit the ASEAN museum,&quot; our teacher said to us. (ADVISED)</p>
+          <textarea id="d2q7" rows="2" placeholder="Viết câu của em vào đây..."></textarea>
+          <button type="button" class="show" data-target="d2q7-ans">Show answer</button>
+          <p class="ans" id="d2q7-ans" hidden>Our teacher advised us to visit the ASEAN museum.</p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="cell num">8</div>
+        <div class="cell"><span class="lab">Câu gốc</span>&quot;Don&#x27;t touch the exhibits in the museum,&quot; the guard said to the students. (TOLD)</div>
+        <div class="cell"><span class="lab">Câu viết lại</span>The guard told the students not to touch the exhibits in the museum.</div>
+        <div class="cell prac"><span class="lab">Câu tương tự - tự viết lại</span>
+          <p class="pq">&quot;Don&#x27;t run in the corridor,&quot; the teacher said to the students. (TOLD)</p>
+          <textarea id="d2q8" rows="2" placeholder="Viết câu của em vào đây..."></textarea>
+          <button type="button" class="show" data-target="d2q8-ans">Show answer</button>
+          <p class="ans" id="d2q8-ans" hidden>The teacher told the students not to run in the corridor.</p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="cell num">9</div>
+        <div class="cell"><span class="lab">Câu gốc</span>&quot;Please wait for me outside the library,&quot; Mai said to me. (ASKED)</div>
+        <div class="cell"><span class="lab">Câu viết lại</span>Mai asked me to wait for her outside the library.</div>
+        <div class="cell prac"><span class="lab">Câu tương tự - tự viết lại</span>
+          <p class="pq">&quot;Please open the window for me,&quot; Lan said to me. (ASKED)</p>
+          <textarea id="d2q9" rows="2" placeholder="Viết câu của em vào đây..."></textarea>
+          <button type="button" class="show" data-target="d2q9-ans">Show answer</button>
+          <p class="ans" id="d2q9-ans" hidden>Lan asked me to open the window for her.</p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="cell num">10</div>
+        <div class="cell"><span class="lab">Câu gốc</span>&quot;Remember to bring your passport tomorrow,&quot; she said to him. (REMINDED)</div>
+        <div class="cell"><span class="lab">Câu viết lại</span>She reminded him to bring his passport the next day.</div>
+        <div class="cell prac"><span class="lab">Câu tương tự - tự viết lại</span>
+          <p class="pq">&quot;Remember to hand in your homework tomorrow,&quot; she said to him. (REMINDED)</p>
+          <textarea id="d2q10" rows="2" placeholder="Viết câu của em vào đây..."></textarea>
+          <button type="button" class="show" data-target="d2q10-ans">Show answer</button>
+          <p class="ans" id="d2q10-ans" hidden>She reminded him to hand in his homework the next day.</p>
+        </div>
+      </div>
+  </section>
+  <section>
+    <h2>Dạng 3. suggest + V-ing (đề nghị, gợi ý)</h2>
+    <p class="formula"><b>Công thức:</b> &quot;Let&#x27;s + V (nguyên mẫu)...,&quot; said S.  -&gt;  S + suggested + V-ing<br>&quot;Why don&#x27;t we + V (nguyên mẫu)...?&quot;  -&gt;  S + suggested + V-ing<br>&quot;Shall we + V (nguyên mẫu)...?&quot;  -&gt;  S + suggested + V-ing<br>Cũng có thể viết: S + suggested that + S + V (nguyên mẫu)</p>
+    <div class="head row">
+      <div class="cell num">STT</div><div class="cell">Câu gốc</div>
+      <div class="cell">Câu viết lại</div><div class="cell">Câu tương tự - tự viết lại</div>
+    </div>
+    
+      <div class="row">
+        <div class="cell num">1</div>
+        <div class="cell"><span class="lab">Câu gốc</span>&quot;Let&#x27;s take the metro to the city centre,&quot; said Lan. (SUGGESTED)</div>
+        <div class="cell"><span class="lab">Câu viết lại</span>Lan suggested taking the metro to the city centre.</div>
+        <div class="cell prac"><span class="lab">Câu tương tự - tự viết lại</span>
+          <p class="pq">&quot;Let&#x27;s visit the new park this Sunday,&quot; said Tuan. (SUGGESTED)</p>
+          <textarea id="d3q1" rows="2" placeholder="Viết câu của em vào đây..."></textarea>
+          <button type="button" class="show" data-target="d3q1-ans">Show answer</button>
+          <p class="ans" id="d3q1-ans" hidden>Tuan suggested visiting the new park that Sunday.</p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="cell num">2</div>
+        <div class="cell"><span class="lab">Câu gốc</span>&quot;Why don&#x27;t we organise a cultural exchange with students from Thailand?&quot; said our teacher. (SUGGESTED)</div>
+        <div class="cell"><span class="lab">Câu viết lại</span>Our teacher suggested organising a cultural exchange with students from Thailand.</div>
+        <div class="cell prac"><span class="lab">Câu tương tự - tự viết lại</span>
+          <p class="pq">&quot;Why don&#x27;t we make a poster about smart cities?&quot; said our teacher. (SUGGESTED)</p>
+          <textarea id="d3q2" rows="2" placeholder="Viết câu của em vào đây..."></textarea>
+          <button type="button" class="show" data-target="d3q2-ans">Show answer</button>
+          <p class="ans" id="d3q2-ans" hidden>Our teacher suggested making a poster about smart cities.</p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="cell num">3</div>
+        <div class="cell"><span class="lab">Câu gốc</span>&quot;Shall we invite some ASEAN students to our school festival?&quot; said Mai. (SUGGESTED)</div>
+        <div class="cell"><span class="lab">Câu viết lại</span>Mai suggested inviting some ASEAN students to our school festival.</div>
+        <div class="cell prac"><span class="lab">Câu tương tự - tự viết lại</span>
+          <p class="pq">&quot;Shall we study in the library after school?&quot; said Linh. (SUGGESTED)</p>
+          <textarea id="d3q3" rows="2" placeholder="Viết câu của em vào đây..."></textarea>
+          <button type="button" class="show" data-target="d3q3-ans">Show answer</button>
+          <p class="ans" id="d3q3-ans" hidden>Linh suggested studying in the library after school.</p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="cell num">4</div>
+        <div class="cell"><span class="lab">Câu gốc</span>&quot;Let&#x27;s plant more trees along the river,&quot; said the club leader. (SUGGESTED)</div>
+        <div class="cell"><span class="lab">Câu viết lại</span>The club leader suggested planting more trees along the river.</div>
+        <div class="cell prac"><span class="lab">Câu tương tự - tự viết lại</span>
+          <p class="pq">&quot;Let&#x27;s recycle plastic bottles at school,&quot; said the club leader. (SUGGESTED)</p>
+          <textarea id="d3q4" rows="2" placeholder="Viết câu của em vào đây..."></textarea>
+          <button type="button" class="show" data-target="d3q4-ans">Show answer</button>
+          <p class="ans" id="d3q4-ans" hidden>The club leader suggested recycling plastic bottles at school.</p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="cell num">5</div>
+        <div class="cell"><span class="lab">Câu gốc</span>&quot;Why don&#x27;t we travel to Da Lat by bus?&quot; said my brother. (SUGGESTED)</div>
+        <div class="cell"><span class="lab">Câu viết lại</span>My brother suggested travelling to Da Lat by bus.</div>
+        <div class="cell prac"><span class="lab">Câu tương tự - tự viết lại</span>
+          <p class="pq">&quot;Why don&#x27;t we travel to Hue by train?&quot; said my sister. (SUGGESTED)</p>
+          <textarea id="d3q5" rows="2" placeholder="Viết câu của em vào đây..."></textarea>
+          <button type="button" class="show" data-target="d3q5-ans">Show answer</button>
+          <p class="ans" id="d3q5-ans" hidden>My sister suggested travelling to Hue by train.</p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="cell num">6</div>
+        <div class="cell"><span class="lab">Câu gốc</span>&quot;Let&#x27;s meet at the school gate at 7 a.m.,&quot; said Hoa. (SUGGESTED)</div>
+        <div class="cell"><span class="lab">Câu viết lại</span>Hoa suggested meeting at the school gate at 7 a.m.</div>
+        <div class="cell prac"><span class="lab">Câu tương tự - tự viết lại</span>
+          <p class="pq">&quot;Let&#x27;s meet in front of the museum at 8 a.m.,&quot; said Phong. (SUGGESTED)</p>
+          <textarea id="d3q6" rows="2" placeholder="Viết câu của em vào đây..."></textarea>
+          <button type="button" class="show" data-target="d3q6-ans">Show answer</button>
+          <p class="ans" id="d3q6-ans" hidden>Phong suggested meeting in front of the museum at 8 a.m.</p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="cell num">7</div>
+        <div class="cell"><span class="lab">Câu gốc</span>&quot;Shall we practise speaking English every morning?&quot; said our monitor. (SUGGESTED)</div>
+        <div class="cell"><span class="lab">Câu viết lại</span>Our monitor suggested practising speaking English every morning.</div>
+        <div class="cell prac"><span class="lab">Câu tương tự - tự viết lại</span>
+          <p class="pq">&quot;Shall we learn a traditional ASEAN dance?&quot; said our monitor. (SUGGESTED)</p>
+          <textarea id="d3q7" rows="2" placeholder="Viết câu của em vào đây..."></textarea>
+          <button type="button" class="show" data-target="d3q7-ans">Show answer</button>
+          <p class="ans" id="d3q7-ans" hidden>Our monitor suggested learning a traditional ASEAN dance.</p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="cell num">8</div>
+        <div class="cell"><span class="lab">Câu gốc</span>&quot;Let&#x27;s visit the smart city exhibition this weekend,&quot; said Nam. (SUGGESTED)</div>
+        <div class="cell"><span class="lab">Câu viết lại</span>Nam suggested visiting the smart city exhibition that weekend.</div>
+        <div class="cell prac"><span class="lab">Câu tương tự - tự viết lại</span>
+          <p class="pq">&quot;Let&#x27;s join the English speaking club this term,&quot; said Vy. (SUGGESTED)</p>
+          <textarea id="d3q8" rows="2" placeholder="Viết câu của em vào đây..."></textarea>
+          <button type="button" class="show" data-target="d3q8-ans">Show answer</button>
+          <p class="ans" id="d3q8-ans" hidden>Vy suggested joining the English speaking club that term.</p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="cell num">9</div>
+        <div class="cell"><span class="lab">Câu gốc</span>&quot;Why don&#x27;t we hold an ASEAN food fair next month?&quot; said the principal. (SUGGESTED)</div>
+        <div class="cell"><span class="lab">Câu viết lại</span>The principal suggested holding an ASEAN food fair the next month.</div>
+        <div class="cell prac"><span class="lab">Câu tương tự - tự viết lại</span>
+          <p class="pq">&quot;Why don&#x27;t we invite students from Malaysia to our school?&quot; said the principal. (SUGGESTED)</p>
+          <textarea id="d3q9" rows="2" placeholder="Viết câu của em vào đây..."></textarea>
+          <button type="button" class="show" data-target="d3q9-ans">Show answer</button>
+          <p class="ans" id="d3q9-ans" hidden>The principal suggested inviting students from Malaysia to our school.</p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="cell num">10</div>
+        <div class="cell"><span class="lab">Câu gốc</span>&quot;Let&#x27;s turn off the lights when we leave the classroom,&quot; said the teacher. (SUGGESTED)</div>
+        <div class="cell"><span class="lab">Câu viết lại</span>The teacher suggested turning off the lights when we left the classroom.</div>
+        <div class="cell prac"><span class="lab">Câu tương tự - tự viết lại</span>
+          <p class="pq">&quot;Let&#x27;s keep our classroom clean,&quot; said the teacher. (SUGGESTED)</p>
+          <textarea id="d3q10" rows="2" placeholder="Viết câu của em vào đây..."></textarea>
+          <button type="button" class="show" data-target="d3q10-ans">Show answer</button>
+          <p class="ans" id="d3q10-ans" hidden>The teacher suggested keeping our classroom clean.</p>
+        </div>
+      </div>
+  </section>
+  <section>
+    <h2>Dạng 4. feel like + V-ing (muốn, thích làm gì lúc này)</h2>
+    <p class="formula"><b>Công thức:</b> S + want(s) + to V (nguyên mẫu)  =  S + feel(s) like + V-ing<br>S + don&#x27;t/doesn&#x27;t want + to V  =  S + don&#x27;t/doesn&#x27;t feel like + V-ing</p>
+    <div class="head row">
+      <div class="cell num">STT</div><div class="cell">Câu gốc</div>
+      <div class="cell">Câu viết lại</div><div class="cell">Câu tương tự - tự viết lại</div>
+    </div>
+    
+      <div class="row">
+        <div class="cell num">1</div>
+        <div class="cell"><span class="lab">Câu gốc</span>I want to visit the smart library this weekend. (FEEL)</div>
+        <div class="cell"><span class="lab">Câu viết lại</span>I feel like visiting the smart library this weekend.</div>
+        <div class="cell prac"><span class="lab">Câu tương tự - tự viết lại</span>
+          <p class="pq">I want to walk along the river this evening. (FEEL)</p>
+          <textarea id="d4q1" rows="2" placeholder="Viết câu của em vào đây..."></textarea>
+          <button type="button" class="show" data-target="d4q1-ans">Show answer</button>
+          <p class="ans" id="d4q1-ans" hidden>I feel like walking along the river this evening.</p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="cell num">2</div>
+        <div class="cell"><span class="lab">Câu gốc</span>She doesn&#x27;t want to cook tonight. (FEEL)</div>
+        <div class="cell"><span class="lab">Câu viết lại</span>She doesn&#x27;t feel like cooking tonight.</div>
+        <div class="cell prac"><span class="lab">Câu tương tự - tự viết lại</span>
+          <p class="pq">He doesn&#x27;t want to get up early tomorrow. (FEEL)</p>
+          <textarea id="d4q2" rows="2" placeholder="Viết câu của em vào đây..."></textarea>
+          <button type="button" class="show" data-target="d4q2-ans">Show answer</button>
+          <p class="ans" id="d4q2-ans" hidden>He doesn&#x27;t feel like getting up early tomorrow.</p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="cell num">3</div>
+        <div class="cell"><span class="lab">Câu gốc</span>They want to walk around the lake this evening. (FEEL)</div>
+        <div class="cell"><span class="lab">Câu viết lại</span>They feel like walking around the lake this evening.</div>
+        <div class="cell prac"><span class="lab">Câu tương tự - tự viết lại</span>
+          <p class="pq">We want to try Malaysian food tonight. (FEEL)</p>
+          <textarea id="d4q3" rows="2" placeholder="Viết câu của em vào đây..."></textarea>
+          <button type="button" class="show" data-target="d4q3-ans">Show answer</button>
+          <p class="ans" id="d4q3-ans" hidden>We feel like trying Malaysian food tonight.</p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="cell num">4</div>
+        <div class="cell"><span class="lab">Câu gốc</span>He wanted to stay at home last Sunday. (FELT)</div>
+        <div class="cell"><span class="lab">Câu viết lại</span>He felt like staying at home last Sunday.</div>
+        <div class="cell prac"><span class="lab">Câu tương tự - tự viết lại</span>
+          <p class="pq">She wanted to rest after the long trip. (FELT)</p>
+          <textarea id="d4q4" rows="2" placeholder="Viết câu của em vào đây..."></textarea>
+          <button type="button" class="show" data-target="d4q4-ans">Show answer</button>
+          <p class="ans" id="d4q4-ans" hidden>She felt like resting after the long trip.</p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="cell num">5</div>
+        <div class="cell"><span class="lab">Câu gốc</span>Do you want to join the ASEAN youth camp? (FEEL)</div>
+        <div class="cell"><span class="lab">Câu viết lại</span>Do you feel like joining the ASEAN youth camp?</div>
+        <div class="cell prac"><span class="lab">Câu tương tự - tự viết lại</span>
+          <p class="pq">Do you want to visit the night market? (FEEL)</p>
+          <textarea id="d4q5" rows="2" placeholder="Viết câu của em vào đây..."></textarea>
+          <button type="button" class="show" data-target="d4q5-ans">Show answer</button>
+          <p class="ans" id="d4q5-ans" hidden>Do you feel like visiting the night market?</p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="cell num">6</div>
+        <div class="cell"><span class="lab">Câu gốc</span>We don&#x27;t want to take the bus in the rush hour. (FEEL)</div>
+        <div class="cell"><span class="lab">Câu viết lại</span>We don&#x27;t feel like taking the bus in the rush hour.</div>
+        <div class="cell prac"><span class="lab">Câu tương tự - tự viết lại</span>
+          <p class="pq">They don&#x27;t want to wait in the rain. (FEEL)</p>
+          <textarea id="d4q6" rows="2" placeholder="Viết câu của em vào đây..."></textarea>
+          <button type="button" class="show" data-target="d4q6-ans">Show answer</button>
+          <p class="ans" id="d4q6-ans" hidden>They don&#x27;t feel like waiting in the rain.</p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="cell num">7</div>
+        <div class="cell"><span class="lab">Câu gốc</span>My sister wants to learn traditional Thai dancing. (FEELS)</div>
+        <div class="cell"><span class="lab">Câu viết lại</span>My sister feels like learning traditional Thai dancing.</div>
+        <div class="cell prac"><span class="lab">Câu tương tự - tự viết lại</span>
+          <p class="pq">My brother wants to learn to play the guitar. (FEELS)</p>
+          <textarea id="d4q7" rows="2" placeholder="Viết câu của em vào đây..."></textarea>
+          <button type="button" class="show" data-target="d4q7-ans">Show answer</button>
+          <p class="ans" id="d4q7-ans" hidden>My brother feels like learning to play the guitar.</p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="cell num">8</div>
+        <div class="cell"><span class="lab">Câu gốc</span>I wanted to drink a cup of coffee after the long meeting. (FELT)</div>
+        <div class="cell"><span class="lab">Câu viết lại</span>I felt like drinking a cup of coffee after the long meeting.</div>
+        <div class="cell prac"><span class="lab">Câu tương tự - tự viết lại</span>
+          <p class="pq">I wanted to call my friend in Thailand last night. (FELT)</p>
+          <textarea id="d4q8" rows="2" placeholder="Viết câu của em vào đây..."></textarea>
+          <button type="button" class="show" data-target="d4q8-ans">Show answer</button>
+          <p class="ans" id="d4q8-ans" hidden>I felt like calling my friend in Thailand last night.</p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="cell num">9</div>
+        <div class="cell"><span class="lab">Câu gốc</span>Does he want to play football this afternoon? (FEEL)</div>
+        <div class="cell"><span class="lab">Câu viết lại</span>Does he feel like playing football this afternoon?</div>
+        <div class="cell prac"><span class="lab">Câu tương tự - tự viết lại</span>
+          <p class="pq">Does she want to join the dance club? (FEEL)</p>
+          <textarea id="d4q9" rows="2" placeholder="Viết câu của em vào đây..."></textarea>
+          <button type="button" class="show" data-target="d4q9-ans">Show answer</button>
+          <p class="ans" id="d4q9-ans" hidden>Does she feel like joining the dance club?</p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="cell num">10</div>
+        <div class="cell"><span class="lab">Câu gốc</span>The students want to explore the new science museum. (FEEL)</div>
+        <div class="cell"><span class="lab">Câu viết lại</span>The students feel like exploring the new science museum.</div>
+        <div class="cell prac"><span class="lab">Câu tương tự - tự viết lại</span>
+          <p class="pq">The children want to play in the new park. (FEEL)</p>
+          <textarea id="d4q10" rows="2" placeholder="Viết câu của em vào đây..."></textarea>
+          <button type="button" class="show" data-target="d4q10-ans">Show answer</button>
+          <p class="ans" id="d4q10-ans" hidden>The children feel like playing in the new park.</p>
+        </div>
+      </div>
+  </section>
+</div>
+<script>
+var LS = "viet_lai_k11_4dang_v1";
+var saved = {};
+try { saved = JSON.parse(localStorage.getItem(LS) || "{}"); } catch(e) { saved = {}; }
+document.querySelectorAll("textarea").forEach(function(t){
+  if (saved[t.id]) t.value = saved[t.id];
+  t.addEventListener("input", function(){
+    saved[t.id] = t.value;
+    try { localStorage.setItem(LS, JSON.stringify(saved)); } catch(e) {}
+  });
+});
+document.querySelectorAll(".show").forEach(function(b){
+  b.addEventListener("click", function(){
+    var a = document.getElementById(b.getAttribute("data-target"));
+    var open = a.hidden;
+    a.hidden = !open;
+    b.textContent = open ? "Hide answer" : "Show answer";
+  });
+});
+var resetBtn = document.getElementById("reset");
+resetBtn.addEventListener("click", function(){
+  if (!resetBtn.classList.contains("arm")) {
+    resetBtn.classList.add("arm");
+    resetBtn.textContent = "Bấm nữa để xoá hết";
+    setTimeout(function(){ resetBtn.classList.remove("arm"); resetBtn.textContent = "Reset"; }, 3000);
+    return;
+  }
+  saved = {};
+  try { localStorage.removeItem(LS); } catch(e) {}
+  document.querySelectorAll("textarea").forEach(function(t){ t.value = ""; });
+  document.querySelectorAll(".ans").forEach(function(a){ a.hidden = true; });
+  document.querySelectorAll(".show").forEach(function(b){ b.textContent = "Show answer"; });
+  resetBtn.classList.remove("arm");
+  resetBtn.textContent = "Reset";
+});
+</script>
+</body>
+</html>
