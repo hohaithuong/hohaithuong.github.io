@@ -11,7 +11,7 @@ header{padding:22px 18px 6px;text-align:center}header h1{margin:0;font-size:1.55
 .c3{background:linear-gradient(135deg,#14457a,#1f7a8c)}.c4{background:linear-gradient(135deg,#6d28d9,#c2410c)}
 .tag{display:inline-block;background:rgba(255,255,255,.22);border-radius:999px;padding:3px 12px;font-weight:700;font-size:.85rem;letter-spacing:.06em}
 .card h2{margin:12px 0 6px;font-size:1.7rem;line-height:1.2}.card p{margin:0;opacity:.94;line-height:1.5}
-.meta{margin-top:14px;font-weight:700}.go{float:right;background:#fff;color:#17324a;border-radius:999px;padding:6px 16px;font-weight:800}
+.meta{margin-top:14px;font-weight:700;overflow:hidden}.contents{margin:0;padding-left:20px;line-height:1.65;font-size:1.02rem}.go{float:right;background:#fff;color:#17324a;border-radius:999px;padding:6px 16px;font-weight:800}
 .note{text-align:center;color:#5a6f82;padding:0 18px 26px;font-size:.92rem}
 #viewer{display:none;height:100dvh;flex-direction:column}
 #bar{display:flex;align-items:center;gap:12px;background:#14457a;color:#fff;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top))}
@@ -20,16 +20,15 @@ header{padding:22px 18px 6px;text-align:center}header h1{margin:0;font-size:1.55
 iframe{flex:1;width:100%;border:0;background:#fff}
 </style></head><body>
 <div id="home">
-<header><h1>ÔN TẬP UNIT 3 - 4 · K11</h1><p>Bản trong trường · Lý thuyết + bài tập sửa bài · Tiến độ tự lưu trên máy</p></header>
+<header><h1>ÔN TẬP UNIT 3 - 4 · K11</h1></header>
 <div class="cards">
 <button class="card c3" onclick="openUnit(3)"><span class="tag">UNIT 3</span><h2>Cities of the Future</h2>
-<p>Linking verbs, động từ trạng thái, causative have/get something done và từ vựng thành phố tương lai. Có bổ sung nhanh các bẫy hay gặp ở cuối phần lý thuyết.</p>
-<div class="meta">23 phần · 235 câu chấm điểm <span class="go">Mở bài ›</span></div></button>
+<ul class="contents"><li>Linking verbs</li><li>Động từ trạng thái</li><li>Causative: have/get something done</li><li>Từ vựng: Cities of the Future</li></ul>
+<div class="meta"><span class="go">Mở bài ›</span></div></button>
 <button class="card c4" onclick="openUnit(4)"><span class="tag">UNIT 4</span><h2>ASEAN and Viet Nam</h2>
-<p>Gerund và to-infinitive, các cặp động từ dễ nhầm và từ vựng ASEAN. Có bổ sung nhanh remember/stop/try, look forward to, used to ở cuối phần lý thuyết.</p>
-<div class="meta">25 phần · 338 câu chấm điểm <span class="go">Mở bài ›</span></div></button>
+<ul class="contents"><li>Gerund và to-infinitive</li><li>Cặp động từ dễ nhầm: remember, stop, try</li><li>look forward to, used to / be used to</li><li>Từ vựng: ASEAN and Viet Nam</li></ul>
+<div class="meta"><span class="go">Mở bài ›</span></div></button>
 </div>
-<p class="note">Mỗi Unit lưu tiến độ riêng. Muốn làm lại từ đầu, bấm nút ↺ Làm lại trên thanh tiêu đề trong bài.</p>
 </div>
 <div id="viewer"><div id="bar"><button onclick="goHome()">‹ Hai Unit</button><b id="vtitle"></b></div>
 <iframe id="frame" title="Bài ôn tập"></iframe></div>
