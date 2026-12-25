@@ -39,8 +39,11 @@ function decode(b){const bin=atob(b);const bytes=new Uint8Array(bin.length);for(
 function openUnit(u){document.getElementById('vtitle').textContent=TITLES[u];
 const f=document.getElementById('frame');f.srcdoc=decode(SRC[u]);
 document.getElementById('home').style.display='none';
-document.getElementById('viewer').style.display='flex';window.scrollTo(0,0)}
+document.getElementById('viewer').style.display='flex';window.scrollTo(0,0);
+try{history.replaceState(null,'','#unit'+u)}catch(e){location.hash='unit'+u}}
 function goHome(){document.getElementById('viewer').style.display='none';
 document.getElementById('frame').srcdoc='';
-document.getElementById('home').style.display='block';window.scrollTo(0,0)}
+document.getElementById('home').style.display='block';window.scrollTo(0,0);
+try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+(function(){const m=location.hash.match(/unit([34])/);if(m)openUnit(+m[1])})();
 </script></body></html>
